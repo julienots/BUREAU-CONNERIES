@@ -50,6 +50,7 @@ func setup(s: Session, controller: PlayerController) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = UiKit.theme()
 	add_child(root)
+	UiKit.fit_safe(root)
 	_build_top()
 	_build_objectives()
 	_build_prompt()
@@ -219,7 +220,7 @@ func _build_objectives() -> void:
 	root.add_child(obj_panel)
 	obj_box = UiKit.vbox(6)
 	# phones: keep the list above the joystick; both scroll when the list is long
-	var sc := UiKit.scroll(obj_box, Vector2(320, 230 if Settings.use_touch() else 470))
+	var sc := UiKit.scroll(obj_box, Vector2(320, 196 if Settings.use_touch() else 470))
 	obj_panel.add_child(sc)
 	if Settings.use_touch():
 		obj_panel.position = Vector2(20, 178)
@@ -465,6 +466,9 @@ func _refresh_inventory() -> void:
 	for c in inv_box.get_children():
 		c.queue_free()
 	var cap := Character.MAX_POCKET + (2 if "sac_sport" in ch.passive else 0)
+	# phones: only the filled pockets, so an empty inventory does not hide the office
+	if Settings.use_touch():
+		cap = ch.items.size()
 	for i in cap:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(64, 64)
@@ -490,6 +494,7 @@ func _refresh_inventory() -> void:
 		var tb := UiKit.button("BUZZ", func(): pc.send(ch.id, a.id, {"item": a.item, "target": a.get("target", "")}), 80, 18)
 		tb.tooltip_text = a.label
 		inv_box.add_child(tb)
+	inv_box.get_parent().visible = cap > 0 or not extra.is_empty()
 
 
 func _unhandled_input(event: InputEvent) -> void:

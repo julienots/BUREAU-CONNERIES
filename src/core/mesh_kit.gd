@@ -166,6 +166,192 @@ static func plane(size: Vector2, subdiv: int = 0) -> PlaneMesh:
 	return m
 
 
+## Smooth organic solid swept along +Y through elliptic cross-sections.
+## rings: Array of [y, rx, rz, cz(, cx)] (cz/cx = centre offset). Rings are Catmull-Rom interpolated
+## (sub steps per span) and both ends get rounded caps of length cap0 / cap1 (0 = flat).
+## swap_yz turns the sweep axis into +Z (feet, shoes). Vertices are shared all round, so shading is seamless.
+static func loft(rings: Array, segs: int = 16, sub: int = 3, cap0: float = -1.0, cap1: float = -1.0, swap_yz := false) -> ArrayMesh:
+	var key := "loft_%s_%d_%d_%.3f_%.3f_%s" % [str(rings).hash(), segs, sub, cap0, cap1, swap_yz]
+	if _cache.has(key):
+		return _cache[key]
+	var rr: Array = []
+	for r in rings:
+		var v: Array = r.duplicate()
+		while v.size() < 5:
+			v.append(0.0)
+		rr.append(v)
+	# Catmull-Rom interpolation of every ring parameter
+	var dense: Array = []
+	for i in rr.size() - 1:
+		var p0: Array = rr[maxi(i - 1, 0)]
+		var p1: Array = rr[i]
+		var p2: Array = rr[i + 1]
+		var p3: Array = rr[mini(i + 2, rr.size() - 1)]
+		for s in sub:
+			var t := float(s) / sub
+			var o: Array = []
+			for c in 5:
+				o.append(_cr(p0[c], p1[c], p2[c], p3[c], t))
+			o[1] = maxf(o[1], 0.0005)
+			o[2] = maxf(o[2], 0.0005)
+			dense.append(o)
+	dense.append(rr[rr.size() - 1])
+	var dir := signf(rr[rr.size() - 1][0] - rr[0][0])
+	if dir == 0.0:
+		dir = 1.0
+	# rounded caps
+	var c0: float = cap0 if cap0 >= 0.0 else minf(rr[0][1], rr[0][2])
+	var c1: float = cap1 if cap1 >= 0.0 else minf(rr[rr.size() - 1][1], rr[rr.size() - 1][2])
+	var steps := 4
+	var head: Array = []
+	var a: Array = dense[0]
+	for k in range(steps, 0, -1):
+		var th := float(k) / (steps + 1) * PI * 0.5
+		head.append([a[0] - dir * c0 * sin(th), a[1] * cos(th), a[2] * cos(th), a[3], a[4]])
+	var tail: Array = []
+	var z: Array = dense[dense.size() - 1]
+	for k in range(1, steps + 1):
+		var th2 := float(k) / (steps + 1) * PI * 0.5
+		tail.append([z[0] + dir * c1 * sin(th2), z[1] * cos(th2), z[2] * cos(th2), z[3], z[4]])
+	var all: Array = head + dense + tail
+	var pole0 := Vector3(a[4], a[0] - dir * c0, a[3])
+	var pole1 := Vector3(z[4], z[0] + dir * c1, z[3])
+	var verts := PackedVector3Array()
+	var centers := PackedVector3Array()
+	verts.append(pole0)
+	centers.append(pole0 + Vector3(0, dir * 0.01, 0))
+	for r in all:
+		var cen := Vector3(r[4], r[0], r[3])
+		for i in segs:
+			var ang := float(i) / segs * TAU
+			verts.append(cen + Vector3(sin(ang) * r[1], 0, -cos(ang) * r[2]))
+			centers.append(cen)
+	verts.append(pole1)
+	centers.append(pole1 - Vector3(0, dir * 0.01, 0))
+	if swap_yz:
+		for i in verts.size():
+			verts[i] = Vector3(verts[i].x, verts[i].z, verts[i].y)
+			centers[i] = Vector3(centers[i].x, centers[i].z, centers[i].y)
+	var idx := PackedInt32Array()
+	var nr := all.size()
+	var last := verts.size() - 1
+	for i in segs:
+		var i2 := (i + 1) % segs
+		_tri(idx, verts, centers, 0, 1 + i, 1 + i2)
+		_tri(idx, verts, centers, last, 1 + (nr - 1) * segs + i, 1 + (nr - 1) * segs + i2)
+	for r in nr - 1:
+		for i in segs:
+			var i2 := (i + 1) % segs
+			var a0 := 1 + r * segs + i
+			var a1 := 1 + r * segs + i2
+			var b0 := a0 + segs
+			var b1 := a1 + segs
+			_tri(idx, verts, centers, a0, a1, b1)
+			_tri(idx, verts, centers, a0, b1, b0)
+	var m := _indexed_mesh(verts, idx)
+	_cache[key] = m
+	return m
+
+
+static func _cr(p0: float, p1: float, p2: float, p3: float, t: float) -> float:
+	var t2 := t * t
+	var t3 := t2 * t
+	return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
+
+
+## Adds a triangle wound clockwise as seen from outside (Godot front face), using a per-vertex inside reference.
+static func _tri(idx: PackedInt32Array, v: PackedVector3Array, inside: PackedVector3Array, a: int, b: int, c: int) -> void:
+	var fn := (v[b] - v[a]).cross(v[c] - v[a])
+	var out := (v[a] + v[b] + v[c]) / 3.0 - (inside[a] + inside[b] + inside[c]) / 3.0
+	if fn.dot(out) > 0.0:
+		idx.append_array([a, c, b])
+	else:
+		idx.append_array([a, b, c])
+
+
+static func _indexed_mesh(verts: PackedVector3Array, idx: PackedInt32Array) -> ArrayMesh:
+	# smooth normals = area-weighted average of the faces sharing each vertex (outward = -cross for CW faces)
+	var norms := PackedVector3Array()
+	norms.resize(verts.size())
+	for t in range(0, idx.size(), 3):
+		var fn := (verts[idx[t + 2]] - verts[idx[t]]).cross(verts[idx[t + 1]] - verts[idx[t]])
+		for k in 3:
+			norms[idx[t + k]] += fn
+	var uvs := PackedVector2Array()
+	uvs.resize(verts.size())
+	for i in verts.size():
+		norms[i] = norms[i].normalized() if norms[i].length_squared() > 1e-20 else Vector3.UP
+		uvs[i] = Vector2(atan2(verts[i].x, -verts[i].z) / TAU + 0.5, verts[i].y)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+## Hair "helmet": a sphere shell (centre at origin) cut along a hairline that depends on the direction:
+## front_lat at the forehead, side_lat above the ears, back_lat at the nape (degrees of latitude),
+## plus an optional wavy fringe. The lower edge rolls inwards so the cut never shows a hard rim.
+static func hair_shell(radius: float, front_lat: float, side_lat: float, back_lat: float, wave_amp := 0.0, wave_n := 6, segs := 28, part := 0.0) -> ArrayMesh:
+	var key := "hair_%.3f_%.1f_%.1f_%.1f_%.1f_%d_%d_%.2f" % [radius, front_lat, side_lat, back_lat, wave_amp, wave_n, segs, part]
+	if _cache.has(key):
+		return _cache[key]
+	var rows := 9
+	var verts := PackedVector3Array()
+	var inside := PackedVector3Array()
+	verts.append(Vector3(0, radius, 0))
+	inside.append(Vector3.ZERO)
+	for i in segs:
+		var az := float(i) / segs * TAU
+		var t := (1.0 - cos(az)) * 0.5
+		var s2 := sin(az) * sin(az)
+		var lm := lerpf(front_lat, back_lat, t) + (side_lat - (front_lat + back_lat) * 0.5) * s2
+		lm += wave_amp * sin(az * wave_n) * pow(1.0 - t, 2.0)
+		var lmr := deg_to_rad(lm)
+		for k in rows + 2:
+			var lat: float
+			var rad := radius
+			if k < rows:
+				lat = lerpf(PI * 0.5, lmr, float(k + 1) / rows)
+				# a little volume on top, slight side-parting bulge
+				rad *= 1.0 + 0.04 * sin(lerpf(0.0, PI, float(k + 1) / rows)) + part * 0.03 * sin(az) * (1.0 - float(k) / rows)
+			elif k == rows:
+				lat = lmr - 0.04
+				rad *= 0.975
+			else:
+				lat = lmr - 0.02
+				rad *= 0.9
+			verts.append(Vector3(sin(az) * cos(lat), sin(lat), -cos(az) * cos(lat)) * rad)
+			inside.append(Vector3.ZERO)
+	var idx := PackedInt32Array()
+	var per := rows + 2
+	for i in segs:
+		var i2 := (i + 1) % segs
+		_tri(idx, verts, inside, 0, 1 + i * per, 1 + i2 * per)
+		for k in per - 1:
+			var a0 := 1 + i * per + k
+			var a1 := 1 + i2 * per + k
+			_tri(idx, verts, inside, a0, a1, a1 + 1)
+			_tri(idx, verts, inside, a0, a1 + 1, a0 + 1)
+	var m := _indexed_mesh(verts, idx)
+	_cache[key] = m
+	return m
+
+
+## Arched leaf blade (grows along +Y, curls towards +Z), thin but solid so it reads from both sides.
+static func leaf(length: float, width: float, bend: float, thick := 0.006) -> ArrayMesh:
+	var rings: Array = []
+	for i in 7:
+		var t := float(i) / 6.0
+		var w := width * pow(sin(PI * minf(t * 0.92 + 0.04, 1.0)), 0.75) * (1.0 - 0.25 * t)
+		rings.append([t * length, maxf(w, 0.004), thick * (1.0 - 0.5 * t), bend * t * t])
+	return loft(rings, 8, 2, 0.004, 0.01)
+
+
 ## Adds a MeshInstance3D child; returns it for further tweaking.
 static func add(parent: Node3D, mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot_deg := Vector3.ZERO, shadows := true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

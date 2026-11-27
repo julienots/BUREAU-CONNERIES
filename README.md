@@ -51,6 +51,9 @@ Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 | Travail : 3 mini-tâches (mails, tampons, saisie), productivité, « faire semblant » détectable | ✅ | |
 | 13 événements imprévus équilibrés | ✅ | tests unitaires |
 | Sauvegarde locale versionnée (+ migration), paramètres, touches | ✅ | e2e |
+| Intro SuperEssence Studio animée (mot qui rebondit, point qui tombe + anneau, reflet, « STUDIO » ; passable seulement après un premier visionnage ; version sans mouvement si « réduire les effets »), puis écran de chargement Office Mayhem (vraie barre de progression, phrases de lore, « Toucher pour jouer ») | ✅ | `tests/boot_shots.tscn` (captures) |
+| Personnages **lisses** (tronc, membres, mains, chaussures et cheveux en surfaces continues générées par sections elliptiques, plus de blocs empilés), plantes à vraies feuilles arquées | ✅ | `tests/lineup.tscn` (captures) |
+| Téléphone : interface dans la **zone sûre** (encoche, coins arrondis, barre de gestes), inventaire masqué quand il est vide | ✅ | captures 16:9, 19,5:9, 20:9 avec encoche simulée (`-- --safe=G,H,D,B`) |
 | Écran de démarrage SuperEssence Studio, menu 3D, personnalisation, paramètres, crédits, tutoriel interactif | ✅ | captures |
 | SFX de bureau (77) et **voix en charabia** (240 répliques, 10 voix × 8 émotions), musiques | ✅ | générés par `tools/gen_audio.py` |
 | Multijoueur : **Internet sans serveur** (relais MQTT public, code de 4 lettres, liste des parties publiques), même Wi-Fi, serveur dédié / maître, salon, rôles, revanche | ✅ | `tools/relay_test.sh` (journée complète + revanche via un broker MQTT local), `tools/relay_ui_test.sh` (2 jeux passent par le vrai menu), `tools/mp_test.sh` |

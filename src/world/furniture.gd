@@ -337,13 +337,22 @@ static func plant_static(parent: Node3D, pos: Vector3, s := 1.2) -> void:
 	MeshKit.add(p, MeshKit.cylinder(0.22 * s, 0.45 * s, 16, 0.26 * s), Mats.color(Color(0.25, 0.25, 0.27), 0.5), Vector3(0, 0.225 * s, 0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(pos.x * 13 + pos.z * 7)
-	for i in 18:
-		var a := rng.randf() * TAU
-		var h := rng.randf_range(0.6, 1.6) * s
-		var leaf := MeshKit.add(p, MeshKit.sphere(0.12 * s, 10, 0.4), Mats.color(Color(0.15 + rng.randf() * 0.1, 0.45 + rng.randf() * 0.2, 0.2), 0.7), Vector3(cos(a) * 0.2 * s, h, sin(a) * 0.2 * s))
-		leaf.rotation = Vector3(rng.randf_range(-0.8, 0.8), a, rng.randf_range(-0.6, 0.6))
-		leaf.scale = Vector3(1, 1, 2.6)
+	MeshKit.add(p, MeshKit.cylinder(0.205 * s, 0.03, 16), Mats.color(Color(0.22, 0.15, 0.09), 1.0), Vector3(0, 0.44 * s, 0))
+	foliage(p, 0.44 * s, s * 1.5, rng, 22)
 	solid(p, Vector3(0.5 * s, 1.2 * s, 0.5 * s), Vector3(0, 0.6 * s, 0))
+
+
+## Bushy pot plant: arched blades fanning out from the soil, in layers, three shades of green.
+static func foliage(p: Node3D, base_y: float, s: float, rng: RandomNumberGenerator, count: int) -> void:
+	var greens := [Color(0.18, 0.5, 0.22), Color(0.26, 0.62, 0.28), Color(0.14, 0.42, 0.2), Color(0.34, 0.68, 0.3)]
+	for i in count:
+		var a := float(i) / count * TAU * 2.618 + rng.randf() * 0.4
+		var inner := float(i) / count   # first leaves: tall and upright, last ones: short and spread
+		var l := lerpf(0.62, 0.38, inner) * s * rng.randf_range(0.85, 1.1)
+		var w := lerpf(0.055, 0.07, inner) * s
+		var mi := MeshKit.add(p, MeshKit.leaf(l, w, lerpf(0.12, 0.3, inner) * s), Mats.color(greens[i % greens.size()], 0.55),
+			Vector3(cos(a) * 0.03 * s, base_y, sin(a) * 0.03 * s))
+		mi.rotation = Vector3(lerpf(0.15, 0.9, inner) + rng.randf() * 0.15, a, rng.randf_range(-0.12, 0.12))
 
 
 static func coat_rack(parent: Node3D, pos: Vector3) -> void:

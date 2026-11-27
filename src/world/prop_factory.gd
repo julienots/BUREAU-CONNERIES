@@ -318,17 +318,9 @@ static func _plant(p: Prop, vis: Node3D, big: bool) -> void:
 	var pot := Mats.color(Color(0.75, 0.42, 0.25), 0.8)
 	MeshKit.add(vis, MeshKit.cylinder(0.13 * s, 0.26 * s, 16, 0.16 * s), pot, Vector3(0, 0.13 * s, 0))
 	MeshKit.add(vis, MeshKit.cylinder(0.15 * s, 0.02, 16), Mats.color(Color(0.25, 0.17, 0.1), 1.0), Vector3(0, 0.255 * s, 0))
-	var greens := [Color(0.2, 0.55, 0.25), Color(0.25, 0.65, 0.3), Color(0.15, 0.45, 0.2)]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42 if big else 7
-	for i in (14 if big else 8):
-		var a := rng.randf() * TAU
-		var h := rng.randf_range(0.35, 0.8) * s
-		var r := rng.randf_range(0.02, 0.14) * s
-		var leaf := MeshKit.add(vis, MeshKit.sphere(0.09 * s, 10, 0.45), Mats.color(greens[i % 3], 0.7), Vector3(cos(a) * r, h, sin(a) * r))
-		leaf.rotation = Vector3(rng.randf_range(-0.6, 0.6), a, rng.randf_range(-0.8, 0.8))
-		leaf.scale = Vector3(1.0, 1.0, 2.2)
-	MeshKit.add(vis, MeshKit.cylinder(0.012 * s, 0.6 * s, 6), Mats.color(Color(0.3, 0.4, 0.2)), Vector3(0, 0.5 * s, 0))
+	Furniture.foliage(vis, 0.25 * s, s * 0.75, rng, 14 if big else 9)
 	var cs := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
 	cyl.radius = 0.16 * s

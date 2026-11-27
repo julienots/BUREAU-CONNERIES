@@ -81,26 +81,32 @@ func build(appearance: Dictionary) -> void:
 
 	# --- hips & belt
 	var pelvis := _joint("pelvis", self, Vector3(0, _pelvis_base, 0))
-	MeshKit.add(pelvis, MeshKit.rounded_box(Vector3(0.34 * b, 0.2, 0.21), 0.08, 3), pants, Vector3(0, -0.03, 0))
-	MeshKit.add(pelvis, MeshKit.rounded_box(Vector3(0.335 * b, 0.04, 0.205), 0.018, 2), cmat(Color(0.12, 0.09, 0.07), 0.5), Vector3(0, 0.0, 0))
-	MeshKit.add(pelvis, MeshKit.rounded_box(Vector3(0.05, 0.035, 0.02), 0.006, 1), cmat(Color(0.95, 0.75, 0.3), 0.25, 0.1, 0.9), Vector3(0, 0.0, -0.104))
+	var d := maxf(b, 0.9)
+	var belly := maxf(0.0, b - 1.05) * 0.4
+	MeshKit.add(pelvis, MeshKit.loft([[-0.13, 0.13 * b, 0.085 * d, 0.01], [-0.08, 0.165 * b, 0.105 * d, 0.012],
+		[-0.02, 0.178 * b, 0.112 * d, 0.006], [0.03, 0.17 * b, 0.108 * d + belly * 0.5, -belly * 0.4]],
+		18, 3, 0.05, 0.01), pants, Vector3.ZERO)
+	# belt: a thin ring hugging the waist, with a gold buckle
+	MeshKit.add(pelvis, MeshKit.loft([[-0.022, 0.186 * b, 0.121 * d + belly * 0.6, -belly * 0.4], [0.022, 0.185 * b, 0.12 * d + belly * 0.6, -belly * 0.45]], 22, 1, 0.006, 0.006),
+		cmat(Color(0.12, 0.09, 0.07), 0.5), Vector3(0, 0.03, 0))
+	MeshKit.add(pelvis, MeshKit.rounded_box(Vector3(0.05, 0.034, 0.016), 0.007, 2), cmat(Color(0.95, 0.75, 0.3), 0.25, 0.1, 0.9), Vector3(0, 0.03, -0.122 * d - belly * 1.05))
 	if appearance.get("skirt", false):
 		var sk := MeshKit.add(pelvis, MeshKit.cylinder(0.205 * b, 0.42, 20, 0.175 * b), pants, Vector3(0, -0.2, 0))
 		sk.scale = Vector3(1, 1, 0.78)
 	# --- torso
 	var spine := _joint("spine", pelvis, Vector3(0, 0.08, 0))
-	var torso_w := 0.36 * b
-	MeshKit.add(spine, MeshKit.rounded_box(Vector3(torso_w, 0.44, 0.215 * maxf(b, 0.9)), 0.09, 4), shirt, Vector3(0, 0.13, 0))
-	if b > 1.1:
-		MeshKit.add(spine, MeshKit.sphere(0.17 * b, 18), shirt, Vector3(0, 0.08, -0.045)).scale = Vector3(1.0, 0.9, 0.85)
-	var front_z := -0.11 * maxf(b, 0.9) - (0.04 if b > 1.1 else 0.0)
+	# one smooth trunk from the waist up to the shoulders and the base of the neck (overlaps the hips and the shoulders so bending never opens a gap)
+	MeshKit.add(spine, MeshKit.loft([[-0.07, 0.164 * b, 0.104 * d + belly * 0.5, -belly * 0.4], [0.0, 0.172 * b, 0.108 * d + belly, -belly],
+		[0.09, 0.176 * b, 0.11 * d + belly * 1.2, -belly * 1.2], [0.18, 0.186 * b, 0.115 * d + belly * 0.6, -belly * 0.5],
+		[0.27, 0.196 * b, 0.117 * d, 0.0], [0.33, 0.206 * b, 0.117 * d, 0.004], [0.36, 0.212 * b, 0.11 * d, 0.01],
+		[0.39, 0.185 * b, 0.092 * d, 0.012], [0.425, 0.11, 0.07, 0.01], [0.445, 0.065, 0.055, 0.008]], 22, 3, 0.02, 0.012), shirt, Vector3.ZERO)
+	var front_z := -0.112 * d - belly * 1.15
 	if not jacket:
 		MeshKit.add(spine, MeshKit.rounded_box(Vector3(0.035, 0.34, 0.01), 0.004, 1), shirt_dark, Vector3(0, 0.17, front_z - 0.002))
 		for k in 3:
 			MeshKit.add(spine, MeshKit.sphere(0.009, 6), cmat(Color(0.95, 0.95, 0.92), 0.4, 0.0), Vector3(0, 0.07 + k * 0.1, front_z - 0.008))
 		MeshKit.add(spine, MeshKit.rounded_box(Vector3(0.075, 0.07, 0.01), 0.008, 1), shirt_dark, Vector3(-0.08 * b, 0.27, front_z + 0.004))
 	var chest := _joint("chest", spine, Vector3(0, 0.3, 0))
-	MeshKit.add(chest, MeshKit.rounded_box(Vector3(0.41 * b, 0.21, 0.23), 0.1, 4), shirt, Vector3(0, 0.0, 0))
 	var collar_m := cmat(Color(0.97, 0.97, 0.95), 0.7) if (jacket or appearance.get("tie", "") != "") else shirt_light
 	for sx in [-1, 1]:
 		var col := MeshKit.add(chest, MeshKit.rounded_box(Vector3(0.07, 0.05, 0.02), 0.01, 1), collar_m, Vector3(sx * 0.045, 0.1, -0.1))
@@ -126,28 +132,41 @@ func build(appearance: Dictionary) -> void:
 	for side in ["l", "r"]:
 		var sx := -1.0 if side == "l" else 1.0
 		var sh := _joint("shoulder_" + side, chest, Vector3(sx * (0.19 * b + 0.04), 0.04, 0))
-		MeshKit.add(sh, MeshKit.sphere(0.064, 12), shirt, Vector3.ZERO)
-		MeshKit.add(sh, MeshKit.capsule(0.06, 0.33), shirt, Vector3(0, -0.14, 0))
+		var ab := minf(b, 1.15)
+		# upper arm: deltoid bulge tapering to the elbow
+		MeshKit.add(sh, MeshKit.loft([[0.03, 0.06 * ab, 0.062 * ab, 0.0, -sx * 0.004], [-0.04, 0.066 * ab, 0.064 * ab], [-0.16, 0.058 * ab, 0.058 * ab],
+			[-0.28, 0.051 * ab, 0.052 * ab]], 14, 3, 0.045, 0.05), shirt, Vector3.ZERO)
 		var el := _joint("elbow_" + side, sh, Vector3(0, -0.28, 0))
-		MeshKit.add(el, MeshKit.sphere(0.056, 10), shirt if sleeves else skin, Vector3.ZERO)
-		MeshKit.add(el, MeshKit.capsule(0.052, 0.28), shirt if sleeves else skin, Vector3(0, -0.12, 0))
-		MeshKit.add(el, MeshKit.cylinder(0.056, 0.035, 12), shirt_dark, Vector3(0, -0.235, 0))
+		var fore: Material = shirt if sleeves else skin
+		MeshKit.add(el, MeshKit.loft([[0.0, 0.05 * ab, 0.05 * ab], [-0.08, 0.05 * ab, 0.048 * ab], [-0.2, 0.04, 0.036], [-0.245, 0.036, 0.032]],
+			14, 3, 0.048, 0.02), fore, Vector3.ZERO)
+		if sleeves:
+			MeshKit.add(el, MeshKit.loft([[-0.215, 0.047, 0.043], [-0.245, 0.046, 0.042]], 14, 1, 0.006, 0.008), shirt_dark, Vector3.ZERO)
+		else:
+			MeshKit.add(sh, MeshKit.loft([[-0.12, 0.064 * ab, 0.064 * ab], [-0.15, 0.063 * ab, 0.063 * ab]], 14, 1, 0.006, 0.008), shirt_dark, Vector3.ZERO)
 		var hand := _joint("hand_" + side, el, Vector3(0, -0.26, 0))
-		MeshKit.add(hand, MeshKit.rounded_box(Vector3(0.075, 0.09, 0.04), 0.02, 2), skin, Vector3(0, -0.035, 0))
-		MeshKit.add(hand, MeshKit.rounded_box(Vector3(0.07, 0.05, 0.035), 0.016, 2), skin, Vector3(0, -0.09, 0.004))
-		var th := MeshKit.add(hand, MeshKit.capsule(0.014, 0.06), skin, Vector3(0.0, -0.035, -0.03))
-		th.rotation = Vector3(0.6, 0, sx * 0.2)
+		# mitten hand: wrist, palm, rounded fingers, separate thumb
+		MeshKit.add(hand, MeshKit.loft([[0.03, 0.026, 0.022], [-0.01, 0.034, 0.022], [-0.05, 0.04, 0.021, 0.002], [-0.09, 0.038, 0.019, 0.004],
+			[-0.115, 0.032, 0.016, 0.006]], 12, 3, 0.02, 0.022), skin, Vector3.ZERO)
+		var th := MeshKit.add(hand, MeshKit.loft([[0.0, 0.014, 0.014], [-0.045, 0.012, 0.012]], 8, 2, 0.012, 0.012), skin, Vector3(sx * -0.0, -0.035, -0.022))
+		th.rotation = Vector3(0.75, 0, sx * 0.25)
 		# --- legs
 		var hip := _joint("hip_" + side, pelvis, Vector3(sx * 0.095 * b, -0.07, 0))
-		MeshKit.add(hip, MeshKit.capsule(0.08 * minf(b, 1.15), 0.46), pants, Vector3(0, -0.2, 0))
+		var lb := minf(b, 1.15)
+		MeshKit.add(hip, MeshKit.loft([[0.06, 0.08 * lb, 0.082 * lb], [-0.04, 0.088 * lb, 0.088 * lb, 0.004, sx * 0.004], [-0.2, 0.078 * lb, 0.08 * lb],
+			[-0.36, 0.066, 0.068], [-0.41, 0.064, 0.066]], 14, 3, 0.05, 0.06), pants, Vector3.ZERO)
 		var knee := _joint("knee_" + side, hip, Vector3(0, -0.41, 0))
 		var leg_m: Material = pants if not appearance.get("skirt", false) else skin
-		MeshKit.add(knee, MeshKit.sphere(0.068, 10), leg_m, Vector3.ZERO)
-		MeshKit.add(knee, MeshKit.capsule(0.066, 0.44), leg_m, Vector3(0, -0.19, 0))
+		# calf with a slight muscle bulge at the back
+		MeshKit.add(knee, MeshKit.loft([[0.0, 0.064, 0.066], [-0.1, 0.064, 0.07, 0.008], [-0.22, 0.056, 0.058, 0.004], [-0.36, 0.045, 0.045], [-0.4, 0.044, 0.044]],
+			14, 3, 0.062, 0.03), leg_m, Vector3.ZERO)
 		var foot := _joint("foot_" + side, knee, Vector3(0, -0.4, 0))
-		MeshKit.add(foot, MeshKit.rounded_box(Vector3(0.115, 0.03, 0.26), 0.012, 2), sole, Vector3(0, -0.062, -0.05))
-		MeshKit.add(foot, MeshKit.rounded_box(Vector3(0.105, 0.07, 0.22), 0.035, 3), shoe_up, Vector3(0, -0.025, -0.035))
-		MeshKit.add(foot, MeshKit.sphere(0.052, 10, 0.7), shoe_up, Vector3(0, -0.035, -0.135)).scale = Vector3(1.0, 1.0, 0.9)
+		# sculpted shoe swept heel -> toe, sole slightly wider
+		MeshKit.add(foot, MeshKit.loft([[0.07, 0.044, 0.012, -0.066], [0.0, 0.058, 0.013, -0.066], [-0.1, 0.06, 0.013, -0.066], [-0.17, 0.05, 0.012, -0.066]],
+			16, 3, 0.012, 0.03, true), sole, Vector3.ZERO)
+		MeshKit.add(foot, MeshKit.loft([[0.06, 0.044, 0.04, -0.028], [0.0, 0.053, 0.044, -0.027], [-0.06, 0.055, 0.036, -0.036],
+			[-0.13, 0.052, 0.028, -0.044], [-0.165, 0.044, 0.022, -0.047]], 16, 3, 0.02, 0.03, true), shoe_up, Vector3.ZERO)
+		MeshKit.add(foot, MeshKit.loft([[0.03, 0.05, 0.043, -0.006], [-0.02, 0.049, 0.04, -0.008]], 16, 1, 0.012, 0.005), shoe_up, Vector3.ZERO)
 	for n in JOINTS:
 		_cur[n] = Vector3.ZERO
 
@@ -245,54 +264,61 @@ func _build_head(head: Node3D, skin: Material, hair_c: Material, a: Dictionary) 
 func _build_hair(head: Node3D, hair_c: Material, r: float, style: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(style) + int(r * 1000)
-	var cap_needed := style != "bald" and style != "curly"
-	if cap_needed:
-		MeshKit.add(head, MeshKit.sphere(r * 1.07, 22, 0.78), hair_c, Vector3(0, 0.19, 0.018)).scale = Vector3(1.0, 1.0, 1.03)
-		# back of the head + sides down to the ears
-		MeshKit.add(head, MeshKit.sphere(r * 1.02, 18), hair_c, Vector3(0, 0.14, 0.035)).scale = Vector3(1.0, 0.95, 0.95)
+	var hc := Vector3(0, 0.138, 0.006)
+	var shell := func(front: float, side: float, back: float, wave := 0.0, wn := 6, rad := 1.09, part := 0.0) -> MeshInstance3D:
+		var mi := MeshKit.add(head, MeshKit.hair_shell(r * rad, front, side, back, wave, wn, 30, part), hair_c, hc)
+		mi.scale = Vector3(0.97, 1.06, 1.0)
+		return mi
 	match style:
-		"short", "slick", "messy":
-			if style != "slick":
-				for i in 3:
-					var x := (i - 1) * 0.06
-					var f := MeshKit.add(head, MeshKit.sphere(0.055, 12), hair_c, Vector3(x, 0.235 - absf(x) * 0.2, -0.095 + absf(x) * 0.2))
-					f.scale = Vector3(1.25, 0.42, 0.8)
-			else:
-				MeshKit.add(head, MeshKit.rounded_box(Vector3(0.3, 0.06, 0.24), 0.03, 2), hair_c, Vector3(0, 0.262, 0.01), Vector3(-8, 0, 0))
-				MeshKit.add(head, MeshKit.capsule(0.03, 0.2), hair_c, Vector3(-0.06, 0.29, 0.0), Vector3(90, 0, 0))
-			if style == "messy":
-				for i in 10:
-					var a := rng.randf() * TAU
-					var spike := MeshKit.add(head, MeshKit.capsule(0.022, 0.1), hair_c, Vector3(cos(a) * 0.08, 0.27 + rng.randf() * 0.03, sin(a) * 0.08 + 0.02))
-					spike.rotation = Vector3(sin(a) * 0.9, 0, -cos(a) * 0.9)
+		"short":
+			shell.call(30.0, 12.0, -38.0, 7.0, 7)
+			# soft quiff swept to one side
+			var q := MeshKit.add(head, MeshKit.loft([[-0.09, 0.03, 0.05], [0.0, 0.045, 0.06, 0.0], [0.08, 0.03, 0.05]], 12, 3, 0.03, 0.03), hair_c, Vector3(0.01, 0.268, -0.06))
+			q.rotation = Vector3(0.35, 0.0, PI * 0.5 - 0.15)
+		"slick":
+			shell.call(38.0, 14.0, -36.0, 0.0, 6, 1.075, 1.0)
+		"messy":
+			shell.call(28.0, 10.0, -38.0, 10.0, 9)
+			for i in 9:
+				var a := rng.randf() * TAU
+				var spike := MeshKit.add(head, MeshKit.loft([[0.0, 0.026, 0.026], [0.06, 0.012, 0.012]], 8, 2, 0.01, 0.012), hair_c,
+					Vector3(cos(a) * 0.07, 0.25 + rng.randf() * 0.03, sin(a) * 0.07 + 0.02))
+				spike.rotation = Vector3(-sin(a) * 0.9, 0, -cos(a) * 0.9)
 		"bun", "ponytail", "long":
-			for i in 4:
-				var x := (i - 1.5) * 0.05
-				MeshKit.add(head, MeshKit.sphere(0.05, 10), hair_c, Vector3(x, 0.24, -0.105 + absf(x) * 0.3)).scale = Vector3(1.0, 0.55, 0.85)
-			for sx in [-1, 1]:
-				MeshKit.add(head, MeshKit.capsule(0.035, 0.16 if style != "long" else 0.3), hair_c, Vector3(sx * 0.135, 0.12 if style != "long" else 0.05, -0.02))
+			shell.call(34.0, -2.0 if style != "long" else -25.0, -42.0, 5.0, 3, 1.09, 0.6)
+			if style != "long":
+				for sx in [-1, 1]:
+					MeshKit.add(head, MeshKit.loft([[0.0, 0.018, 0.026], [-0.07, 0.02, 0.028], [-0.12, 0.01, 0.016]], 10, 3, 0.02, 0.012), hair_c,
+						Vector3(sx * 0.15, 0.19, -0.06), Vector3(0, 0, sx * -4))
 			if style == "bun":
-				MeshKit.add(head, MeshKit.sphere(0.075, 14), hair_c, Vector3(0, 0.31, 0.09))
-				MeshKit.add(head, MeshKit.torus(0.06, 0.075, 14), Humanoid.cmat(Color(0.85, 0.2, 0.3), 0.5), Vector3(0, 0.29, 0.07), Vector3(40, 0, 0))
+				MeshKit.add(head, MeshKit.sphere(0.075, 18), hair_c, Vector3(0, 0.31, 0.09))
+				MeshKit.add(head, MeshKit.torus(0.06, 0.075, 18), Humanoid.cmat(Color(0.85, 0.2, 0.3), 0.5), Vector3(0, 0.29, 0.07), Vector3(40, 0, 0))
 			elif style == "ponytail":
-				MeshKit.add(head, MeshKit.torus(0.025, 0.04, 10), Humanoid.cmat(Color(0.2, 0.4, 0.9), 0.5), Vector3(0, 0.2, 0.16), Vector3(70, 0, 0))
-				var pt := MeshKit.add(head, MeshKit.capsule(0.048, 0.3), hair_c, Vector3(0, 0.1, 0.2), Vector3(20, 0, 0))
+				MeshKit.add(head, MeshKit.torus(0.025, 0.04, 12), Humanoid.cmat(Color(0.2, 0.4, 0.9), 0.5), Vector3(0, 0.2, 0.16), Vector3(70, 0, 0))
+				var pt := MeshKit.add(head, MeshKit.loft([[0.0, 0.04, 0.035], [-0.1, 0.052, 0.045, 0.02], [-0.24, 0.04, 0.034, 0.03], [-0.32, 0.014, 0.014, 0.02]],
+					12, 3, 0.03, 0.01), hair_c, Vector3(0, 0.2, 0.17), Vector3(20, 0, 0))
 				accessories["ponytail"] = pt
 			else:
-				MeshKit.add(head, MeshKit.rounded_box(Vector3(0.31, 0.38, 0.13), 0.06, 3), hair_c, Vector3(0, 0.04, 0.095))
+				# long hair falling down the back, wider at the shoulders, rounded ends
+				MeshKit.add(head, MeshKit.loft([[0.16, 0.13, 0.06, 0.06], [0.02, 0.16, 0.07, 0.085], [-0.14, 0.16, 0.055, 0.1], [-0.2, 0.14, 0.03, 0.1]],
+					20, 3, 0.04, 0.03), hair_c, Vector3(0, 0.12, 0.0))
 		"curly":
-			for i in 34:
+			shell.call(36.0, 12.0, -30.0, 0.0, 6, 1.06)
+			for i in 30:
 				var ang := rng.randf() * TAU
-				var el := rng.randf_range(-0.25, 1.3)
+				var el := rng.randf_range(-0.2, 1.3)
 				var p := Vector3(cos(ang) * cos(el), sin(el), sin(ang) * cos(el)) * (r * 1.08)
-				if p.z < -0.06 and p.y < 0.07:
+				if p.z < -0.05 and p.y < 0.08:
 					continue
-				MeshKit.add(head, MeshKit.sphere(0.06 + rng.randf() * 0.015, 10), hair_c, Vector3(p.x, 0.15 + p.y, p.z + 0.02))
+				MeshKit.add(head, MeshKit.sphere(0.058 + rng.randf() * 0.015, 14), hair_c, Vector3(p.x, 0.15 + p.y, p.z + 0.02))
 		"bald":
-			MeshKit.add(head, MeshKit.sphere(r * 1.0, 18), Humanoid.cmat(Color(look.get("skin", "#e9bb98")).lightened(0.05), 0.35, 0.4), Vector3(0, 0.15, 0.005))
-			for i in 9:
-				var ang2 := PI * 0.15 + i * PI * 0.7 / 8.0
-				MeshKit.add(head, MeshKit.sphere(0.04, 8), hair_c, Vector3(cos(ang2) * 0.15, 0.13, sin(ang2) * 0.12 + 0.02)).scale = Vector3(1, 0.8, 1)
+			MeshKit.add(head, MeshKit.sphere(r * 1.0, 24), Humanoid.cmat(Color(look.get("skin", "#e9bb98")).lightened(0.05), 0.35, 0.4), Vector3(0, 0.15, 0.005))
+			# horseshoe fringe around the back of the head (overlapping soft tufts read as one band)
+			for i in 15:
+				var ang2 := PI * 0.12 + i * PI * 0.76 / 14.0
+				MeshKit.add(head, MeshKit.sphere(0.042, 14), hair_c, Vector3(cos(ang2) * 0.148, 0.125, sin(ang2) * 0.13 + 0.015)).scale = Vector3(1.1, 0.75, 1.1)
+		_:
+			shell.call(32.0, 10.0, -38.0)
 
 
 func set_accessory(id: String, on: bool) -> void:

@@ -202,3 +202,43 @@ static func scroll(child: Control, min_size: Vector2) -> ScrollContainer:
 	sc.add_child(child)
 	child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return sc
+
+
+## Screen insets (left, top, right, bottom) in canvas units for notches, rounded corners and the
+## gesture bar. Debug: `-- --safe=L,T,R,B` (canvas units) simulates a phone cut-out on PC.
+static func safe_insets(vp: Viewport) -> Vector4:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--safe="):
+			var p := a.substr(7).split(",")
+			if p.size() == 4:
+				return Vector4(float(p[0]), float(p[1]), float(p[2]), float(p[3]))
+	if not OS.has_feature("mobile"):
+		return Vector4.ZERO
+	var win := Vector2(DisplayServer.window_get_size())
+	var safe := DisplayServer.get_display_safe_area()
+	if win.x <= 0.0 or win.y <= 0.0 or safe.size.x <= 0:
+		return Vector4.ZERO
+	var k := vp.get_visible_rect().size / win
+	var ins := Vector4(safe.position.x * k.x, safe.position.y * k.y, (win.x - safe.end.x) * k.x, (win.y - safe.end.y) * k.y)
+	# never trust absurd values (some launchers report the whole status bar in landscape)
+	var vs := vp.get_visible_rect().size
+	return Vector4(clampf(ins.x, 0, vs.x * 0.12), clampf(ins.y, 0, vs.y * 0.12), clampf(ins.z, 0, vs.x * 0.12), clampf(ins.w, 0, vs.y * 0.12))
+
+
+## Keeps a full-rect control inside the safe area, and follows rotations / resizes.
+static func fit_safe(c: Control, extra := 0.0) -> void:
+	var apply := func() -> void:
+		if not is_instance_valid(c) or not c.is_inside_tree():
+			return
+		var ins := safe_insets(c.get_viewport())
+		c.offset_left = ins.x + extra
+		c.offset_top = ins.y
+		c.offset_right = -ins.z - extra
+		c.offset_bottom = -ins.w
+	if c.is_inside_tree():
+		apply.call()
+		c.get_viewport().size_changed.connect(apply)
+	else:
+		c.tree_entered.connect(func():
+			apply.call()
+			c.get_viewport().size_changed.connect(apply), CONNECT_ONE_SHOT)

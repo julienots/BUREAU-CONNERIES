@@ -28,6 +28,7 @@ var drop_btn: Button
 var throw_btn: Button
 var stand_btn: Button
 var run_hint: Label
+var _free: Control
 
 
 func setup(controller: PlayerController) -> void:
@@ -39,21 +40,28 @@ func setup(controller: PlayerController) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = UiKit.theme()
 	add_child(root)
+	UiKit.fit_safe(root)
+	# the floating stick lives in raw screen coordinates (touch positions), the buttons in the safe area
+	_free = Control.new()
+	_free.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_free.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_free)
+	move_child(_free, 0)
 	# joystick
 	_stick_base = Panel.new()
 	_stick_base.add_theme_stylebox_override("panel", UiKit.box(Color(1, 1, 1, 0.10), int(R), 4, Color(1, 1, 1, 0.35)))
 	_stick_base.size = Vector2(R * 2, R * 2)
 	_stick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(_stick_base)
+	_free.add_child(_stick_base)
 	_stick_knob = Panel.new()
 	_stick_knob.add_theme_stylebox_override("panel", UiKit.box(Color(UiKit.YELLOW, 0.85), 48, 0))
 	_stick_knob.size = Vector2(96, 96)
 	_stick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(_stick_knob)
+	_free.add_child(_stick_knob)
 	run_hint = UiKit.label("COURSE", 18, UiKit.YELLOW, true)
 	run_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	run_hint.visible = false
-	root.add_child(run_hint)
+	_free.add_child(run_hint)
 	# big action button (bottom right) with labels
 	action_btn = _btn("", func(): _do(func(): pc.press_interact()), Vector2(210, 210))
 	action_btn.add_theme_stylebox_override("normal", UiKit.box(Color(UiKit.YELLOW, 0.92), 105, 4, Color(1, 1, 1, 0.6)))
@@ -94,8 +102,16 @@ func setup(controller: PlayerController) -> void:
 		root.add_child(b)
 	pc.focus_changed.connect(_on_focus)
 	_on_focus({})
-	_rest = Vector2(200, root.get_viewport_rect().size.y - 200)
-	_place_stick(_rest)
+	_reset_rest()
+	get_viewport().size_changed.connect(_reset_rest)
+
+
+## Resting place of the joystick: bottom-left, inside the safe area (notch / gesture bar).
+func _reset_rest() -> void:
+	var ins := UiKit.safe_insets(get_viewport())
+	_rest = Vector2(200 + ins.x, root.get_viewport_rect().size.y - 200 - ins.w)
+	if _stick_touch < 0:
+		_place_stick(_rest)
 
 
 ## Anchors a control to the bottom-right corner with its top-left at (x, y) from that corner.
