@@ -8,7 +8,7 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (533 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (587 Ko)
 
 ## Installation
 
@@ -24,9 +24,10 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 
 | Catégorie | Nombre | Détail |
 |---|---|---|
-| Créatures | 17 | 15 créatures et 2 boss |
+| Créatures | 24 | 19 créatures, 3 espèces d'oiseaux qui volent en groupe, 2 boss, toutes avec leurs bruits |
+| Rangement | 4 | Réserve personnelle de 9 cases payantes et 3 sacs à dos (9, 18 et 27 cases) |
 | Blocs | 40 | Minerais, blocs de stockage, terrain, bois, plantes, portail, cuve, station, enclume runique, liquides |
-| Objets | 117 | Matériaux, 25 outils, 10 marteaux, 3 armes primitives, 32 pièces d'armure, 10 runes, nourriture, œufs, objets spéciaux |
+| Objets | 122 | Matériaux, 25 outils, 10 marteaux, 3 armes primitives, 32 pièces d'armure, 10 runes, nourriture, œufs, objets spéciaux |
 | Enchantements | 9 | Runes gravées à l'enclume runique (sur nos objets et sur les objets vanilla) |
 | Recettes | 122 | Établi, fourneau, haut fourneau, fumoir, feu de camp, table de forge |
 | Biomes | 4 + 6 | 3 dans le monde normal, 1 dans le Nether, 6 dans Primévale |
@@ -99,8 +100,36 @@ L'enchantement s'affiche sous le nom de l'objet. Ça marche aussi sur les objets
 | Plume | Bottes | Aucun dégât de chute | Plume de Ptéronce |
 | Vision | Casque | Vision nocturne | Carotte dorée |
 
+### Réserve personnelle (9 cases en plus)
+
+Bedrock ne permet pas d'agrandir le vrai inventaire du joueur. La réserve s'en approche le plus :
+
+- **Bourse de réserve** : 1 ficelle, 4 cuirs et 1 lingot de fer.
+- **Ouvrir** : utilise la bourse. Une bourse flotte devant toi, touche-la pour ouvrir ses cases. Utilise la bourse une deuxième fois pour la refermer. Elle se referme aussi toute seule si tu t'éloignes.
+- **Acheter des cases** : accroupis-toi et utilise la bourse. Chaque case coûte **10 lingots de fer**, il y en a 9 au maximum.
+- **Sauvegarde** : le contenu est rangé en permanence et te suit partout. Personne d'autre ne peut ouvrir ta réserve.
+
+### Sacs à dos
+
+| Sac | Cases | Recette |
+|---|---|---|
+| Sac en cuir | 9 | Cuir et ficelle |
+| Sac renforcé | 18 | Sac en cuir, cuir et fer |
+| Sac de Primévale | 27 | Sac renforcé, fourrure et ambre |
+
+- **Poser** : utilise le sac sur le sol.
+- **Ouvrir** : touche le sac posé.
+- **Reprendre** : accroupis-toi et touche le sac. Il revient dans l'inventaire **avec tout son contenu**, y compris les noms, les enchantements et l'usure des objets.
+- **Améliorer** : vide le sac avant de l'améliorer à l'établi, sinon son contenu est perdu.
+
+### Ciel et bruits
+
+- **Oiseaux** : des vols de 5 à 9 oiseaux passent haut dans le ciel, en formation en V. On voit des hirondelles le jour, des corbeaux surtout la nuit, et des mouettes au-dessus de l'eau. Il y en a aussi dans Primévale.
+- **Bruits** : toutes les créatures ont leurs cris (ambiance, blessure, mort), faits à partir de vrais sons de Minecraft avec une hauteur différente. Par exemple : le Colossaure grogne comme un renifleur grave, le Griffe-vive crie comme un renard, le Laineux blatère comme un dromadaire.
+
 ### Biomes
 
+- **Nouvelles créatures du monde normal** : Hérisson-ronce (forêts, plaines), Lynx des pins (taïgas), Crapaud-lune (marais), Scarabée des dunes (déserts et badlands, la nuit)
 - **Monde normal** :
   - Prairie moussue : sol de mousse, Moussards
   - Forêt-lanterne : arbres lumineux, Cerfs-lanternes
@@ -197,6 +226,7 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Stabilité | Testé hors jeu | Le script démarre avec une imitation de l'API : enregistrements, 7 boucles, aucune exception |
 | Génération | Testée hors jeu | 3 tronçons (toundra, jungle, volcan) conformes au générateur. Biomes répartis entre 5 et 36 %. 50 tronçons calculés en 52 ms |
 | Portail | Testé hors jeu | Allumage 6/6, extinction quand on casse le cadre, refus d'un cadre ouvert |
+| Sacs, réserve, oiseaux | Testés hors jeu | Un objet sauvegardé puis restauré garde son nom et ses enchantements. Réserve de 9 cases à 10 fer. Un vol de 5 à 9 oiseaux apparaît au-dessus du joueur. Chaque son existe bien dans Minecraft |
 | Runes et marteaux | Testés hors jeu | Description de l'objet (ajout, montée de niveau, texte existant conservé). Marteau : 8 blocs autour, bedrock épargnée |
 | Animations | Vérifiées | Les formules d'animation du pack ont été calculées sur les modèles : pattes, ailes, nageoires, braises, cou et queue bougent (`docs/animations.gif`) |
 | Références | Validé | 0 erreur : textures, géométries, animations, butins, recettes, noms FR/EN, composants personnalisés |
@@ -216,6 +246,8 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 7. Boss : Matriarche, puis Gorvath. Vérifier la barre de vie, les attaques et le butin.
 8. Marteau : miner un mur de pierre (3 × 3), puis accroupi (1 bloc). Graver une rune à l'enclume runique, puis tester Fonte, Foudre et Plume.
 9. Éclipsium : `/give @s pv:minerai_eclipsium`, le poser puis le casser avec une pioche en diamant (rien ne tombe), puis en netherite (fragments, tonnerre).
-10. Sur un téléphone d'entrée de gamme : fluidité pendant la génération de Primévale.
+10. Réserve : acheter 2 cases (20 fer), ranger des objets, s'éloigner, rouvrir, puis quitter et relancer le monde. Sac : poser, remplir, reprendre accroupi, reposer.
+11. Regarder le ciel quelques minutes : un vol d'oiseaux doit passer. Écouter les cris des créatures.
+12. Sur un téléphone d'entrée de gamme : fluidité pendant la génération de Primévale.
 
 Si un monde existant ne montre pas les nouveaux biomes du monde normal, active l'option expérimentale « Custom Biomes » du monde, si ta version la propose.

@@ -193,6 +193,69 @@ MOBS = {
                        loot=[('coeur_givre', 1, 1), ('fourrure', 6, 10)], egg=('#4a6a8a', '#f2fbff')),
 }
 
+MOBS.update({
+    'herisson': dict(fr='Hérisson-ronce', en='Bramble Hedgehog', rig=_q('herisson', 6, 5, 8, 2, lw=2, head=(4, 4, 4), tail=0, extras=[M.snout, M.spikes]),
+                     colors={'base': '#6b5240', 'belly': '#c8b090', 'head': '#c8a880', 'leg': '#4a3a2e', 'accent': '#3a2a22', 'horn': '#e8dcc0', 'eye': '#111111'},
+                     profile='critter', health=8, speed=0.2, size=(0.5, 0.5), home='overworld',
+                     food=['minecraft:sweet_berries'], loot=[('minecraft:bone', 0, 1)], egg=('#6b5240', '#e8dcc0')),
+    'lynx_pins': dict(fr='Lynx des pins', en='Pine Lynx', rig=_q('lynx_pins', 6, 7, 14, 9, lw=2, head=(6, 6, 6), tail=4, extras=[M.ears]),
+                      colors={'base': '#b08a5a', 'belly': '#efe2c8', 'head': '#a07a4a', 'leg': '#8a6a42', 'accent': '#2a2018', 'eye': '#7ac84a', 'pattern': '#6b4a2a'},
+                      pattern='spots', profile='neutral', health=18, speed=0.33, damage=4, size=(0.7, 0.9), home='overworld',
+                      food=['minecraft:cod', 'minecraft:salmon'], loot=[('minecraft:leather', 0, 2)], egg=('#b08a5a', '#2a2018')),
+    'crapaud_lune': dict(fr='Crapaud-lune', en='Moon Toad', rig=_q('crapaud_lune', 7, 4, 7, 2, lw=2, head=(6, 3, 4), tail=0, extras=[M.glow_spots]),
+                         colors={'base': '#4a6a3a', 'belly': '#c8d0a0', 'head': '#4a6a3a', 'leg': '#3a5a2e', 'accent': '#2a4a22', 'glow': '#c8f0ff', 'eye': '#f2dc6a'},
+                         pattern='spots', profile='critter', health=8, speed=0.18, size=(0.5, 0.4), home='overworld',
+                         food=['minecraft:slime_ball'], loot=[('minecraft:slime_ball', 0, 1)], egg=('#4a6a3a', '#c8f0ff')),
+    'scarabee': dict(fr='Scarabée des dunes', en='Dune Scarab', rig=_q('scarabee', 10, 5, 12, 3, lw=2, head=(6, 4, 4), tail=0, extras=[M.beetle]),
+                     colors={'base': '#2a3a4a', 'belly': '#1a2028', 'head': '#1a2a3a', 'leg': '#14181e', 'accent': '#3f8aa8', 'horn': '#c9a73a', 'eye': '#ff5a1f'},
+                     profile='hostile', health=22, speed=0.27, damage=5, size=(0.9, 0.6), home='overworld',
+                     loot=[('minecraft:string', 0, 2), ('astrite', 0, 1)], egg=('#2a3a4a', '#c9a73a')),
+})
+
+# oiseaux en vol groupé (déplacés par script)
+BIRDS = {
+    'hirondelle': dict(fr='Hirondelle', en='Swallow', colors={'base': '#1f2a44', 'belly': '#e8e0d0', 'head': '#1a2238', 'leg': '#222222', 'accent': '#b84a2a', 'horn': '#333333', 'wing': '#26324e', 'eye': '#111111'}),
+    'corbeau': dict(fr='Corbeau', en='Raven', colors={'base': '#1a1a1e', 'belly': '#2a2a30', 'head': '#141418', 'leg': '#222222', 'accent': '#2a2a30', 'horn': '#3a3a40', 'wing': '#202026', 'eye': '#c8a040'}),
+    'mouette': dict(fr='Mouette', en='Gull', colors={'base': '#f0f0f0', 'belly': '#ffffff', 'head': '#f8f8f8', 'leg': '#e8a040', 'accent': '#8a8a90', 'horn': '#f2c040', 'wing': '#c8ccd4', 'eye': '#111111'}),
+}
+
+# sacs : id, fr, en, cases, couleurs
+SACS = [
+    ('sac_cuir', 'Sac à dos en cuir', 'Leather Backpack', 9, {'base': '#8a5a34', 'accent': '#6b4428', 'leg': '#5a3a22', 'horn': '#c9a73a'}),
+    ('sac_renforce', 'Sac à dos renforcé', 'Reinforced Backpack', 18, {'base': '#6b5a4a', 'accent': '#9a9a9a', 'leg': '#4a3a2e', 'horn': '#d0d0d0'}),
+    ('sac_primeval', 'Sac de Primévale', 'Primevale Backpack', 27, {'base': '#8f7a62', 'accent': '#c46d12', 'leg': '#54453a', 'horn': '#f2a33a'}),
+]
+RESERVE_CASES = 9
+RESERVE_PRIX = 10  # lingots de fer par case
+
+# sons : (ambiant, blessé, mort, hauteur min, max)
+SOUNDS = {
+    'moussard': ('mob.pig.say', 'mob.pig.say', 'mob.pig.death', 0.6, 0.8),
+    'cerf_lanterne': ('mob.goat.ambient', 'mob.goat.hurt', 'mob.goat.death', 0.8, 1.0),
+    'rodeur_cendres': ('mob.wolf.growl', 'mob.wolf.hurt', 'mob.wolf.death', 0.6, 0.8),
+    'braisier': ('mob.blaze.breathe', 'mob.blaze.hit', 'mob.blaze.death', 1.1, 1.3),
+    'colossaure': ('mob.sniffer.idle', 'mob.sniffer.hurt', 'mob.sniffer.death', 0.4, 0.55),
+    'cornebrume': ('mob.ravager.ambient', 'mob.ravager.hurt', 'mob.ravager.death', 0.9, 1.1),
+    'laineux': ('mob.camel.ambient', 'mob.camel.hurt', 'mob.camel.death', 0.5, 0.65),
+    'pique_dos': ('mob.armadillo.ambient', 'mob.armadillo.hurt', 'mob.armadillo.death', 0.6, 0.8),
+    'griffe_vive': ('mob.fox.screech', 'mob.fox.hurt', 'mob.fox.death', 0.8, 1.0),
+    'croc_marais': ('mob.hoglin.ambient', 'mob.hoglin.hurt', 'mob.hoglin.death', 0.5, 0.7),
+    'pteronce': ('mob.phantom.idle', 'mob.phantom.hurt', 'mob.phantom.death', 0.8, 1.0),
+    'libellule': ('mob.silverfish.say', 'mob.silverfish.hit', 'mob.silverfish.kill', 1.5, 1.8),
+    'mosaure': ('mob.dolphin.idle', 'mob.dolphin.hurt', 'mob.dolphin.death', 0.45, 0.6),
+    'ammonite': ('mob.squid.ambient', 'mob.squid.hurt', 'mob.squid.death', 1.0, 1.2),
+    'trilobite': ('mob.silverfish.say', 'mob.silverfish.hit', 'mob.silverfish.kill', 0.8, 1.0),
+    'gorvath': ('mob.ravager.roar', 'mob.ravager.hurt', 'mob.enderdragon.death', 0.45, 0.55),
+    'matriarche': ('mob.goat.ambient.screamer', 'mob.goat.hurt.screamer', 'mob.goat.death.screamer', 0.45, 0.55),
+    'herisson': ('mob.armadillo.ambient', 'mob.armadillo.hurt', 'mob.armadillo.death', 1.4, 1.6),
+    'lynx_pins': ('mob.ocelot.idle', 'mob.cat.hit', 'mob.ocelot.death', 0.8, 0.95),
+    'crapaud_lune': ('mob.frog.ambient', 'mob.frog.hurt', 'mob.frog.death', 0.7, 0.85),
+    'scarabee': ('mob.spider.say', 'mob.spider.say', 'mob.spider.death', 0.6, 0.75),
+    'hirondelle': ('mob.parrot.idle', 'mob.parrot.hurt', 'mob.parrot.death', 1.5, 1.8),
+    'corbeau': ('mob.parrot.idle', 'mob.parrot.hurt', 'mob.parrot.death', 0.6, 0.75),
+    'mouette': ('mob.parrot.idle', 'mob.parrot.hurt', 'mob.parrot.death', 1.05, 1.25),
+}
+
 EGGS = ['cornebrume', 'colossaure', 'griffe_vive', 'pteronce', 'laineux', 'pique_dos', 'moussard']
 
 # ------------------------------------------------------------------ biomes

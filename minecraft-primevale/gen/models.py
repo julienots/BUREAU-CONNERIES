@@ -89,6 +89,45 @@ def boar_tusks(r, bw, bh, bl, y0, head, hy0):
     ]
 
 
+def spikes(r, bw, bh, bl, y0, head, hy0):
+    for i in range(5):
+        for j in range(3):
+            r.bones[0]['cubes'].append(C([-bw / 2 + 0.5 + j * (bw - 1) / 2 - 0.5, y0 + bh, -bl / 2 + 1 + i * (bl - 2) / 5], [1, 2, 1], 'horn'))
+
+
+def ears(r, bw, bh, bl, y0, head, hy0):
+    hx, hy, hz = head
+    for s in (-1, 1):
+        r.bones[1]['cubes'].append(C([s * (hx / 2 - 1) - 0.5, hy0 + hy / 2, -bl / 2 - hz / 2], [1, 3, 1], 'accent'))
+
+
+def glow_spots(r, bw, bh, bl, y0, head, hy0):
+    r.bones[0]['cubes'].append(C([-2, y0 + bh, -1], [4, 1, 3], 'glow'))
+
+
+def beetle(r, bw, bh, bl, y0, head, hy0):
+    hx, hy, hz = head
+    r.bones[0]['cubes'].append(C([-bw / 2 - 0.5, y0 + 1, -bl / 2 + 1], [bw + 1, bh, bl - 1], 'accent'))
+    r.bones[1]['cubes'].append(C([-0.5, hy0, -bl / 2 - hz - 4], [1, 5, 4], 'horn'))
+
+
+def backpack(name, size=1.0):
+    r = Rig(name)
+    L = lambda v: round(v * size, 2)
+    r.bone('body', [0, 0, 0], cubes=[C([-L(5), 0, -L(3)], [L(10), L(12), L(6)], 'base'),
+                                      C([-L(4), L(1), -L(5)], [L(8), L(5), L(2)], 'accent'),
+                                      C([-L(5.5), L(9), -L(3.5)], [L(11), L(3), L(7)], 'leg'),
+                                      C([-L(3), L(12), -L(1)], [L(6), L(1), L(2)], 'horn')])
+    return r
+
+
+def pouch(name):
+    r = Rig(name)
+    r.bone('body', [0, 4, 0], cubes=[C([-3, 0, -3], [6, 6, 6], 'base'), C([-2, 6, -2], [4, 2, 4], 'accent'),
+                                      C([-1, 8, -1], [2, 1, 2], 'glow')])
+    return r
+
+
 def snout(r, bw, bh, bl, y0, head, hy0):
     hx, hy, hz = head
     zf = -bl / 2 - hz + 2

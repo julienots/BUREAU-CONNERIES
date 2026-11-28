@@ -10,6 +10,7 @@ export const system = {
   run(f) { calls.timeouts.push([f, 0]); return 0; },
   runJob(g) { calls.jobs.push(g); return 0; },
   clearRun() {},
+  currentTick: 0,
 };
 // --- monde factice : un seul bloc stocké par position
 export const blocks = new Map();
@@ -53,7 +54,8 @@ const dimension = {
     }
   },
   getPlayers() { return []; }, getEntities() { return []; },
-  spawnEntity(id, loc) { spawned.push(id); return { id, location: loc, isValid: true, triggerEvent() {}, getComponent() {} }; },
+  spawnEntity(id, loc) { spawned.push(id); const e = { id, typeId: id, location: loc, isValid: true, triggerEvent() {}, getComponent() {}, teleport(p) { e.location = p; }, remove() { e.isValid = false; } }; return e; },
+  getTopmostBlock(v) { return { y: 70, typeId: 'minecraft:grass_block' }; },
   playSound() {}, spawnParticle() {},
 };
 export const world = {
@@ -81,3 +83,4 @@ export const Direction = E({ Up: 'Up', Down: 'Down', North: 'North', South: 'Sou
 export const CommandPermissionLevel = E({});
 export const CustomCommandStatus = E({});
 export const EntityDamageCause = E({});
+export const ItemLockMode = E({ slot: 'slot', inventory: 'inventory' });

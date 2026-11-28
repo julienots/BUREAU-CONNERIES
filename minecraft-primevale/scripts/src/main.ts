@@ -8,6 +8,8 @@ import { startPortals } from "./portal.js";
 import { startLife } from "./life.js";
 import { startIntro, openCodex } from "./codex.js";
 import { startEnchants } from "./enchants.js";
+import { registerSacs, startSacs } from "./sacs.js";
+import { startBirds } from "./birds.js";
 
 system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
   try {
@@ -17,6 +19,7 @@ system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
   }
   registerBlocks(ev);
   registerItems(ev);
+  registerSacs(ev);
   ev.customCommandRegistry.registerCommand(
     { name: "pv:codex", description: "Ouvre le Codex de Primévale", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
     (origin) => {
@@ -34,4 +37,6 @@ world.afterEvents.worldLoad.subscribe(() => {
   startLife();
   startIntro();
   startEnchants();
+  startSacs();
+  startBirds();
 });

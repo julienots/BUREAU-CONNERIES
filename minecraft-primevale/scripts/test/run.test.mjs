@@ -20,11 +20,11 @@ for (const cb of mc.calls.startup) cb({
 });
 ok(reg.dims.includes("pv:primevale"), "dimension pv:primevale déclarée");
 ok(["pv:minerai", "pv:cadre", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
-ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
+ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
 ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
 // 2) chargement du monde : toutes les boucles démarrent sans erreur
 for (const cb of mc.calls.subs["world.worldLoad"] || []) cb({});
-ok(mc.calls.intervals.length >= 8, `boucles actives : ${mc.calls.intervals.length}`);
+ok(mc.calls.intervals.length >= 11, `boucles actives : ${mc.calls.intervals.length}`);
 for (const [f] of mc.calls.intervals) f();
 ok(true, "un passage de chaque boucle sans joueur : aucune exception");
 // 3) génération d'un tronçon
@@ -88,6 +88,20 @@ const miner = { dimension: D, getRotation: () => ({ x: 0, y: 0 }), runCommand: (
 const pick = new mc.ItemStack("pv:marteau_fer"); pick.tags = ["minecraft:is_pickaxe", "pv:marteau"];
 items.hammer(miner, { x: 2000, y: 50, z: 2000 }, pick);
 ok(cmds.length === 7 && cmds.every((c) => c.endsWith("air destroy")), `marteau : ${cmds.length} blocs autour (bedrock épargnée)`);
+// 7) sacs : un objet garde nom, description, quantité à travers la sauvegarde
+const sacs = await import(T + "scripts/sacs.js");
+const it = new mc.ItemStack("minecraft:diamond_sword", 1); it.nameTag = "Excalibur"; it.setLore(["\u00A7r\u00A7d\u2726 Foudre II"]);
+const back = sacs.unpack(JSON.parse(JSON.stringify(sacs.pack(it))));
+ok(back.typeId === it.typeId && back.nameTag === "Excalibur" && back.getLore()[0].includes("Foudre"), "sac/réserve : objet restauré à l'identique (nom, enchantement runique)");
+ok(sacs.RESERVE_CASES === 9 && sacs.PRIX === 10, "réserve : 9 cases à 10 fer");
+// 8) oiseaux : un vol en V apparaît haut dans le ciel et avance
+const pl = { id: "p1", dimension: { ...mc.world.getDimension(), id: "minecraft:overworld" }, location: { x: 0, y: 64, z: 0 }, name: "test", getComponent: () => undefined, getDynamicProperty: () => undefined, setDynamicProperty() {}, onScreenDisplay: { setActionBar() {} }, playSound() {} };
+mc.world.getAllPlayers = () => [pl];
+const before = mc.spawned.length;
+const spawnLoop = mc.calls.intervals.filter(([, t]) => t === 100).map(([f]) => f);
+for (let k = 0; k < 40 && mc.spawned.length === before; k++) spawnLoop.forEach((f) => f());
+const birds = mc.spawned.slice(before).filter((x) => ["pv:hirondelle", "pv:corbeau", "pv:mouette"].includes(x));
+ok(birds.length >= 5 && birds.length <= 9, `vol d'oiseaux : ${birds.length} ${birds[0]}`);
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

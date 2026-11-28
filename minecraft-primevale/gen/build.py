@@ -686,6 +686,8 @@ def entity_bp(eid, m):
     elif food:
         events['pv:eclosion'] = {'sequence': [{'remove': {'component_groups': ['pv:adulte']}, 'add': {'component_groups': ['pv:bebe']}}]}
     events.setdefault('pv:rien', {})
+    if eid in K.SOUNDS:
+        c['minecraft:ambient_sound_interval'] = {'value': 10.0 if prof != 'boss' else 6.0, 'range': 14.0, 'event_name': 'ambient'}
     desc = {'identifier': f'pv:{eid}', 'is_spawnable': True, 'is_summonable': True,
             'spawn_category': 'monster' if prof in ('hostile', 'raptor', 'hostile_amphibious', 'swim_hostile', 'flyer_hostile', 'boss')
             else 'water_creature' if swim else 'ambient' if prof == 'ambient_flyer' else 'creature'}
@@ -730,21 +732,112 @@ def entity_rp(eid, m):
     return rig
 
 
+def simple_entity_rp(eid, rig, colors, fr, en, egg=None, pattern=None):
+    W, H = M.layout(rig)
+    wpng(f'{RP}/textures/entity/{eid}.png', M.paint(rig, colors, eid, W, H, pattern))
+    gid = f'geometry.pv.{eid}'
+    wjson(f'{RP}/models/entity/{eid}.geo.json', M.geometry(rig, W, H, gid))
+    wjson(f'{RP}/animations/{eid}.animation.json', M.animations(rig, f'pv_{eid}', 'walk'))
+    d = {'identifier': f'pv:{eid}', 'materials': {'default': 'entity_alphatest'}, 'textures': {'default': f'textures/entity/{eid}'},
+         'geometry': {'default': gid}, 'animations': {'idle': f'animation.pv_{eid}.idle'}, 'scripts': {'animate': ['idle']},
+         'render_controllers': ['controller.render.default']}
+    if egg:
+        d['spawn_egg'] = {'base_color': egg[0], 'overlay_color': egg[1]}
+    wjson(f'{RP}/entity/{eid}.entity.json', {'format_version': '1.10.0', 'minecraft:client_entity': {'description': d}})
+    lang(f'entity.pv:{eid}.name', fr, en)
+    if egg:
+        lang(f'item.spawn_egg.entity.pv:{eid}.name', f"Œuf d'apparition : {fr}", f'Spawn {en}')
+
+
+def build_birds():
+    for bid, b in K.BIRDS.items():
+        c = {
+            'minecraft:type_family': {'family': [bid, 'pv', 'oiseau', 'mob']},
+            'minecraft:collision_box': {'width': 0.4, 'height': 0.3},
+            'minecraft:health': {'value': 4, 'max': 4},
+            'minecraft:physics': {'has_gravity': False, 'has_collision': False},
+            'minecraft:breathable': {'total_supply': 15, 'suffocate_time': 0, 'breathes_water': True},
+            'minecraft:damage_sensor': {'triggers': [{'cause': 'fall', 'deals_damage': 'no'}, {'cause': 'fly_into_wall', 'deals_damage': 'no'},
+                                                     {'cause': 'suffocation', 'deals_damage': 'no'}]},
+            'minecraft:loot': {'table': 'loot_tables/pv/entities/oiseau.json'},
+            'minecraft:ambient_sound_interval': {'value': 6.0, 'range': 10.0, 'event_name': 'ambient'},
+            'minecraft:conditional_bandwidth_optimization': {},
+        }
+        wjson(f'{BP}/entities/{bid}.json', {'format_version': '1.21.60', 'minecraft:entity': {
+            'description': {'identifier': f'pv:{bid}', 'is_spawnable': True, 'is_summonable': True, 'spawn_category': 'ambient'},
+            'components': c, 'events': {}}})
+        simple_entity_rp(bid, M.flyer(bid, 0.55, beak=True, wing=11), b['colors'], b['fr'], b['en'],
+                         egg=(b['colors']['base'], b['colors']['belly']))
+    wjson(f'{BP}/loot_tables/pv/entities/oiseau.json', {'pools': [{'rolls': 1, 'entries': [{'type': 'item', 'name': 'minecraft:feather', 'weight': 1,
+          'functions': [{'function': 'set_count', 'count': {'min': 0, 'max': 2}}]}]}]})
+
+
+def build_sacs():
+    sacs = [(sid, fr, en, n, col, False) for sid, fr, en, n, col in K.SACS]
+    sacs.append(('reserve', 'Réserve personnelle', 'Personal Reserve', K.RESERVE_CASES,
+                 {'base': '#6b3f22', 'accent': '#c9a73a', 'leg': '#3d2414', 'horn': '#f2a33a', 'glow': '#ffe2a0'}, True))
+    for sid, fr, en, n, col, reserve in sacs:
+        c = {
+            'minecraft:type_family': {'family': [sid, 'pv_sac', 'inanimate']},
+            'minecraft:collision_box': {'width': 0.7, 'height': 0.8},
+            'minecraft:health': {'value': 10, 'max': 10},
+            'minecraft:physics': {'has_gravity': not reserve, 'has_collision': True},
+            'minecraft:inventory': {'inventory_size': n, 'container_type': 'inventory', 'private': False},
+            'minecraft:damage_sensor': {'triggers': [{'cause': 'all', 'deals_damage': 'no'}]},
+            'minecraft:knockback_resistance': {'value': 1.0},
+            'minecraft:fire_immune': {},
+            'minecraft:nameable': {},
+        }
+        if not reserve:
+            c['minecraft:persistent'] = {}
+        wjson(f'{BP}/entities/{sid}.json', {'format_version': '1.21.60', 'minecraft:entity': {
+            'description': {'identifier': f'pv:{sid}', 'is_spawnable': False, 'is_summonable': True},
+            'components': c, 'events': {}}})
+        rig = M.pouch(sid) if reserve else M.backpack(sid, 1.0 + 0.15 * (n // 9 - 1))
+        simple_entity_rp(sid, rig, col, fr, en)
+        icon = P.item('pouch' if reserve else 'backpack', 'cuir' if sid != 'sac_renforce' else 'fer',
+                       'cuir', 'ambre' if sid in ('sac_primeval', 'reserve') else 'cuir')
+        if sid == 'sac_primeval':
+            icon = P.item('backpack', 'fourrure', 'cuir', 'ambre')
+        if reserve:
+            item('bourse_reserve', 'Bourse de réserve (9 cases)', 'Reserve Pouch (9 slots)', tex_item('bourse_reserve', icon),
+                 {'pv:bourse': {}, 'minecraft:glint': True}, category='equipment', stack=1)
+        else:
+            item(sid, f'{fr} ({n} cases)', f'{en} ({n} slots)', tex_item(sid, icon), {'pv:sac': {'cases': n}}, category='equipment', stack=1)
+    item('case_verrouillee', 'Case verrouillée — 10 lingots de fer', 'Locked slot — 10 iron ingots',
+         tex_item('case_verrouillee', P.item('lock', 'fer', 'bois', 'fer')), {'minecraft:rarity': 'uncommon'}, category='none', stack=1)
+
+
+def build_sounds():
+    ents = {}
+    for eid, (amb, hurt, death, lo, hi) in K.SOUNDS.items():
+        ents[f'pv:{eid}'] = {'volume': 1.0, 'pitch': [lo, hi], 'events': {'ambient': amb, 'hurt': hurt, 'death': death}}
+    wjson(f'{RP}/sounds.json', {'entity_sounds': {'entities': ents}})
+
+
 def build_entities():
     for eid, m in K.MOBS.items():
         entity_bp(eid, m)
         entity_rp(eid, m)
+    build_birds()
+    build_sacs()
+    build_sounds()
     # apparitions naturelles dans le monde normal et le Nether
     spawns = [
         ('moussard', 'animal', ['minecraft:moss_block', 'minecraft:grass_block'], 'pv_prairie', 12, 2, 4, None),
         ('cerf_lanterne', 'animal', ['minecraft:grass_block'], 'pv_lanterne', 10, 1, 3, None),
         ('rodeur_cendres', 'monster', ['pv:cendre', 'minecraft:sand', 'minecraft:grass_block'], 'pv_cendrelande', 30, 1, 3, (0, 7)),
         ('braisier', 'monster', ['minecraft:blackstone', 'minecraft:netherrack', 'pv:minerai_brasite'], 'pv_forge', 25, 1, 2, None),
+        ('herisson', 'animal', ['minecraft:grass_block', 'minecraft:podzol'], ['forest', 'plains', 'pv_lanterne'], 8, 1, 2, None),
+        ('lynx_pins', 'animal', ['minecraft:grass_block', 'minecraft:podzol', 'minecraft:snow'], ['taiga', 'cold'], 6, 1, 2, None),
+        ('crapaud_lune', 'animal', ['minecraft:grass_block', 'minecraft:mud', 'minecraft:mangrove_roots'], ['swamp', 'mangrove_swamp'], 10, 2, 4, None),
+        ('scarabee', 'monster', ['minecraft:sand', 'minecraft:red_sand', 'minecraft:terracotta'], ['desert', 'mesa'], 25, 1, 2, (0, 7)),
     ]
     for eid, pop, blocks, tag, wt, mn, mx, bright in spawns:
         cond = {'minecraft:spawns_on_surface': {}, 'minecraft:spawns_on_block_filter': blocks,
                 'minecraft:weight': {'default': wt}, 'minecraft:herd': {'min_size': mn, 'max_size': mx},
-                'minecraft:biome_filter': {'test': 'has_biome_tag', 'value': tag}}
+                'minecraft:biome_filter': {'test': 'has_biome_tag', 'value': tag} if isinstance(tag, str) else
+                {'any_of': [{'test': 'has_biome_tag', 'value': t} for t in tag]}}
         if bright:
             cond['minecraft:brightness_filter'] = {'min': bright[0], 'max': bright[1], 'adjust_for_weather': True}
             cond['minecraft:difficulty_filter'] = {'min': 'easy', 'max': 'hard'}
@@ -808,6 +901,10 @@ def build_recipes():
     for rid, fr, en, accent, mx, ing in K.RUNES:
         shapeless(f'rune_{rid}', ['rune_vierge', ing], f'rune_{rid}')
     shaped('enclume_runique', ['AOA', ' N '], {'A': 'astrite', 'O': 'eclat_orvane', 'N': 'minecraft:anvil'}, 'enclume_runique')
+    shaped('bourse_reserve', [' S ', 'LIL', 'LLL'], {'S': 'minecraft:string', 'L': 'minecraft:leather', 'I': 'minecraft:iron_ingot'}, 'bourse_reserve')
+    shaped('sac_cuir', ['LSL', 'L L', 'LLL'], {'S': 'minecraft:string', 'L': 'minecraft:leather'}, 'sac_cuir')
+    shaped('sac_renforce', ['ILI', 'LSL', 'ILI'], {'I': 'minecraft:iron_ingot', 'L': 'minecraft:leather', 'S': 'sac_cuir'}, 'sac_renforce')
+    shaped('sac_primeval', ['FAF', 'FSF', 'FFF'], {'F': 'fourrure', 'A': 'ambre', 'S': 'sac_renforce'}, 'sac_primeval')
     furnace('griller_viande', 'viande_crue', 'viande_cuite', ('furnace', 'smoker', 'campfire', 'soul_campfire'))
     furnace('griller_steak', 'pv:steak_colosse', 'viande_cuite', ('furnace', 'smoker', 'campfire', 'soul_campfire'))
     shapeless('planches_fougere', ['tronc_fougere'], 'planches_fougere', 4)

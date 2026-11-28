@@ -80,17 +80,17 @@ for p in glob.glob(f'{BP}/items/*.json'):
 for p in glob.glob(f'{BP}/entities/*.json'):
     e = alljson[p]['minecraft:entity']; eid = e['description']['identifier']
     check_components(e['components'], eid)
-    for g, c in e['component_groups'].items(): check_components(c, f'{eid}/{g}')
-    groups = set(e['component_groups'])
+    for g, c in e.get('component_groups', {}).items(): check_components(c, f'{eid}/{g}')
+    groups = set(e.get('component_groups', {}))
     for ev, body in e['events'].items():
         for grp in re.findall(r'"(pv:[a-z_]+)"', json.dumps(body)):
             if grp not in groups and not grp.startswith('pv:' + eid.split(':')[1]): errors.append(f'{eid}: événement {ev} -> groupe {grp} inconnu')
-    lt = e['components']['minecraft:loot']['table']
-    for pool in alljson[f'{BP}/{lt}']['pools']:
+    lt = e['components'].get('minecraft:loot', {}).get('table')
+    for pool in (alljson[f'{BP}/{lt}']['pools'] if lt else []):
         for en in pool['entries']:
             if en['name'].startswith('pv:') and en['name'] not in defined: errors.append(f'{eid}: butin {en["name"]} inconnu')
     for it in sum([c.get('minecraft:breedable', {}).get('breed_items', []) + c.get('minecraft:tameable', {}).get('tame_items', [])
-                   for c in [e['components']] + list(e['component_groups'].values())], []):
+                   for c in [e['components']] + list(e.get('component_groups', {}).values())], []):
         if it.startswith('pv:') and it not in defined: errors.append(f'{eid}: objet {it} inconnu')
     ce = alljson.get(f'{RP}/entity/{eid.split(":")[1]}.entity.json')
     if not ce: errors.append(f'{eid}: entité client absente'); continue
@@ -130,6 +130,14 @@ for x in set(re.findall(r'"(pv:[a-z_]+)"', script)):
 for sp in re.findall(r'"(pv:oeuf_[a-z_]+)"', script):
     if sp not in items: errors.append(f'script : œuf {sp} inconnu')
 
+SND = set(json.load(open(f'{ROOT}/gen/vanilla_sounds.json')))
+snd = json.load(open(f'{RP}/sounds.json'))['entity_sounds']['entities']
+for eid, d in snd.items():
+    if eid not in entities: errors.append(f'son pour créature inconnue {eid}')
+    for ev, name in d['events'].items():
+        if name not in SND: errors.append(f'{eid}: son {name} inexistant dans Minecraft')
+for e in entities:
+    if 'sac' not in e and 'reserve' not in e and e not in snd: warns.append(f'{e}: aucun son')
 print(f'{len(blocks)} blocs, {len(items)} objets, {len(entities)} créatures, {len(glob.glob(BP + "/recipes/*.json"))} recettes, '
       f'{len(glob.glob(BP + "/biomes/*.json"))} biomes, {len(glob.glob(BP + "/structures/pv/*"))} structures')
 for w in warns: print('  avert.', w)

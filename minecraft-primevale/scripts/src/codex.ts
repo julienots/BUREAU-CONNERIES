@@ -27,6 +27,11 @@ const FAUNE: Entry[] = [
   { id: "pv:mosaure", nom: "Mosaure", texte: "Prédateur des mers anciennes. Ne nage jamais seul longtemps.", indice: "Récifs anciens, en profondeur." },
   { id: "pv:ammonite", nom: "Ammonite", texte: "Coquillage spiralé. Bonne à manger, cache parfois de l'ambre.", indice: "Récifs anciens." },
   { id: "pv:trilobite", nom: "Trilobite", texte: "Petit fouisseur. Laisse des fragments de fossile.", indice: "Jungles, marais, volcans." },
+  { id: "pv:herisson", nom: "Hérisson-ronce", texte: "Petit et piquant. Adore les baies sucrées.", indice: "Forêts et plaines du monde normal." },
+  { id: "pv:lynx_pins", nom: "Lynx des pins", texte: "Rapide et fier : il se défend si on l'embête. Aime le poisson.", indice: "Taïgas et forêts froides." },
+  { id: "pv:crapaud_lune", nom: "Crapaud-lune", texte: "Son dos luit comme la lune. Coasse au bord de l'eau.", indice: "Marais et mangroves." },
+  { id: "pv:scarabee", nom: "Scarabée des dunes", texte: "Chasseur nocturne à carapace bleue. Lâche parfois de l'astrite.", indice: "Déserts et badlands, la nuit." },
+  { id: "pv:hirondelle", nom: "Oiseaux du ciel", texte: "Hirondelles, corbeaux et mouettes volent haut, en groupes en V. Les corbeaux sortent surtout la nuit, les mouettes au-dessus de l'eau.", indice: "Lève les yeux." },
   { id: "pv:matriarche", nom: "La Matriarche de glace", texte: "Boss de la toundra. Lâche le Cœur de givre.", indice: "Souffle dans le Cor de givre en toundra." },
   { id: "pv:gorvath", nom: "Gorvath, Tyran de cendre", texte: "Boss du grand volcan. Ses crocs forgent l'armure du Tyran.", indice: "Souffle dans le Cor de cendre en champs volcaniques." },
 ];
@@ -55,6 +60,8 @@ const ARMURES: Entry[] = [
 ];
 
 const GUIDE: Entry[] = [
+  { id: "reserve", nom: "Réserve personnelle (9 cases)", texte: "Utilise la Bourse de réserve : une bourse flotte devant toi, touche-la pour l'ouvrir. Accroupi + bourse : acheter une case (10 lingots de fer). Le contenu est sauvegardé et te suit partout.", indice: "Cuir, ficelle et fer." },
+  { id: "sacs", nom: "Sacs à dos", texte: "Pose le sac au sol (9, 18 ou 27 cases), touche-le pour l'ouvrir, accroupi + touche pour le reprendre AVEC son contenu. Vide-le avant de l'améliorer à l'établi.", indice: "Cuir et ficelle." },
   { id: "portail", nom: "Le portail", texte: "Cadre fermé de pierre d'écho (8 pierres de l'abîme taillées + 1 orvane = 4). Intérieur 2 x 3 minimum. Allume-le avec le briquet d'ambre (astrite + fer).", indice: "Construis un cadre de pierre d'écho." },
   { id: "primevale", nom: "Primévale", texte: "Un monde figé avant les premiers hommes : 6 biomes, volcans, récifs, toundra. Repasse le portail pour rentrer.", indice: "Traverse le portail." },
   { id: "cuve", nom: "La cuve de 10 points", texte: "Seau = 2 points, fiole/bouteille = 1 point. Eau, sève ou goudron, sans mélange. La pluie la remplit. L'eau arrose les cultures autour (rayon 4).", indice: "Pierre taillée en U (7)." },
@@ -89,7 +96,8 @@ const ALIAS: Record<string, string> = {
   "pv:eclat_orvane": "pv:minerai_orvane", "pv:astrite": "pv:minerai_astrite", "pv:brasite_brute": "pv:minerai_brasite",
   "pv:lingot_brasite": "pv:minerai_brasite", "pv:cendrium": "pv:minerai_cendrium", "pv:ambre": "pv:minerai_ambre",
   "pv:ossidrite_brute": "pv:minerai_ossidrite", "pv:minerai_eclipsium_primitif": "pv:minerai_eclipsium",
-  "pv:fragment_eclipsium": "pv:minerai_eclipsium", "pv:lingot_eclipsium": "pv:minerai_eclipsium", "pv:enclume_runique": "enchantement", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
+  "pv:fragment_eclipsium": "pv:minerai_eclipsium", "pv:corbeau": "pv:hirondelle", "pv:mouette": "pv:hirondelle",
+  "pv:bourse_reserve": "reserve", "pv:sac_cuir": "sacs", "pv:sac_renforce": "sacs", "pv:sac_primeval": "sacs", "pv:lingot_eclipsium": "pv:minerai_eclipsium", "pv:enclume_runique": "enchantement", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
 };
 
 const seenCache = new Map<string, Set<string>>();
