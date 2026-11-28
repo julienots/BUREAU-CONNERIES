@@ -8,7 +8,7 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (374 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (474 Ko)
 
 ## Installation
 
@@ -163,7 +163,7 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Formats | Validé | Composants comparés aux schémas officiels 1.26.60 |
 | Graphismes | Vérifié sur rendus | Planches d'icônes, de blocs et de créatures (`docs/`) |
 | En jeu (Minecraft) | **Non testé** | Pas de Minecraft dans l'environnement de build. Voir la liste ci-dessous |
-| Identité | Partiel | Intro « SuperEssence. / STUDIO » en titres aux couleurs officielles. Le logo image n'est pas inclus car les fichiers du logo n'étaient pas fournis |
+| Identité | Partiel | Intro avec le logo en image (glyphes de police) : le mot apparaît, puis le point et « STUDIO », sur fond noir, puis le titre Primévale. Ce logo est une **reconstruction provisoire** d'après la description officielle (voir `assets/studio/LISEZMOI.md`). Il suffit de le remplacer par les fichiers d'origine puis de relancer le build |
 
 ### À tester sur appareil
 

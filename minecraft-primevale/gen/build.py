@@ -1077,6 +1077,29 @@ def emblem(size=128):
     return img.resize((size, size), Image.NEAREST)
 
 
+def studio_glyphs():
+    """Logo du studio en glyphes de police (U+E100…) : seul moyen d'afficher une image dans un titre."""
+    from PIL import Image
+    src = os.path.join(ROOT, 'assets', 'studio')
+    sheet = Image.new('RGBA', (2048, 2048), (0, 0, 0, 0))
+    CELLS, CELL = 6, 128
+    for row, name in enumerate(['super-essence-mot.png', 'super-essence-logo.png']):
+        img = Image.open(os.path.join(src, name)).convert('RGBA')
+        full = Image.open(os.path.join(src, 'super-essence-logo.png')).convert('RGBA')
+        img = img.crop(full.getbbox())  # même cadrage pour le mot seul et le logo complet
+        w = CELLS * CELL
+        h = int(img.height * w / img.width)
+        img = img.resize((w, h), Image.LANCZOS)
+        for i in range(CELLS):
+            cell = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0))
+            cell.alpha_composite(img.crop((i * CELL, 0, (i + 1) * CELL, h)), (0, (CELL - h) // 2))
+            # pixels presque invisibles aux bords : la largeur du glyphe reste fixe (pas de trou entre les morceaux)
+            cell.putpixel((0, CELL // 2), (0, 0, 0, 1))
+            cell.putpixel((CELL - 1, CELL // 2), (0, 0, 0, 1))
+            sheet.alpha_composite(cell, (i * CELL, row * CELL))
+    wpng(f'{RP}/font/glyph_E1.png', sheet)
+
+
 def manifests():
     bp_uuid, rp_uuid = U('bp'), U('rp')
     wjson(f'{BP}/manifest.json', {
@@ -1152,6 +1175,7 @@ def main():
     build_structures()
     build_world()
     manifests()
+    studio_glyphs()
     write_rp_indexes()
     if '--no-script' not in sys.argv:
         compile_scripts()

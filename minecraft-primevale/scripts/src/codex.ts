@@ -134,18 +134,28 @@ function scan(): void {
 }
 
 // ------------------------------------------------------------------ intro Super Essence Studio
+// Glyphes du logo (pack de ressources, font/glyph_E1.png) : ligne 0 = mot seul, ligne 1 = logo avec le point
+const LOGO_MOT = "\uE100\uE101\uE102\uE103\uE104\uE105";
+const LOGO = "\uE110\uE111\uE112\uE113\uE114\uE115";
+
 function intro(p: Player): void {
-  // 1) logo du studio : « Super » blanc, « Essence. » jaune, « STUDIO » dessous (≈ 2,4 s)
-  p.onScreenDisplay.setTitle(`${C.white}${C.bold}Super${C.yellow}Essence.`, {
-    subtitle: `${C.white}S T U D I O`, fadeInDuration: 3, stayDuration: 40, fadeOutDuration: 7,
-  });
-  p.playSound("random.levelup", { pitch: 1.6, volume: 0.4 });
-  // 2) titre du projet, avec sa propre palette (ambre)
+  // fondu au noir derrière le logo
+  safe(() => p.runCommand("camera @s fade time 0.2 2.6 0.4 color 0 0 0"));
+  // 1) 0,15 s : le mot apparaît
+  system.runTimeout(() => {
+    p.onScreenDisplay.setTitle(LOGO_MOT, { subtitle: " ", fadeInDuration: 3, stayDuration: 12, fadeOutDuration: 0 });
+  }, 3);
+  // 2) 0,72 s : le point tombe, « STUDIO » apparaît dessous
+  system.runTimeout(() => {
+    p.onScreenDisplay.setTitle(LOGO, { subtitle: `${C.white}S T U D I O`, fadeInDuration: 0, stayDuration: 30, fadeOutDuration: 7 });
+    p.playSound("random.pop", { pitch: 0.8, volume: 0.6 });
+  }, 15);
+  // 3) 2,8 s : titre du projet, avec sa propre palette (ambre)
   system.runTimeout(() => {
     p.onScreenDisplay.setTitle(`${C.gold}${C.bold}PRIMÉVALE`, {
       subtitle: `${C.yellow}Le Monde d'avant`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15,
     });
-  }, 52);
+  }, 56);
   system.runTimeout(() => {
     p.sendMessage(`${C.gold}✦ Primévale ${C.gray}— Tout commence par un éclat d'ambre. Dedans dormait un monde entier, d'avant les premiers hommes. ` +
       `La pierre d'écho se souvient du chemin.`);
