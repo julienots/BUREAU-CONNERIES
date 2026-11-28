@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Mine Vive</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M5 17l5-5 3 3 2-2 4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15.5" cy="9" r="1.7" fill="currentColor"/></symbol>
+    <symbol id="i-bone" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="18" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 8l8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9c1.5 1.6 1.5 4.4 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6" fill="currentColor"/><circle cx="18" cy="6" r="2.6" fill="currentColor"/><circle cx="18" cy="18" r="2.6" fill="currentColor"/><path d="M8 11l8-4M8 13l8 4" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/><path d="M9 7L3 17h6zM15 7l6 10h-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="taillou" viewBox="0 0 64 64">
+      <path d="M14 22h30l12 10-12 10H14z" fill="#E9A23B" stroke="#33313B" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M44 22l12 10-12 10z" fill="#F5ECD7" stroke="#33313B" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M52 28.7L56 32l-4 3.3z" fill="#33313B"/>
+      <rect x="6" y="22" width="9" height="20" rx="3" fill="#E2543B" stroke="#33313B" stroke-width="3.5"/>
+      <circle cx="26" cy="30" r="3" fill="#33313B"/><circle cx="35" cy="30" r="3" fill="#33313B"/>
+      <path d="M26 36q4.5 4 9 0" fill="none" stroke="#33313B" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M22 42l-3 12M36 42l3 12" stroke="#33313B" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M15 55h7M36 55h7" stroke="#33313B" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1. Intro du studio -->
+<section id="studio" class="screen on" aria-label="Super Essence Studio">
+  <div class="se-wrap">
+    <div class="se-logo">
+      <img id="se-mot" src="img/se-mot.png" alt="SuperEssence" draggable="false">
+      <img id="se-point" src="img/se-point.png" alt="" draggable="false">
+      <div class="se-ring"></div>
+      <div class="se-shine"></div>
+    </div>
+    <div class="se-studio">STUDIO</div>
+  </div>
+  <div class="se-fade"></div>
+</section>
+
+<!-- 2. Chargement du projet -->
+<section id="loading" class="screen" aria-label="Chargement">
+  <div class="load-box">
+    <svg class="emblem bob"><use href="#taillou"/></svg>
+    <h1 class="title">Mine <span>Vive</span></h1>
+    <p class="subtitle">les dessins qui se lèvent</p>
+    <div class="bar"><div id="bar-fill"></div></div>
+    <p id="lore" class="lore"></p>
+    <button id="btn-start" class="btn big red" hidden>Toucher pour commencer</button>
+  </div>
+</section>
+
+<!-- 3. Accueil / troupe -->
+<section id="home" class="screen" aria-label="Accueil">
+  <header class="top">
+    <h1 class="title small">Mine <span>Vive</span></h1>
+    <button class="icon-btn" data-act="mute" aria-label="Son"><svg><use href="#i-snd"/></svg></button>
+  </header>
+  <div class="scroll">
+    <div class="hero">
+      <svg class="emblem small bob"><use href="#taillou"/></svg>
+      <p>Dessine un bonhomme bien fermé, bras et jambes écartés, au feutre foncé sur une feuille blanche. Puis prends-le en photo !</p>
+    </div>
+    <div class="row2">
+      <label class="btn big red">
+        <svg><use href="#i-cam"/></svg><span>Prendre en photo</span>
+        <input id="in-cam" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="btn big teal">
+        <svg><use href="#i-img"/></svg><span>Choisir une image</span>
+        <input id="in-pick" type="file" accept="image/*" hidden>
+      </label>
+    </div>
+    <button class="btn ghost" data-act="demo">Essayer avec un dessin d'exemple</button>
+    <h2 class="sec">Ma troupe</h2>
+    <div id="troupe" class="troupe"></div>
+    <p id="troupe-empty" class="empty">Personne pour l'instant. Ton premier Crayonné t'attend dans un cahier.</p>
+  </div>
+</section>
+
+<!-- 4. Détourage -->
+<section id="detect" class="screen" aria-label="Détourage">
+  <header class="top">
+    <button class="icon-btn" data-act="home" aria-label="Retour"><svg><use href="#i-back"/></svg></button>
+    <h2 class="hd">1. Détourage</h2>
+    <span class="step">1/3</span>
+  </header>
+  <div class="stage"><canvas id="cv-detect"></canvas></div>
+  <div class="panel">
+    <p id="detect-msg" class="msg">Les traits trouvés sont en rouge.</p>
+    <div class="slider">
+      <span>Peu</span>
+      <input id="sens" type="range" min="0" max="100" value="50" aria-label="Sensibilité">
+      <span>Beaucoup</span>
+    </div>
+    <button id="btn-detect-ok" class="btn big red"><svg><use href="#i-bone"/></svg><span>Poser le squelette</span></button>
+  </div>
+</section>
+
+<!-- 5. Squelette -->
+<section id="rig" class="screen" aria-label="Squelette">
+  <header class="top">
+    <button class="icon-btn" data-act="detect" aria-label="Retour"><svg><use href="#i-back"/></svg></button>
+    <h2 class="hd">2. Squelette</h2>
+    <span class="step">2/3</span>
+  </header>
+  <div class="stage"><canvas id="cv-rig"></canvas></div>
+  <div class="panel">
+    <p class="msg">Glisse les ronds sur la tête, les mains, les coudes, les genoux et les pieds.</p>
+    <div class="row2">
+      <button class="btn teal" data-act="autorig">Replacer tout seul</button>
+      <button id="btn-rig-ok" class="btn red">C'est bon, anime-le !</button>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Animation -->
+<section id="anim" class="screen" aria-label="Animation">
+  <header class="top">
+    <button class="icon-btn" data-act="home" aria-label="Accueil"><svg><use href="#i-back"/></svg></button>
+    <input id="perso-name" class="name" maxlength="24" aria-label="Nom du perso">
+    <button class="icon-btn" data-act="mute" aria-label="Son"><svg><use href="#i-snd"/></svg></button>
+  </header>
+  <div class="stage" id="anim-stage">
+    <canvas id="cv-bg"></canvas><canvas id="cv-gl"></canvas>
+  </div>
+  <div class="panel">
+    <div id="moves" class="chips"></div>
+    <div class="chips small" id="scenes"></div>
+    <div class="row3">
+      <button class="btn teal" data-act="editrig"><svg><use href="#i-bone"/></svg><span>Os</span></button>
+      <button class="btn ochre" data-act="flip"><svg><use href="#i-flip"/></svg><span>Sens</span></button>
+      <button class="btn red" data-act="export"><svg><use href="#i-down"/></svg><span>Exporter</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Feuille d'export -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-box">
+    <h2 class="hd">Exporter</h2>
+    <button class="btn big red" data-act="gif"><span>GIF animé</span><small>pour envoyer, 320 px</small></button>
+    <button class="btn big teal" data-act="video"><span>Vidéo</span><small>4 secondes, 720 px</small></button>
+    <button class="btn big ochre" data-act="sheetpng"><span>Planche pour un jeu</span><small>PNG + JSON, toutes les animations</small></button>
+    <div class="chips small" id="sheet-size"></div>
+    <button class="btn ghost" data-act="close">Fermer</button>
+  </div>
+</div>
+
+<!-- Attente / message -->
+<div id="busy" class="busy" hidden><div class="busy-box"><svg class="emblem small bob"><use href="#taillou"/></svg><p id="busy-txt">Un instant…</p><div class="bar"><div id="busy-fill"></div></div></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/audio.js"></script>
+<script src="js/store.js"></script>
+<script src="js/segment.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/anims.js"></script>
+<script src="js/render.js"></script>
+<script src="js/gif.js"></script>
+<script src="js/exporter.js"></script>
+<script src="js/splash.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
