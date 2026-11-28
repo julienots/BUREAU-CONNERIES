@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8">
+<style>@font-face{font-family:Hand;src:url(../assets/fonts/caveat-latin-700-normal.woff2)}</style>
+<script src="../js/vision.js"></script><script src="../js/trace.js"></script><script src="../js/ttf.js"></script><script src="../js/fontbuilder.js"></script>
+<body>
+<script>
+// Fabrique une fausse photo de feuille : groupes de 3 variantes, penchée, ombre, réglure.
+function fakeSheet(chars, opt) {
+  opt = Object.assign({ perLine: 6, size: 64, tilt: 0.04, lines: true, seed: 7 }, opt);
+  let s = opt.seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const W = 1700, H = 2200, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, '#f2efe6'); grd.addColorStop(1, '#b9b4a8');
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  if (opt.lines) { g.strokeStyle = 'rgba(120,150,220,.35)'; g.lineWidth = 2; for (let y = 60; y < H; y += 46) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + W * opt.tilt); g.stroke(); } }
+  g.fillStyle = '#1d2a6e'; g.textBaseline = 'alphabetic';
+  let x0 = 90, y = 200; const centres = [];
+  chars.forEach((ch, i) => {
+    if (i && i % opt.perLine === 0) y += opt.size * 2.2;
+    const col = i % opt.perLine; let x = x0 + col * opt.size * 3.6; centres.push([x + opt.size, y + x * opt.tilt]);
+    for (let k = 0; k < 3; k++) {
+      g.save(); const yy = y + (x) * opt.tilt; g.translate(x, yy); g.rotate((r() - .5) * .12 + opt.tilt);
+      g.font = `700 ${opt.size * (0.92 + r() * .16)}px Hand`; g.fillText(ch, 0, 0); const mw = g.measureText(ch).width; g.restore();
+      x += mw + opt.size * (0.22 + r() * .14);
+    }
+  });
+  const im = g.getImageData(0, 0, W, H); im.centres = centres; return im;
+}
+window.runTest = async function (planche, opt) {
+  await document.fonts.load('700 64px Hand');
+  const P = MPFont.PLANCHES.find(p => p.id === planche);
+  opt = Object.assign({ size: 64 }, opt); const img = fakeSheet(P.chars, opt);
+  const t0 = performance.now();
+  const res = MPVision.analyse(img.data, img.width, img.height, { expected: P.chars.length, k: 0.28 });
+  const t1 = performance.now();
+  const sizes = res.groups.map(g => g.items.length);
+  let misplaced = 0;
+  res.groups.forEach((g, i) => { const c = img.centres[i]; if (!c) return; const gx = (g.items[0].x0 + g.items[g.items.length-1].x1) / 2, gy = g.items.reduce((s, it) => s + it.cy, 0) / g.items.length; if (Math.abs(gx - c[0]) > opt.size * 1.3 || Math.abs(gy - c[1]) > opt.size) misplaced++; });
+  const slots = res.groups.map(g => ({ items: g.items.map(it => { const m = MPVision.cropMask(res.lab, res.w, it); return { mask: m, x: it.cx, y0: it.y0, y1: it.y1, line: it.line, ox: m.ox, oy: m.oy }; }) }));
+  const M = MPFont.metrics(slots, P.chars);
+  const glyphs = {};
+  slots.forEach((s, i) => { const ch = P.chars[i]; if (!ch) return; glyphs[ch] = s.items.map((it, k) => ({ id: i + '-' + k, w: it.mask.w, h: it.mask.h, data: it.mask.data, base: M.baseAt(it) - it.oy, scale: M.scale })); });
+  const f = MPFont.build({ name: 'Test ' + planche, glyphs, settings: { weight: 0, slant: 0, spacing: 50 } });
+  const t2 = performance.now();
+  const ff = new FontFace('T' + planche, f.buffer); await ff.load(); document.fonts.add(ff);
+  const d = document.createElement('div'); d.style.cssText = `font:64px T${planche};padding:10px;background:#fff;width:1100px`;
+  d.textContent = planche === 'min' ? 'le vif zéphyr jubile sur les kumquats, garçon ! aaa bbb' : P.chars.join(''); document.body.appendChild(d);
+  return { misplaced, groups: res.groups.length, lines: res.lines, sizes: sizes.join(''), xh: res.xh, T: res.threshold.toFixed(2), scale: M.scale.toFixed(1), tAnalyse: Math.round(t1 - t0), tBuild: Math.round(t2 - t1), bytes: f.buffer.byteLength, buffer: Array.from(new Uint8Array(f.buffer)) };
+};
+</script>
