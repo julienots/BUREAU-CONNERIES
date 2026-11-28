@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+// L'appli web (dossier ma-police/) est copiée telle quelle dans les assets de l'APK.
+def webRoot = file("$rootDir/..")
+def wwwOut = layout.buildDirectory.dir("generated/www")
+tasks.register('copierWeb', Copy) {
+    from(webRoot) {
+        include 'index.html', 'manifest.webmanifest', 'css/**', 'js/**', 'assets/**'
+    }
+    into wwwOut.map { it.dir('www') }
+}
+preBuild.dependsOn 'copierWeb'
+
+android {
+    namespace 'fr.superessence.mapolice'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'fr.superessence.mapolice'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets { main { assets.srcDirs += wwwOut } }
+    signingConfigs {
+        // Clé de signature : fournie par variables d'environnement, jamais commitée.
+        release {
+            def ks = System.getenv('MP_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('MP_KEYSTORE_PASS')
+                keyAlias System.getenv('MP_KEY_ALIAS') ?: 'mapolice'
+                keyPassword System.getenv('MP_KEYSTORE_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('MP_KEYSTORE')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

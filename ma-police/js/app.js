@@ -654,19 +654,33 @@
     enregistrer();
     return new File([r.buffer], slug() + '.ttf', { type: 'font/ttf' });
   }
-  function telecharger(file) {
+  const android = () => window.MPAndroid;
+  function enBase64(file) {
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(file); });
+  }
+  async function telecharger(file) {
+    if (android()) {
+      const r = android().enregistrer(file.name, file.type, await enBase64(file));
+      if (r === 'ok') toast(`« ${file.name} » est dans Téléchargements › Ma Police.`, 4500);
+      else if (r !== 'partage') toast("Impossible d'enregistrer le fichier. Essaie « Partager ».");
+      return;
+    }
     const u = URL.createObjectURL(file); const a = document.createElement('a');
     a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 4000);
   }
   async function partager(file, texte) {
+    if (android()) {
+      if (!android().partager(file.name, file.type, await enBase64(file), texte || '')) toast('Le partage a échoué. Réessaie.');
+      return;
+    }
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: police.name, text: texte }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
     telecharger(file); toast('Partage indisponible ici : le fichier a été téléchargé.');
   }
-  $('#btn-ttf').addEventListener('click', async () => { const f = await fichierTTF(); telecharger(f); toast(`« ${f.name} » téléchargé.`); });
+  $('#btn-ttf').addEventListener('click', async () => { const f = await fichierTTF(); await telecharger(f); if (!android()) toast(`« ${f.name} » téléchargé.`); });
   $('#btn-partager').addEventListener('click', async () => { const f = await fichierTTF(); partager(f, 'Ma police, faite avec mon écriture.'); });
   $('#btn-image').addEventListener('click', async () => {
     await fichierTTF();
@@ -742,7 +756,7 @@
   /* ====================== démarrage ====================== */
   majSon();
   intro();
-  if ('serviceWorker' in navigator && /^https:|^http:\/\/localhost/.test(location.href)) {
+  if ('serviceWorker' in navigator && !window.MPAndroid && /^https:|^http:\/\/localhost/.test(location.href)) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne indisponible, l'appli marche quand même */ });
   }
   // accès pour les tests automatiques
