@@ -10,6 +10,18 @@ Appli web installable (PWA), sans étape de compilation.
 - Sur téléphone : héberger le dossier en HTTPS (GitHub Pages, Netlify…), ouvrir la page puis « Ajouter à l'écran d'accueil ».
   Après la première visite, l'appli marche hors ligne.
 
+## APK Android (`android/`)
+Coquille Java minimale : l'appli web est copiée dans les assets et servie dans une WebView sur une adresse locale
+(`https://appassets.mapolice/`), sans accès Internet ni permission. Ajouts natifs : appareil photo (pleine résolution
+via l'appli photo du téléphone), galerie, enregistrement dans Téléchargements › Ma Police (Android 10+), partage,
+bouton retour qui suit les écrans. minSdk 24, targetSdk 34.
+```
+export ANDROID_HOME=/chemin/android-sdk          # platforms;android-35 + build-tools;35.0.0
+export MP_KEYSTORE=/chemin/ma-police-release.jks MP_KEYSTORE_PASS=...   # clé de signature, jamais commitée
+cd android && gradle assembleRelease            # → app/build/outputs/apk/release/app-release.apk
+```
+Garder la même clé pour toutes les versions : sinon Android refuse la mise à jour.
+
 ## Parcours
 1. Intro Super Essence Studio → chargement (Gribou, la tache d'encre).
 2. **Ta feuille (1/4)** : minuscules (obligatoire), majuscules, chiffres et signes (option). Le modèle à recopier est affiché.
@@ -36,6 +48,7 @@ pip install fonttools uharfbuzz
 node tests/ttf.test.js && python3 tests/check_font.py tests/out/test.ttf "ooo bbb"   # .ttf valide + rotation des variantes
 node tests/e2e_vision.js     # 6 fausses feuilles (penchées, réglées, tailles variées) : nombre ET ordre des signes
 node tests/e2e_app.js        # parcours complet en 360x640, 390x844, 412x915 + reprise après arrêt brutal
+node tests/e2e_pont_android.js  # pont Android simulé : .ttf et image bien transmis
 ```
 Les captures et polices produites vont dans `tests/out/` (ignoré par git).
 
