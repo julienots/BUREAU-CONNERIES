@@ -19,12 +19,12 @@ Les binaires se reconstruisent avec les commandes de la section « Construire »
 **Téléphone (paysage)** — pouce gauche : joystick qui apparaît sous le doigt (pousser jusqu'au bord = courir) ·
 pouce droit : glisser pour tourner la caméra (elle suit aussi automatiquement) · gros bouton **jaune** = l'action
 affichée dessus (« Prendre », « S'asseoir »…), ◀ ▶ pour changer d'action, ou toucher directement une ligne de la liste ·
-Lâcher / Lancer / Se lever apparaissent seulement quand c'est utile · Accroupi (bascule) · en haut : bandeau
+Lâcher / Lancer (« Sur Dylan » : visée auto sur la personne en face) / Se lever apparaissent seulement quand c'est utile · **Roulade**, **Plongeon**, Accroupi (bascule) · en haut : bandeau
 **Mission** (touche-le pour la liste), **II** = pause, **BOUTIQUE** (jaune). Plusieurs doigts en même temps fonctionnent
 (joystick + bouton), et un objet traîné loin se reprend (« Traîner », « Redresser la chaise » si elle est renversée).
 
 **PC** — ZQSD/WASD (touches physiques, AZERTY ok) · souris = caméra · E ou clic = agir · F = action secondaire ·
-Tab / molette = action suivante · Maj = courir · Ctrl = s'accroupir · G = lâcher · clic droit = lancer ·
+Tab / molette = action suivante · Maj = courir · Ctrl = s'accroupir · Espace = roulade · X = plongeon · G = lâcher · clic droit = lancer (visé sur la personne en face) ·
 1-4 = objets · R = déclencher le buzzer · O = objectifs · B = boutique · Échap = pause. Tout est reconfigurable (Paramètres).
 Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 
@@ -48,6 +48,7 @@ Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 | **14 collègues** (6 nouveaux : stagiaire, commère, flemmard…), 12 places en réunion | ✅ | tests |
 | **Visite du PDG** (certains jours) : arrive par l'ascenseur, fait le tour escorté par le chef, s'assoit dans son fauteuil ; tout le monde fait semblant de bosser ; farce sur le PDG = +50 € mais gros risque ; 3 farces et il s'enfuit ; 3 missions bonus | ✅ | `pdg_test` (14 vérifs, tour complet) |
 | Physique cartoon : salto sur peau de banane, envol quand on est percuté, étoiles autour de la tête, pousser une chaise **avec quelqu'un dessus** (éjecté s'il percute un mur), « se propulser en chaise », canard qui rebondit | ✅ | `physics_test` (12 vérifs) |
+| **Bagarre de bureau** : pousser, pousser fort (vol plané), claque, croche-pied, roulade (renverse ceux qu'elle touche), plongeon (plaquage), objets lancés visés sur quelqu'un, « Tout balancer du bureau », « Shooter dedans » ; tout est vu, retenu et rapporté au chef | ✅ | `brawl_test` (16 vérifs) |
 | Travail : 3 mini-tâches (mails, tampons, saisie), productivité, « faire semblant » détectable | ✅ | |
 | 13 événements imprévus équilibrés | ✅ | tests unitaires |
 | Sauvegarde locale versionnée (+ migration), paramètres, touches | ✅ | e2e |
@@ -101,6 +102,7 @@ godot --headless --path . res://tests/touch_test.tscn            # vrais évène
 godot --headless --path . res://tests/meeting_test.tscn          # réunions, bêtises, missions de réunion
 godot --headless --path . res://tests/pdg_test.tscn              # visite du PDG
 godot --headless --path . res://tests/physics_test.tscn          # physique cartoon
+godot --headless --path . res://tests/brawl_test.tscn            # pousser, claque, roulade, plongeon, lancer, balayer
 godot --headless --path . res://tests/sim_day.tscn -- --secs=300 --scale=4   # journée simulée
 tools/mp_test.sh 170                                             # serveur + 3 clients bots
 tools/master_test.sh                                             # serveur maître

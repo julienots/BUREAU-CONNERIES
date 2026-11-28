@@ -124,7 +124,7 @@ func _tab_controls() -> Control:
 	v.add_child(UiKit.label("Touches (clic puis appuie sur une touche)", 18, UiKit.YELLOW, true))
 	var names := {"move_forward": "Avancer", "move_back": "Reculer", "move_left": "Gauche", "move_right": "Droite", "run": "Courir",
 		"crouch": "S'accroupir", "interact": "Interagir", "alt_action": "Action secondaire", "next_action": "Action suivante",
-		"drop": "Lâcher", "use_item": "Déclencher gadget", "objectives": "Objectifs"}
+		"drop": "Lâcher", "jump": "Roulade / se lever", "dive": "Plongeon", "use_item": "Déclencher gadget", "objectives": "Objectifs"}
 	for a in names:
 		var h := UiKit.hbox(12)
 		v.add_child(h)

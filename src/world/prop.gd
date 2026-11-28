@@ -193,6 +193,11 @@ func _on_body_entered(body: Node) -> void:
 		var by := String(get_meta("ball_by"))
 		remove_meta("ball_by")
 		Game.session.paper_ball_hit(body as Character, by)
+	if has_meta("thrown_t") and body is Character and Game.session and Game.session.is_authority() and speed > 1.6 \
+			and now - float(get_meta("thrown_t")) < 2.0 and String(get_meta("thrown_by", "")) != "":
+		Game.session.on_thrown_hit(body as Character, self, String(get_meta("thrown_by")))
+		remove_meta("thrown_t")
+		return
 	if has_meta("thrown_t") and Game.session and Game.session.is_authority():
 		if now - float(get_meta("thrown_t")) < 3.0:
 			Game.session.on_throw_landed(self, String(get_meta("thrown_by", "")))
@@ -298,6 +303,12 @@ func get_actions(actor: Node) -> Array:
 		out.append({"id": "shove", "label": "Bousculer", "time": 0.0, "noise": 10.0, "sus": 0.3})
 	if carry != "heavy" and not pocketable:
 		out.append({"id": "push", "label": "Pousser", "time": 0.0})
+	# knock things off desks / kick things on the floor
+	if carry != "heavy" and not "trash" in tags:
+		if global_position.y > 0.55 and global_position.y < 1.4:
+			out.append({"id": "sweep", "label": "Tout balancer du bureau", "time": 0.0, "noise": 40.0, "sus": 0.6, "prank": true})
+		elif global_position.y < 0.35 and not pocketable:
+			out.append({"id": "punt", "label": "Shooter dedans", "time": 0.0, "noise": 30.0, "sus": 0.4})
 	return out
 
 

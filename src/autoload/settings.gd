@@ -47,6 +47,7 @@ const DEFAULT_KEYS := {
 	"run": [KEY_SHIFT],
 	"crouch": [KEY_CTRL, KEY_C],
 	"jump": [KEY_SPACE],
+	"dive": [KEY_X],
 	"interact": [KEY_E, -MOUSE_BUTTON_LEFT],
 	"alt_action": [KEY_F],
 	"next_action": [KEY_TAB],

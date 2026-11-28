@@ -349,6 +349,9 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector3.ZERO
 			_anim(delta, 0.0)
 			return
+	if _roll_t > 0.0:
+		_update_roll(delta)
+		return
 	if kd == KD.FALLING and _fling != Vector3.ZERO and not is_remote:
 		# cartoon flight: slide/fly along the launch velocity until landing
 		velocity.x = _fling.x
@@ -358,6 +361,8 @@ func _physics_process(delta: float) -> void:
 			_fling.y = 0.0
 		velocity.y -= 9.8 * delta
 		move_and_slide()
+		if _diving:
+			_tackle_check(Vector3(_fling.x, 0, _fling.z))
 		var damp := 0.25 if is_on_floor() else 0.8
 		_fling.x *= pow(damp, delta)
 		_fling.z *= pow(damp, delta)
@@ -457,6 +462,12 @@ var _fling := Vector3.ZERO        # cartoon launch velocity while falling
 var _flip := 0.0                  # extra somersaults during the fall
 var _stars: Node3D = null
 var _inside_t := 0.0
+var _roll_t := 0.0                # forward roll in progress (seconds left)
+var _roll_dir := Vector3.ZERO
+var _diving := false              # belly dive: whoever is in the way gets tackled
+var _tackled: Dictionary = {}
+const ROLL_TIME := 0.62
+const ROLL_SPEED := 5.4
 
 
 ## Safety net: never stay perched on furniture/props (e.g. after a physics shove).
@@ -575,6 +586,84 @@ func _handle_collisions(hv: Vector3) -> void:
 		elif other is Character and hv.length() > 0.9 and now - _last_bump_t > 2.5:
 			_last_bump_t = now
 			Game.session.on_bumped(other as Character, self)
+
+
+# ------------------------------------------------------------------ acrobatics
+func can_roll() -> bool:
+	return kd == KD.OK and seated_on == null and _roll_t <= 0.0 and action.is_empty() and (held == null or held.carry == "light")
+
+
+## Forward roll along the movement direction (or facing). Bowls over anyone in the way.
+func start_roll() -> bool:
+	if not can_roll():
+		return false
+	var d := Vector3(move_dir.x, 0, move_dir.z)
+	_roll_dir = d.normalized() if d.length() > 0.2 else forward()
+	rotation.y = atan2(-_roll_dir.x, -_roll_dir.z)
+	_roll_t = ROLL_TIME
+	_tackled.clear()
+	if Game.session:
+		Game.session.emit_sound(global_position, 26.0, "slip_whoosh", id, "")
+	return true
+
+
+func _update_roll(delta: float) -> void:
+	_roll_t -= delta
+	var k := 1.0 - clampf(_roll_t / ROLL_TIME, 0.0, 1.0)
+	humanoid.roll = k if _roll_t > 0.0 else 0.0
+	var spd := ROLL_SPEED * (1.0 - 0.45 * k)
+	velocity.x = _roll_dir.x * spd
+	velocity.z = _roll_dir.z * spd
+	velocity.y = velocity.y - 9.8 * delta if not is_on_floor() else -0.1
+	move_and_slide()
+	_tackle_check(_roll_dir * spd)
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		var p := col.get_collider() as Prop
+		if p and not p.freeze and p.held_by != self:
+			p.sleeping = false
+			p.apply_central_impulse(_roll_dir * minf(p.mass, 20.0) * 1.2 + Vector3.UP * minf(p.mass, 20.0) * 0.6)
+			p.touch(self)
+	if _roll_t <= 0.0:
+		_roll_t = 0.0
+		humanoid.roll = 0.0
+		if Game.session:
+			Game.session.emit_sound(global_position, 22.0, "body_fall", id, "")
+	_anim(delta, spd * delta)
+
+
+## Belly dive: launch forward and land flat on the floor (a tackle if someone is in the way).
+func start_dive() -> bool:
+	if not can_roll():
+		return false
+	var d := Vector3(move_dir.x, 0, move_dir.z)
+	var f := d.normalized() if d.length() > 0.2 else forward()
+	rotation.y = atan2(-f.x, -f.z)
+	_diving = true
+	_tackled.clear()
+	fling(f * 4.6 + Vector3.UP * 2.6, 0.0)
+	knock_down("dive", "", -1.0)
+	_kd_short = true
+	if Game.session:
+		Game.session.emit_sound(global_position, 30.0, "slide_up", id, "")
+	return true
+
+
+var _kd_short := false
+var _getup_rate := 1.0
+
+
+## Anyone touched while rolling / diving is sent flying (once per move).
+func _tackle_check(v: Vector3) -> void:
+	if Game.session == null or not Game.session.is_authority():
+		return
+	for i in get_slide_collision_count():
+		var oc := get_slide_collision(i).get_collider() as Character
+		if oc == null or oc == self or _tackled.has(oc.id) or oc.is_down():
+			continue
+		_tackled[oc.id] = true
+		oc.take_hit(v.normalized() * 48.0 + Vector3.UP * 6.0, self)
+		Game.session.on_tackled(oc, self, "dive" if _diving else "roll")
 
 
 # ------------------------------------------------------------------ knockdowns
@@ -709,9 +798,11 @@ func _update_kd(delta: float) -> void:
 			if humanoid.fall >= 1.0 and (is_on_floor() or _kd_t > 2.0):
 				_fling = Vector3.ZERO
 				humanoid.spin = 0.0
-				_show_stars(true)
+				if not _kd_short:
+					_show_stars(true)
 				kd = KD.FALLEN
-				_kd_t = randf_range(1.6, 2.6)
+				_kd_t = randf_range(1.6, 2.6) if not _kd_short else 0.5
+				_diving = false
 				(get_node("Shape") as CollisionShape3D).disabled = true
 				if Game.session:
 					Game.session.emit_sound(global_position, 55.0, "body_fall", "", "")
@@ -723,10 +814,12 @@ func _update_kd(delta: float) -> void:
 			if _kd_t <= 0.0:
 				kd = KD.GETUP
 				_kd_t = 1.0
+				_getup_rate = 1.9 if _kd_short else 1.0
+				_kd_short = false
 				_show_stars(false)
 				(get_node("Shape") as CollisionShape3D).disabled = false
 		KD.GETUP:
-			_kd_t -= delta
+			_kd_t -= delta * _getup_rate
 			humanoid.fall = clampf(_kd_t, 0.0, 1.0)
 			humanoid.getting_up = clampf(_kd_t, 0.0, 1.0)
 			if _kd_t <= 0.0:

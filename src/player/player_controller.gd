@@ -58,8 +58,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		press_drop()
 	elif event.is_action_pressed("throw"):
 		press_throw()
-	elif event.is_action_pressed("jump") and ch.seated_on:
-		session.request_action(ch, ch.id, "stand")
+	elif event.is_action_pressed("jump"):
+		if ch.seated_on:
+			session.request_action(ch, ch.id, "stand")
+		else:
+			press_roll()
+	elif event.is_action_pressed("dive"):
+		press_dive()
 
 
 func _physics_process(delta: float) -> void:
@@ -185,6 +190,23 @@ func press_alt() -> void:
 func press_drop() -> void:
 	if ch.held:
 		session.request_action(ch, ch.id, "drop_held")
+
+
+## Forward roll (clients start it locally right away; the server applies the knock-overs).
+func press_roll() -> void:
+	if ch.can_roll():
+		if session.mode == "client":
+			ch.start_roll()
+		session.request_action(ch, ch.id, "roll")
+
+
+## Belly dive onto the floor (a tackle if someone is in the way).
+func press_dive() -> void:
+	if ch.can_roll():
+		if session.mode == "client":
+			ch.start_dive()
+		session.request_action(ch, ch.id, "dive")
+		rig.shake(0.25)
 
 
 func press_throw() -> void:

@@ -83,7 +83,7 @@ func _build_top() -> void:
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	top.offset_left = 16
 	top.offset_right = -16
-	top.offset_top = 12
+	top.offset_top = 12 if not Settings.use_touch() else 8
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(top)
 	var left := UiKit.panel()
@@ -93,18 +93,18 @@ func _build_top() -> void:
 	left.add_child(lv)
 	var row := UiKit.hbox(8)
 	lv.add_child(row)
-	clock_l = UiKit.label("09:00", 30, UiKit.YELLOW, true)
+	clock_l = UiKit.label("09:00", _k(30), UiKit.YELLOW, true)
 	row.add_child(clock_l)
-	row.add_child(UiKit.label("Jour %d" % session.day_number, 18, UiKit.MUTED))
+	row.add_child(UiKit.label("Jour %d" % session.day_number, _k(18), UiKit.MUTED))
 	day_bar = ProgressBar.new()
-	day_bar.custom_minimum_size = Vector2(210, 8)
+	day_bar.custom_minimum_size = Vector2(_k(210), _k(8))
 	day_bar.show_percentage = false
 	lv.add_child(day_bar)
 	var prow := UiKit.hbox(6)
 	lv.add_child(prow)
-	prow.add_child(UiKit.label("Productivité", 15, UiKit.MUTED))
+	prow.add_child(UiKit.label("Productivité", _k(15), UiKit.MUTED))
 	prod_bar = ProgressBar.new()
-	prod_bar.custom_minimum_size = Vector2(110, 14)
+	prod_bar.custom_minimum_size = Vector2(_k(110), _k(14))
 	prod_bar.show_percentage = false
 	prod_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var fill := UiKit.box(UiKit.GOOD, 7)
@@ -116,9 +116,9 @@ func _build_top() -> void:
 	mission_chip.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	mission_chip.clip_text = true
 	mission_chip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	mission_chip.custom_minimum_size = Vector2(250, 44)
+	mission_chip.custom_minimum_size = Vector2(_k(250), _k(44))
 	mission_chip.add_theme_font_override("font", UiKit.hand_font)
-	mission_chip.add_theme_font_size_override("font_size", 21)
+	mission_chip.add_theme_font_size_override("font_size", _k(21))
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		mission_chip.add_theme_color_override(k, UiKit.INK)
 	var chip_st := UiKit.postit_box()
@@ -139,9 +139,9 @@ func _build_top() -> void:
 	shop_btn = Button.new()
 	shop_btn.text = "BOUTIQUE"
 	shop_btn.focus_mode = Control.FOCUS_NONE
-	shop_btn.custom_minimum_size = Vector2(150, 64)
+	shop_btn.custom_minimum_size = Vector2(_k(150), _k(64))
 	shop_btn.add_theme_font_override("font", UiKit.title_font)
-	shop_btn.add_theme_font_size_override("font_size", 22)
+	shop_btn.add_theme_font_size_override("font_size", _k(22))
 	shop_btn.add_theme_color_override("font_color", Color.BLACK)
 	shop_btn.add_theme_color_override("font_hover_color", Color.BLACK)
 	shop_btn.add_theme_color_override("font_pressed_color", Color.BLACK)
@@ -150,9 +150,9 @@ func _build_top() -> void:
 	shop_btn.add_theme_stylebox_override("pressed", UiKit.box(UiKit.YELLOW.darkened(0.2), 16))
 	shop_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	shop_btn.pressed.connect(func(): pc.ui_open.emit("shop", {"target": ""}))
-	pause_btn = UiKit.button("II", func(): pass, 64, 24)
+	pause_btn = UiKit.button("II", func(): pass, _k(64), _k(24))
 	pause_btn.focus_mode = Control.FOCUS_NONE
-	pause_btn.custom_minimum_size = Vector2(64, 64)
+	pause_btn.custom_minimum_size = Vector2(_k(64), _k(64))
 	pause_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	pause_btn.visible = Settings.use_touch()
 	pause_btn.tooltip_text = "Pause"
@@ -163,36 +163,41 @@ func _build_top() -> void:
 	top.add_child(right)
 	var rv := UiKit.vbox(4)
 	right.add_child(rv)
-	money_l = UiKit.label("0 €", 28, UiKit.YELLOW, true)
+	money_l = UiKit.label("0 €", _k(28), UiKit.YELLOW, true)
 	money_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rv.add_child(money_l)
 	# the director's opinion of you
 	var trow := UiKit.hbox(6)
 	trow.alignment = BoxContainer.ALIGNMENT_END
 	rv.add_child(trow)
-	trow.add_child(UiKit.label("Le chef", 15, UiKit.MUTED))
+	trow.add_child(UiKit.label("Le chef", _k(15), UiKit.MUTED))
 	trust_bar = ProgressBar.new()
-	trust_bar.custom_minimum_size = Vector2(120, 14)
+	trust_bar.custom_minimum_size = Vector2(_k(120), _k(14))
 	trust_bar.show_percentage = false
 	trust_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(trust_bar)
-	trust_l = UiKit.label("Neutre", 15, UiKit.TEXT)
+	trust_l = UiKit.label("Neutre", _k(15), UiKit.TEXT)
 	trust_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rv.add_child(trust_l)
 	var srow := UiKit.hbox(4)
 	srow.alignment = BoxContainer.ALIGNMENT_END
 	rv.add_child(srow)
-	srow.add_child(UiKit.label("Soupçons", 15, UiKit.MUTED))
+	srow.add_child(UiKit.label("Soupçons", _k(15), UiKit.MUTED))
 	for i in 5:
 		var d := ColorRect.new()
-		d.custom_minimum_size = Vector2(16, 12)
+		d.custom_minimum_size = Vector2(_k(16), _k(12))
 		d.color = Color(1, 1, 1, 0.15)
 		d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		srow.add_child(d)
 		sus_dots.append(d)
-	sus_l = UiKit.label("Aucun soupçon", 15, UiKit.MUTED)
+	sus_l = UiKit.label("Aucun soupçon", _k(15), UiKit.MUTED)
 	sus_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rv.add_child(sus_l)
+
+
+## Phones: the top bar is drawn ~22 % smaller so the office stays visible (touch targets stay ≥ 48 px).
+func _k(v: float) -> int:
+	return int(round(v * (0.78 if Settings.use_touch() else 1.0)))
 
 
 func toggle_objectives() -> void:
@@ -241,8 +246,8 @@ func _build_prompt() -> void:
 		prompt.anchor_top = 1.0
 		prompt.anchor_bottom = 1.0
 		prompt.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		prompt.offset_right = -370
-		prompt.offset_left = -370
+		prompt.offset_right = -290
+		prompt.offset_left = -290
 		prompt.offset_bottom = -24
 		prompt.offset_top = -24
 	prompt.visible = false
@@ -296,7 +301,8 @@ func _build_notifs() -> void:
 	hint_l.offset_top = -34
 	hint_l.text = "%s/%s/%s/%s bouger · %s courir · %s s'accroupir · %s agir · %s action suivante · %s lâcher · Échap pause" % [
 		Settings.key_label("move_forward"), Settings.key_label("move_left"), Settings.key_label("move_back"), Settings.key_label("move_right"),
-		Settings.key_label("run"), Settings.key_label("crouch"), Settings.key_label("interact"), Settings.key_label("next_action"), Settings.key_label("drop")]
+		Settings.key_label("run"), Settings.key_label("crouch"), Settings.key_label("interact"), Settings.key_label("next_action"), Settings.key_label("drop")] \
+		+ " · %s roulade · %s plongeon" % [Settings.key_label("jump"), Settings.key_label("dive")]
 	hint_l.visible = not Settings.use_touch()
 	root.add_child(hint_l)
 
@@ -308,7 +314,7 @@ func _build_inventory() -> void:
 		p.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		p.offset_right = -16
-		p.offset_top = 132
+		p.offset_top = 112
 		p.add_to_group("touch_blocker")
 	else:
 		p.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -368,6 +374,7 @@ func refresh() -> void:
 	prod_bar.value = ch.productivity
 	var lvl := session.suspicion_level(ch.id)
 	sus_l.text = Suspicion.LEVELS[lvl]
+	sus_l.visible = lvl > 0 or not Settings.use_touch()   # phones: the dots are enough while all is calm
 	var cols := [UiKit.GOOD, Color("#c8e04c"), UiKit.YELLOW, UiKit.WARN, UiKit.BAD]
 	for i in 5:
 		sus_dots[i].color = cols[i] if i < lvl else Color(1, 1, 1, 0.15)
@@ -545,9 +552,19 @@ func _on_focus(f: Dictionary) -> void:
 		prompt.visible = false
 		return
 	prompt.visible = true
-	prompt_v.add_child(UiKit.label(String(f.name), 20, UiKit.YELLOW, true))
 	var idx: int = f.get("index", 0)
-	for i in acts.size():
+	var first := 0
+	var last := acts.size() - 1
+	var title := String(f.name)
+	if Settings.use_touch() and acts.size() > 3:
+		# phones: a 3-row window around the selected action, ◀ ▶ (or the arrows here) scroll the rest
+		first = clampi(idx - 1, 0, acts.size() - 3)
+		last = first + 2
+		title += "   %d/%d" % [idx + 1, acts.size()]
+	prompt_v.add_child(UiKit.label(title, 17 if Settings.use_touch() else 20, UiKit.YELLOW, true))
+	if first > 0:
+		prompt_v.add_child(_more_row("▲  %d de plus" % first, -1))
+	for i in range(first, last + 1):
 		var a: Dictionary = acts[i]
 		var blocked := String(a.get("blocked", "")) != ""
 		var key := ""
@@ -567,10 +584,12 @@ func _on_focus(f: Dictionary) -> void:
 			# phones: every action is a big tappable row
 			var b := Button.new()
 			b.text = String(a.label) + ("  (%ds)" % ceili(float(a.time)) if float(a.get("time", 0.0)) > 0.0 else "") + ("  ⚠" if float(a.get("sus", 0.0)) >= 0.6 else "")
-			b.custom_minimum_size = Vector2(330, 56 if acts.size() <= 6 else 48)
+			b.custom_minimum_size = Vector2(290, 48)
 			b.focus_mode = Control.FOCUS_NONE
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.add_theme_font_size_override("font_size", 21)
+			b.clip_text = true
+			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			b.add_theme_font_size_override("font_size", 18)
 			if i == idx:
 				b.add_theme_stylebox_override("normal", UiKit.box(Color(0.3, 0.28, 0.12, 0.95), 14, 2, UiKit.YELLOW))
 			b.modulate = Color(1, 1, 1, 0.55) if blocked else Color.WHITE
@@ -584,6 +603,21 @@ func _on_focus(f: Dictionary) -> void:
 		prompt_v.add_child(l)
 		if blocked and i == idx:
 			prompt_v.add_child(UiKit.label("   " + String(a.blocked), 14, UiKit.WARN))
+	if last < acts.size() - 1:
+		prompt_v.add_child(_more_row("▼  %d de plus" % (acts.size() - 1 - last), 1))
+
+
+## Thin "more actions" row of the phone action list (tap = scroll the selection).
+func _more_row(text: String, dir: int) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(290, 30)
+	b.add_theme_font_size_override("font_size", 15)
+	b.add_theme_color_override("font_color", UiKit.MUTED)
+	b.pressed.connect(func(): pc.cycle(dir))
+	return b
 
 
 var _ctx_shown := false
@@ -607,7 +641,7 @@ func _place_prompt() -> void:
 	if Settings.use_touch():
 		# leave room for the contextual Lâcher / Lancer / Se lever buttons when they show
 		_ctx_shown = _ctx_visible()
-		var right := 530.0 if _ctx_shown else 370.0
+		var right := 455.0 if _ctx_shown else 290.0
 		prompt.position = Vector2(area.x - right - sz.x, maxf(8.0, area.y - 24.0 - sz.y))
 	else:
 		prompt.position = Vector2((area.x - sz.x) * 0.5, maxf(8.0, area.y - 110.0 - sz.y))

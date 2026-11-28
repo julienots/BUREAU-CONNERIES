@@ -704,6 +704,8 @@ func _finish_action(actor: Character, target: Node, def: Dictionary, params: Dic
 				return r
 		"shop":
 			r = {"ok": true, "ui": "shop"}
+		"sweep", "punt":
+			r = sweep_props(actor, target as Prop, id == "punt")
 		_:
 			if target is Character:
 				r = perform_social(actor, target as Character, id, params)
@@ -810,7 +812,19 @@ func _self_action(actor: Character, action_id: String, params: Dictionary) -> Di
 				return {"ok": false, "msg": "Tu ne portes rien."}
 			var p := actor.held
 			var f := actor.forward()
-			actor.drop_held((f * 6.0 + Vector3.UP * 2.0) * minf(p.mass, 6.0))
+			var aim := throw_target(actor)
+			if aim:
+				# lob it at the target's chest (ballistic, flight time grows with distance)
+				var from := p.global_position
+				var to := aim.global_position + Vector3(0, 1.15, 0) + aim.velocity * 0.25
+				var dist := Vector2(to.x - from.x, to.z - from.z).length()
+				var t := clampf(dist / 9.0, 0.22, 0.75)
+				var v := Vector3((to.x - from.x) / t, (to.y - from.y) / t + 4.9 * t, (to.z - from.z) / t)
+				var m := minf(p.mass, 6.0)
+				actor.drop_held(v * m * (1.0 if p.mass <= 6.0 else 6.0 / p.mass) )
+				p.set_meta("aimed_at", aim.id)
+			else:
+				actor.drop_held((f * 6.0 + Vector3.UP * 2.0) * minf(p.mass, 6.0))
 			p.set_meta("thrown_t", now())
 			p.set_meta("thrown_by", actor.id)
 			var act := record_act(actor, "throw", 1 if p.mass < 2.0 else 2, actor.global_position, p.ent_id(), "")
@@ -903,6 +917,14 @@ func _self_action(actor: Character, action_id: String, params: Dictionary) -> Di
 			return _meeting_antic(actor, action_id)
 		"call_phone_self":
 			pass
+		"roll":
+			if actor.net_drive == Vector3.INF and not actor.start_roll():
+				return {"ok": false, "msg": ""}
+			game_event("action", {"action": "roll", "actor": actor.id, "target": actor.id, "zone": world.zone_at(actor.global_position)})
+		"dive":
+			if actor.net_drive == Vector3.INF and not actor.start_dive():
+				return {"ok": false, "msg": ""}
+			game_event("action", {"action": "dive", "actor": actor.id, "target": actor.id, "zone": world.zone_at(actor.global_position)})
 		_:
 			return {"ok": false, "msg": "Action inconnue."}
 	return {"ok": true}
@@ -1804,6 +1826,162 @@ func end_diversion(_npc: Character) -> void:
 
 
 # ------------------------------------------------------------------ social actions
+## Who a throw would be aimed at: the closest person in front (within ~9 m and a 35° cone).
+func throw_target(actor: Character) -> Character:
+	var best: Character = null
+	var best_d := 9.5
+	var f := actor.forward()
+	for id in characters:
+		var c: Character = characters[id]
+		if c == actor or c.is_down():
+			continue
+		var d := c.global_position - actor.global_position
+		d.y = 0
+		var l := d.length()
+		if l < 0.8 or l > best_d or f.dot(d / l) < 0.82:
+			continue
+		best = c
+		best_d = l
+	return best
+
+
+## Shove / hard shove / slap / trip: physical comedy with consequences.
+func _physical(actor: Character, target: Character, act: String) -> Dictionary:
+	var d := target.global_position - actor.global_position
+	d.y = 0
+	d = d.normalized() if d.length() > 0.01 else actor.forward()
+	actor.face_towards(target.eye_position(), 0.6, false)
+	actor.do_emote("point", 0.5)
+	var b: CoworkerBrain = brains.get(target.id)
+	var cat := "react_shove"
+	var sev := 1
+	match act:
+		"shove":
+			target.take_hit(d * 14.0, actor)
+			emit_sound(target.global_position + Vector3(0, 1, 0), 34.0, "bump", actor.id, "")
+		"shove_hard":
+			target.take_hit(d * 40.0 + Vector3.UP * 4.0, actor)
+			emit_sound(target.global_position + Vector3(0, 1, 0), 48.0, "bump", actor.id, "")
+			sev = 2
+		"slap":
+			target.take_hit(d * 7.0, actor)
+			target.do_emote("surprised", 1.2)
+			emit_sound(target.global_position + Vector3(0, 1.5, 0), 52.0, "flick", actor.id, "")
+			cat = "react_slap"
+			sev = 2
+		"trip_up":
+			# legs swept from under them: they go down face first, in the direction they walk
+			var hv := Vector3(target.velocity.x, 0, target.velocity.z)
+			var fd := hv.normalized() if hv.length() > 0.4 else d
+			target.fling(fd * 2.4 + Vector3.UP * 2.2, 0.5)
+			target.knock_down("trip", actor.id, -1.0)
+			emit_sound(target.global_position, 30.0, "slip_whoosh", actor.id, "")
+			sev = 2
+	if target.is_director():
+		sev = 3
+		change_trust(actor.id, -10.0 if act != "trip_up" else -6.0, "a malmené le chef")
+	elif target == pdg and pdg != null:
+		npc_reaction(target, "tripped", {"by": actor.id})
+	if act != "trip_up":
+		# (a fall already records a "trip" act and makes witnesses laugh)
+		record_act(actor, "assault", sev, target.global_position, "", target.id)
+	if b:
+		b.react_to("angry", cat if not target.is_down() else "", "angry", 2.0, actor.eye_position())
+		b.mem.add_grievance(actor.id, 0.12 * sev)
+		relations.change(target.id, actor.id, -0.05 * sev)
+		npc_reaction(target, "bumped", {"by": actor.id})
+	if stats.has(actor.id) and act != "shove":
+		stats[actor.id].pranks += 1
+	game_event("physical", {"actor": actor.id, "target": target.id, "kind": act})
+	if actor == player:
+		SoundFx.ui("ui_click", -4.0)
+	return {"ok": true}
+
+
+## Someone rolled or dived into someone else.
+func on_tackled(victim: Character, by: Character, how: String) -> void:
+	if not is_authority():
+		return
+	record_act(by, "assault", 3 if victim.is_director() else 2, victim.global_position, "", victim.id)
+	if brains.has(victim.id):
+		brains[victim.id].mem.add_grievance(by.id, 0.25)
+		relations.change(victim.id, by.id, -0.12)
+		npc_say(victim, barks.pick("react_tackle"), "angry")
+	if victim.is_director():
+		change_trust(by.id, -15.0, "a plaqué le chef")
+	game_event("tackle", {"actor": by.id, "target": victim.id, "how": how})
+
+
+## A thrown object hit someone (Prop.body_entered).
+func on_thrown_hit(victim: Character, p: Prop, by: String) -> void:
+	if not is_authority() or by == "" or by == victim.id or not characters.has(by):
+		return
+	if now() - float(victim.get_meta("hit_obj_t", -100.0)) < 1.0:
+		return
+	victim.set_meta("hit_obj_t", now())
+	var v := p.linear_velocity
+	victim.take_hit(v * maxf(p.mass, 0.6) * 1.2 + Vector3.UP, p)
+	if not victim.is_down() and victim.kd != Character.KD.STUMBLE:
+		victim.stumble("hit", by)
+	victim.do_emote("surprised", 1.0)
+	emit_sound(victim.global_position + Vector3(0, 1.6, 0), 40.0, "boing" if p.mass < 1.0 else "bump", by, p.ent_id())
+	record_act(characters[by], "throw", 3 if victim.is_director() else 2, victim.global_position, p.ent_id(), victim.id)
+	if brains.has(victim.id):
+		brains[victim.id].mem.add_grievance(by, 0.2)
+		relations.change(victim.id, by, -0.08)
+		if not victim.is_down():
+			npc_say(victim, barks.pick("react_hit_object"), "angry")
+	if victim.is_director():
+		change_trust(by, -12.0, "objet lancé sur le chef")
+	elif victim == pdg and pdg != null:
+		npc_reaction(victim, "paperball", {"by": by})
+	if stats.has(by):
+		stats[by].pranks += 1
+	game_event("throw_hit", {"actor": by, "target": victim.id, "item": p.kind})
+
+
+## Arm sweep across a desk (or a kick at floor level): everything around `around` goes flying.
+func sweep_props(actor: Character, around: Prop, kick := false) -> Dictionary:
+	var c := around.global_position
+	var n := 0
+	var owners := {}
+	for e in world.interactables:
+		var p := e as Prop
+		if p == null or not is_instance_valid(p) or p.freeze or p.held_by != null or not p.is_available() or p.carry == "heavy" or p.seat_height > 0.0:
+			continue
+		var d := p.global_position - c
+		if Vector2(d.x, d.z).length() > (1.25 if not kick else 0.6) or absf(d.y) > 0.4:
+			continue
+		var out := p.global_position - actor.global_position
+		out.y = 0
+		out = (out.normalized() + actor.forward()).normalized()
+		var m := minf(p.mass, 8.0)
+		p.sleeping = false
+		p.apply_central_impulse(out * m * (3.2 if not kick else 5.5) + Vector3.UP * m * (1.6 if not kick else 2.4))
+		p.apply_torque_impulse(Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * m * 0.05)
+		p.touch(actor)
+		p.set_meta("thrown_t", now())
+		p.set_meta("thrown_by", actor.id)
+		if p.owner_id != "" and p.owner_id != actor.id:
+			owners[p.owner_id] = true
+		n += 1
+	if n == 0:
+		return {"ok": false, "msg": "Rien à balancer ici."}
+	actor.do_emote("point", 0.5)
+	emit_sound(c, 46.0 + minf(n, 6) * 3.0, "papers_fall" if not kick else "bump", actor.id, around.ent_id())
+	var victim := ""
+	for o in owners:
+		victim = String(o)
+		if brains.has(victim) and characters[victim].global_position.distance_to(c) < 8.0:
+			brains[victim].react_to("angry", "react_sweep", "angry", 2.0, c)
+			brains[victim].mem.add_grievance(actor.id, 0.15)
+	record_act(actor, "vandalism", 1 if n < 4 else 2, c, around.ent_id(), victim)
+	if stats.has(actor.id):
+		stats[actor.id].pranks += 1
+	game_event("action", {"action": "sweep" if not kick else "punt", "actor": actor.id, "target": around.ent_id(), "zone": world.zone_at(c)})
+	return {"ok": true}
+
+
 func social_actions(actor: Character, target: Character) -> Array:
 	var out: Array = []
 	if target.is_down():
@@ -1812,6 +1990,8 @@ func social_actions(actor: Character, target: Character) -> Array:
 		if actor.is_director():
 			return out
 		out.append({"id": "flatter", "label": "Faire du lèche-bottes", "time": 2.0})
+		out.append({"id": "trip_up", "label": "Croche-pied au chef (!)", "time": 0.0, "sus": 1.0, "prank": true})
+		out.append({"id": "shove", "label": "Bousculer le chef (!)", "time": 0.0, "sus": 1.0})
 		if actor.has_item("cafe"):
 			out.append({"id": "boss_coffee", "label": "Offrir un café au chef", "time": 0.0})
 		out.append({"id": "denounce", "label": "Dénoncer un collègue…", "time": 0.0, "ui": "denounce"})
@@ -1822,6 +2002,11 @@ func social_actions(actor: Character, target: Character) -> Array:
 		return out
 	var b: CoworkerBrain = brains.get(target.id)
 	out.append({"id": "chat", "label": "Discuter avec " + target.nick, "time": 2.0})
+	# physical comedy (always risky: it is recorded and witnesses talk)
+	out.append({"id": "shove", "label": "Pousser", "time": 0.0, "sus": 0.4})
+	out.append({"id": "shove_hard", "label": "Pousser fort", "time": 0.0, "sus": 0.7, "prank": true})
+	out.append({"id": "slap", "label": "Mettre une claque", "time": 0.0, "sus": 0.8, "prank": true})
+	out.append({"id": "trip_up", "label": "Croche-pied", "time": 0.0, "sus": 0.7, "prank": true})
 	if b == null:
 		return out
 	out.append({"id": "coffee_invite", "label": "Proposer une pause café", "time": 0.0})
@@ -1850,6 +2035,8 @@ func perform_social(actor: Character, target: Character, act: String, params: Di
 	if b:
 		b.talked_to(actor)
 	var aff := relations.get_aff(target.id, actor.id)
+	if act in ["shove", "shove_hard", "slap", "trip_up"]:
+		return _physical(actor, target, act)
 	match act:
 		"chat":
 			var key := actor.id + ">" + target.id
@@ -2039,7 +2226,8 @@ func act_description(act: Dictionary) -> String:
 		"fake_planning": "falsifier le planning", "steal": "voler un objet", "trespass": "fouiner dans mon bureau", "spy": "fouiller mon ordinateur",
 		"slam_door": "claquer les portes", "throw": "lancer des objets", "kick_chair": "jouer avec les chaises", "vandalism": "renverser une poubelle",
 		"confetti_trap": "piéger un tiroir", "banana_trap": "poser une peau de banane", "trip": "faire tomber quelqu'un", "slacking": "tirer au flanc",
-		"break": "casser quelque chose", "radio": "mettre la radio à fond", "rumor": "répandre des rumeurs"}.get(k, "faire une bêtise")
+		"break": "casser quelque chose", "radio": "mettre la radio à fond", "rumor": "répandre des rumeurs",
+		"assault": "bousculer et malmener ses collègues"}.get(k, "faire une bêtise")
 	return "On vous soupçonne de : %s (%s)." % [txt, world.zone_name(String(act.get("zone", "")))]
 
 

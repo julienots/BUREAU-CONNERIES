@@ -517,6 +517,44 @@
       "On ne court pas dans les couloirs !",
       "Doucement, c'est pas un stade !",
       "Il y a le feu ?"
+    ],
+    "react_shove": [
+      "Hé ! Tu me pousses, là ?",
+      "Ça va pas, non ?!",
+      "Mais lâche-moi !",
+      "On n'est pas au rugby !",
+      "Doucement, l'hippopotame !"
+    ],
+    "react_slap": [
+      "AÏE ! Mais t'es malade ?!",
+      "Tu m'as mis une claque ?!",
+      "Je vais le dire au chef !",
+      "Ma joue ! MA JOUE !",
+      "Ça va se payer, ça…"
+    ],
+    "react_hit_object": [
+      "Aïe ! Qui a lancé ça ?",
+      "Hé ! On vise pas les gens !",
+      "Je l'ai pris en pleine tête !",
+      "Mais c'est une agression !",
+      "Bien visé… mais aïe !"
+    ],
+    "react_tackle": [
+      "AAAH ! Il m'a plaqué !",
+      "On est au bureau, pas au stade !",
+      "Mon dos…",
+      "Mais c'était quoi, ce plongeon ?!"
+    ],
+    "react_sweep": [
+      "Hé ! Mon bureau !",
+      "Mais tu ranges tout par terre ?!",
+      "Mes papiers !!",
+      "C'est ma tasse préférée, ça !"
+    ],
+    "witness_roll": [
+      "Euh… il fait des roulades, lui ?",
+      "Bel athlète !",
+      "On recrute pour le cirque ?"
     ]
   }
 }

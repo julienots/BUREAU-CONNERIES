@@ -31,6 +31,7 @@ var fall_dir := 1.0             # -1 forward (face down), +1 backward
 var getting_up := 0.0
 var spin := 0.0                 # cartoon somersault while falling (radians)
 var stumble := 0.0
+var roll := 0.0                 # 0..1 progress of a forward roll (one full turn, tucked)
 var talking := 0.0
 var _t := 0.0
 var _blink := 2.0
@@ -345,6 +346,15 @@ func _process(delta: float) -> void:
 	# falling: whole body pivots around the feet
 	rotation.x = fall * PI * 0.5 * fall_dir + spin
 	position.y = fall * 0.12 + absf(sin(spin * 0.5)) * 0.6
+	position.z = 0.0
+	if roll > 0.0:
+		# forward roll: one turn around the tucked body's centre (~0.45 m up)
+		var a := -TAU * roll
+		var piv := Vector3(0, 0.42, 0)
+		var off := piv - Basis(Vector3.RIGHT, a) * piv
+		rotation.x = a
+		position.y = off.y
+		position.z = off.z
 	_face(delta)
 
 
@@ -352,6 +362,8 @@ func _compute_pose() -> Dictionary:
 	var p := {}
 	for n in JOINTS:
 		p[n] = Vector3.ZERO
+	if roll > 0.0:
+		crouch = maxf(crouch, minf(sin(roll * PI) * 1.4, 1.0))
 	var run := clampf((speed - 2.0) / 1.5, 0.0, 1.0)
 	var walk := clampf(speed / 1.4, 0.0, 1.0) * (1.0 - sit)
 	var amp := lerpf(0.42, 0.78, run) * walk
