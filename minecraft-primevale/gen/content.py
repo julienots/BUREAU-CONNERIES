@@ -15,6 +15,8 @@ ORES = [
     ('minerai_cendrium', 'Minerai de cendrium', 'Cendrium Ore', 'cendrium', 'netherrack', 'cendrium', 'nether'),
     ('minerai_ambre', "Gisement d'ambre primordial", 'Primordial Amber Deposit', 'ambre', 'roche', 'ambre', 'primevale'),
     ('minerai_ossidrite', "Minerai d'ossidrite", 'Ossidrite Ore', 'ossidrite', 'roche', 'ossidrite_brute', 'primevale'),
+    ('minerai_eclipsium', "Minerai d'éclipsium", 'Eclipsium Ore', 'eclipsium', 'deepslate', 'fragment_eclipsium', 'overworld'),
+    ('minerai_eclipsium_primitif', "Cœur d'éclipsium", 'Eclipsium Core', 'eclipsium', 'roche', 'fragment_eclipsium', 'primevale'),
 ]
 
 # génération : feature id -> (bloc(s), nombre par veine, itérations, y min, y max, biome tag)
@@ -26,6 +28,7 @@ ORE_GEN = [
     ('astrite', [('pv:minerai_astrite', ['minecraft:stone', 'minecraft:granite', 'minecraft:andesite'])], 3, 3, 70, 220, 'overworld'),
     ('fossile', [('pv:fossile', ['minecraft:stone', 'minecraft:deepslate', 'minecraft:tuff'])], 3, 2, -50, 40, 'overworld'),
     ('brasite', [('pv:minerai_brasite', ['minecraft:netherrack', 'minecraft:blackstone', 'minecraft:basalt'])], 6, 8, 10, 118, 'nether'),
+    ('eclipsium', [('pv:minerai_eclipsium', ['minecraft:deepslate', 'minecraft:tuff'])], 1, 1, -63, -56, 'overworld'),
     ('cendrium', [('pv:minerai_cendrium', ['minecraft:netherrack', 'minecraft:soul_soil', 'minecraft:basalt'])], 4, 4, 10, 100, 'nether'),
 ]
 
@@ -49,15 +52,18 @@ MATERIALS = [
     ('coeur_givre', 'Cœur de givre', 'Frost Heart', 'gem', 'givre'),
     ('plume_pteronce', 'Plume de Ptéronce', 'Pteronce Feather', 'feather', 'plume'),
     ('corne', 'Corne', 'Horn', 'horn', 'os'),
+    ('fragment_eclipsium', "Fragment d'éclipsium", 'Eclipsium Shard', 'gem', 'eclipsium'),
+    ('lingot_eclipsium', "Lingot d'éclipsium", 'Eclipsium Ingot', 'ingot', 'eclipsium'),
 ]
 
 STORAGE = [('sanguinite', 'lingot_sanguinite', 'metal'), ('orvane', 'eclat_orvane', 'gem'),
            ('astrite', 'astrite', 'gem'), ('brasite', 'lingot_brasite', 'metal'),
-           ('cendrium', 'cendrium', 'gem'), ('ambre', 'ambre', 'gem'), ('ossidrite', 'lingot_ossidrite', 'metal')]
+           ('cendrium', 'cendrium', 'gem'), ('ambre', 'ambre', 'gem'), ('ossidrite', 'lingot_ossidrite', 'metal'),
+           ('eclipsium', 'lingot_eclipsium', 'metal')]
 STORAGE_NAMES = {'sanguinite': ('Bloc de sanguinite', 'Block of Sanguinite'), 'orvane': ("Bloc d'orvane", 'Block of Orvane'),
                  'astrite': ("Bloc d'astrite", 'Block of Astrite'), 'brasite': ('Bloc de brasite', 'Block of Brasite'),
                  'cendrium': ('Bloc de cendrium', 'Block of Cendrium'), 'ambre': ("Bloc d'ambre", 'Block of Amber'),
-                 'ossidrite': ("Bloc d'ossidrite", 'Block of Ossidrite')}
+                 'ossidrite': ("Bloc d'ossidrite", 'Block of Ossidrite'), 'eclipsium': ("Bloc d'éclipsium", 'Block of Eclipsium')}
 
 SMELT = [('sanguinite_brute', 'lingot_sanguinite'), ('brasite_brute', 'lingot_brasite'), ('ossidrite_brute', 'lingot_ossidrite')]
 
@@ -68,6 +74,7 @@ TOOL_SETS = [
     ('orvane', 'eclat_orvane', "d'orvane", 'Orvane', 'minecraft:diamond_tier', 1400, 9, 8),
     ('brasite', 'lingot_brasite', 'de brasite', 'Brasite', 'minecraft:diamond_tier', 1700, 10, 9),
     ('ossidrite', 'lingot_ossidrite', "d'ossidrite", 'Ossidrite', 'minecraft:netherite_tier', 2400, 11, 10),
+    ('eclipsium', 'lingot_eclipsium', "d'éclipsium", 'Eclipsium', 'minecraft:netherite_tier', 4200, 14, 13),
 ]
 TOOLS = [('epee', 'Épée', 'Sword', 'sword'), ('pioche', 'Pioche', 'Pickaxe', 'pickaxe'), ('hache', 'Hache', 'Axe', 'axe'),
          ('pelle', 'Pelle', 'Shovel', 'shovel'), ('houe', 'Houe', 'Hoe', 'hoe')]
@@ -92,6 +99,7 @@ ARMORS = [
     ('ecailles', "d'écailles", 'Scale', 'ecailles', 'ecaille', (2, 6, 5, 2), 20, 'Saut et Vitesse dans Primévale'),
     ('fourrure', 'de fourrure', 'Fur', 'fourrure', 'fourrure', (2, 5, 4, 2), 12, 'Insensible au froid et au goudron'),
     ('gorvath', 'du Tyran', "Tyrant's", 'gorvath', 'croc_gorvath', (4, 9, 7, 4), 45, 'Régénération, Force et feu'),
+    ('eclipsium', "d'éclipsium", 'Eclipsium', 'eclipsium', 'lingot_eclipsium', (5, 10, 8, 5), 60, 'Force II, Résistance II, vision, feu, double saut'),
 ]
 PIECES = [('casque', 'Casque', 'Helmet', 'helmet', 'slot.armor.head', 'armor_head', 11, ['XXX', 'X X']),
           ('plastron', 'Plastron', 'Chestplate', 'chestplate', 'slot.armor.chest', 'armor_torso', 16, ['X X', 'XXX', 'XXX']),
@@ -212,3 +220,36 @@ PRIMEVALE_BIOMES = {
     'toundra': ('Toundra glaciaire', '#d8e8f2'),
     'recif': ('Récifs anciens', '#7ac8d8'),
 }
+
+# ------------------------------------------------------------------ rareté (couleur du nom)
+RARITY = {'sanguinite': 'uncommon', 'orvane': 'rare', 'brasite': 'rare', 'ossidrite': 'epic', 'eclipsium': 'epic',
+          'ecailles': 'uncommon', 'fourrure': 'uncommon', 'gorvath': 'epic'}
+
+# ------------------------------------------------------------------ marteaux (minage 3 x 3)
+# id matériau, fr, en, palette, objet de craft, rareté, tier, durabilité, efficacité, dégâts, libellé de rareté
+HAMMERS = [
+    ('pierre', 'Marteau de pierre', 'Stone Hammer', 'pierre', 'minecraft:cobblestone', 'common', 'minecraft:stone_tier', 260, 3, 5, 'Commun'),
+    ('fer', 'Marteau de fer', 'Iron Hammer', 'fer', 'minecraft:iron_ingot', 'common', 'minecraft:iron_tier', 500, 5, 6, 'Commun'),
+    ('or', "Marteau d'or", 'Golden Hammer', 'or', 'minecraft:gold_ingot', 'uncommon', 'minecraft:gold_tier', 180, 9, 5, 'Peu commun'),
+    ('sanguinite', 'Marteau de sanguinite', 'Sanguinite Hammer', 'sanguinite', 'pv:lingot_sanguinite', 'uncommon', 'minecraft:iron_tier', 900, 6, 7, 'Peu commun'),
+    ('diamant', 'Marteau de diamant', 'Diamond Hammer', 'diamant', 'minecraft:diamond', 'rare', 'minecraft:diamond_tier', 2600, 7, 8, 'Rare'),
+    ('orvane', "Marteau d'orvane", 'Orvane Hammer', 'orvane', 'pv:eclat_orvane', 'rare', 'minecraft:diamond_tier', 2800, 8, 8, 'Rare'),
+    ('brasite', 'Marteau de brasite', 'Brasite Hammer', 'brasite', 'pv:lingot_brasite', 'rare', 'minecraft:diamond_tier', 3200, 8, 9, 'Rare'),
+    ('netherite', 'Marteau de netherite', 'Netherite Hammer', 'netherite', None, 'epic', 'minecraft:netherite_tier', 4000, 9, 10, 'Épique'),
+    ('ossidrite', "Marteau d'ossidrite", 'Ossidrite Hammer', 'ossidrite', 'pv:lingot_ossidrite', 'epic', 'minecraft:netherite_tier', 4600, 9, 11, 'Épique'),
+    ('eclipsium', "Marteau d'éclipsium", 'Eclipsium Hammer', 'eclipsium', 'pv:lingot_eclipsium', 'epic', 'minecraft:netherite_tier', 8000, 12, 14, 'Mythique'),
+]
+
+# ------------------------------------------------------------------ enchantements runiques (gérés par script)
+# id, fr, en, couleur accent (palette), niveau max, ingrédient de la rune
+RUNES = [
+    ('vampirisme', 'Vampirisme', 'Vampirism', 'sanguinite', 3, 'minecraft:fermented_spider_eye'),
+    ('foudre', 'Foudre', 'Thunder', 'astrite', 2, 'minecraft:lightning_rod'),
+    ('givre', 'Givre', 'Frost', 'givre', 2, 'minecraft:blue_ice'),
+    ('fonte', 'Fonte', 'Smelting', 'brasite', 1, 'minecraft:blast_furnace'),
+    ('magnetisme', 'Magnétisme', 'Magnetism', 'fer', 1, 'minecraft:compass'),
+    ('prospecteur', 'Prospecteur', 'Prospector', 'ambre', 3, 'pv:astrite'),
+    ('vigueur', 'Vigueur', 'Vigor', 'ecailles', 2, 'minecraft:golden_apple'),
+    ('plume', 'Plume', 'Feather Fall+', 'plume', 1, 'pv:plume_pteronce'),
+    ('vision', 'Vision', 'Sight', 'orvane', 1, 'minecraft:golden_carrot'),
+]

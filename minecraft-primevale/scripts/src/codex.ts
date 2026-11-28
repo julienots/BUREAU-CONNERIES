@@ -39,6 +39,7 @@ const MINERAIS: Entry[] = [
   { id: "pv:minerai_cendrium", nom: "Cendrium", texte: "Gemme froide du Nether. Bloc décoratif et précieux.", indice: "Nether." },
   { id: "pv:minerai_ambre", nom: "Ambre primordial", texte: "Garde la mémoire du monde d'avant. Réveille les fossiles.", indice: "Sous-sol de Primévale." },
   { id: "pv:minerai_ossidrite", nom: "Ossidrite", texte: "Métal fossile, le plus solide de tous.", indice: "Profondeurs de Primévale." },
+  { id: "pv:minerai_eclipsium", nom: "Éclipsium", texte: "Le métal ultime. Brille dans le noir, gronde comme l'orage quand on le brise. Pioche netherite, ossidrite ou éclipsium obligatoire. 4 fragments + 4 lingots d'ossidrite + 1 ambre = 1 lingot.", indice: "Tout au fond du monde normal (y -63 à -56), et au cœur de Primévale (y 2 à 10)." },
   { id: "pv:fossile", nom: "Fossiles", texte: "Fragments à porter à la Station d'ambre.", indice: "Sous terre partout, et dans Primévale." },
 ];
 
@@ -49,6 +50,7 @@ const ARMURES: Entry[] = [
   { id: "set_ossidrite", nom: "Ossidrite", texte: "Résistance et Célérité.", indice: "Lingots d'ossidrite." },
   { id: "set_ecailles", nom: "Écailles", texte: "Saut et Vitesse dans Primévale.", indice: "Écailles de Cornebrume." },
   { id: "set_fourrure", nom: "Fourrure", texte: "Insensible au goudron, au froid et à la lenteur.", indice: "Fourrure de Laineux." },
+  { id: "set_eclipsium", nom: "Éclipsium", texte: "Force II, Résistance II, Super saut, vision nocturne, immunité au feu. L'épée et le marteau appellent la foudre.", indice: "Lingots d'éclipsium." },
   { id: "set_gorvath", nom: "Tyran", texte: "Régénération, Force, immunité au feu, brûle les attaquants.", indice: "Crocs de Gorvath." },
 ];
 
@@ -61,8 +63,22 @@ const GUIDE: Entry[] = [
   { id: "victoire_gorvath", nom: "Victoire sur Gorvath", texte: "Primévale retrouve sa lumière. Forge l'armure du Tyran.", indice: "Bats Gorvath." },
 ];
 
+const RUNES_ENTRIES: Entry[] = [
+  { id: "enchantement", nom: "L'enclume runique", texte: "Tiens l'objet, garde la rune sur toi, clique l'enclume. Coût : 3 niveaux d'XP par niveau. Marche aussi sur les objets vanilla.", indice: "2 astrites, 1 orvane, 1 enclume." },
+  { id: "pv:rune_vampirisme", nom: "Vampirisme (I-III)", texte: "Armes : rend de la vie à chaque coup (35 %).", indice: "Rune vierge + œil d'araignée fermenté." },
+  { id: "pv:rune_foudre", nom: "Foudre (I-II)", texte: "Armes : 10 % de foudre par niveau.", indice: "Rune vierge + paratonnerre." },
+  { id: "pv:rune_givre", nom: "Givre (I-II)", texte: "Armes : ralentit la cible.", indice: "Rune vierge + glace bleue." },
+  { id: "pv:rune_fonte", nom: "Fonte", texte: "Outils : fond minerais, sable, pierre et bûches.", indice: "Rune vierge + haut fourneau." },
+  { id: "pv:rune_magnetisme", nom: "Magnétisme", texte: "Outils : les objets minés arrivent sur toi.", indice: "Rune vierge + boussole." },
+  { id: "pv:rune_prospecteur", nom: "Prospecteur (I-III)", texte: "Outils : 15 % de minerai en plus par niveau.", indice: "Rune vierge + astrite." },
+  { id: "pv:rune_vigueur", nom: "Vigueur (I-II)", texte: "Plastron : cœurs supplémentaires.", indice: "Rune vierge + pomme dorée." },
+  { id: "pv:rune_plume", nom: "Plume", texte: "Bottes : aucun dégât de chute.", indice: "Rune vierge + plume de Ptéronce." },
+  { id: "pv:rune_vision", nom: "Vision", texte: "Casque : vision nocturne.", indice: "Rune vierge + carotte dorée." },
+  { id: "marteau", nom: "Les marteaux", texte: "Minent en 3 x 3 (accroupi : 1 bloc). Pierre et fer (Commun), or et sanguinite (Peu commun), diamant, orvane et brasite (Rare), netherite et ossidrite (Épique), éclipsium (Mythique).", indice: "5 matériaux + 2 bâtons." },
+];
+
 const SECTIONS: [string, Entry[]][] = [
-  ["Faune", FAUNE], ["Minerais", MINERAIS], ["Armures et bonus", ARMURES], ["Guide et exploits", GUIDE],
+  ["Faune", FAUNE], ["Minerais", MINERAIS], ["Armures et bonus", ARMURES], ["Runes et marteaux", RUNES_ENTRIES], ["Guide et exploits", GUIDE],
 ];
 const ALL = new Map<string, Entry>();
 for (const [, list] of SECTIONS) for (const e of list) ALL.set(e.id, e);
@@ -72,16 +88,22 @@ const ALIAS: Record<string, string> = {
   "pv:fossile_primitif": "pv:fossile", "pv:lingot_sanguinite": "pv:minerai_sanguinite", "pv:sanguinite_brute": "pv:minerai_sanguinite",
   "pv:eclat_orvane": "pv:minerai_orvane", "pv:astrite": "pv:minerai_astrite", "pv:brasite_brute": "pv:minerai_brasite",
   "pv:lingot_brasite": "pv:minerai_brasite", "pv:cendrium": "pv:minerai_cendrium", "pv:ambre": "pv:minerai_ambre",
-  "pv:ossidrite_brute": "pv:minerai_ossidrite", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
+  "pv:ossidrite_brute": "pv:minerai_ossidrite", "pv:minerai_eclipsium_primitif": "pv:minerai_eclipsium",
+  "pv:fragment_eclipsium": "pv:minerai_eclipsium", "pv:lingot_eclipsium": "pv:minerai_eclipsium", "pv:enclume_runique": "enchantement", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
 };
 
+const seenCache = new Map<string, Set<string>>();
 function seen(p: Player): Set<string> {
+  const c = seenCache.get(p.id);
+  if (c) return c;
   const raw = p.getDynamicProperty("pv:vu");
-  return new Set(typeof raw === "string" ? (safe(() => JSON.parse(raw) as string[]) ?? []) : []);
+  const s = new Set(typeof raw === "string" ? (safe(() => JSON.parse(raw) as string[]) ?? []) : []);
+  seenCache.set(p.id, s);
+  return s;
 }
 
 export function discover(p: Player, rawId: string): void {
-  const id = ALIAS[rawId] ?? rawId;
+  const id = ALIAS[rawId] ?? (rawId.startsWith("pv:marteau_") ? "marteau" : rawId);
   const e = ALL.get(id);
   if (!e) return;
   const s = seen(p);

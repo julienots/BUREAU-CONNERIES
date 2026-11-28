@@ -19,12 +19,12 @@ for (const cb of mc.calls.startup) cb({
   customCommandRegistry: { registerCommand: (d) => reg.cmds.push(d.name) },
 });
 ok(reg.dims.includes("pv:primevale"), "dimension pv:primevale déclarée");
-ok(["pv:minerai", "pv:cadre", "pv:cuve", "pv:liquide", "pv:station"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
-ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
+ok(["pv:minerai", "pv:cadre", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
+ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
 ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
 // 2) chargement du monde : toutes les boucles démarrent sans erreur
 for (const cb of mc.calls.subs["world.worldLoad"] || []) cb({});
-ok(mc.calls.intervals.length >= 7, `boucles actives : ${mc.calls.intervals.length}`);
+ok(mc.calls.intervals.length >= 8, `boucles actives : ${mc.calls.intervals.length}`);
 for (const [f] of mc.calls.intervals) f();
 ok(true, "un passage de chaque boucle sans joueur : aucune exception");
 // 3) génération d'un tronçon
@@ -68,6 +68,26 @@ portal.breakPortalAround(D, { x: X + 3, y: Y + 2, z: Z });
 const left = [1, 2].flatMap((dx) => [1, 2, 3].map((dy) => D.getBlock({ x: X + dx, y: Y + dy, z: Z }).typeId)).filter((t) => t === "pv:portail").length;
 ok(left === 0, "casser le cadre éteint le portail");
 ok(!portal.tryIgnite(player, D.getBlock({ x: X + 1, y: Y, z: Z }), { x: 0, y: 1, z: 0 }), "cadre ouvert : refusé avec message");
+// 5) enchantements runiques (stockés dans la description de l'objet)
+const ench = await import(T + "scripts/enchants.js");
+const sword = new mc.ItemStack("minecraft:diamond_sword"); sword.tags = ["minecraft:is_sword"];
+sword.setLore(["Une vieille lame"]);
+ench.setEnchant(sword, "vampirisme", 1); ench.setEnchant(sword, "foudre", 1); ench.setEnchant(sword, "vampirisme", 2);
+const e = ench.enchantsOf(sword);
+ok(e.vampirisme === 2 && e.foudre === 1 && sword.getLore().includes("Une vieille lame"), "lore : " + sword.getLore().join(" | ").replace(/\u00A7./g, ""));
+ok(ench.cibleOf(sword).join() === "arme", "épée = arme");
+const boots = new mc.ItemStack("pv:bottes_eclipsium");
+ok(ench.cibleOf(boots).join() === "bottes", "bottes d'éclipsium = bottes");
+// 6) marteau : 3 x 3 face au joueur
+const items = await import(T + "scripts/items.js");
+const cmds = [];
+for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) D.getBlock({ x: 2000 + dx, y: 50 + dy, z: 2000 }).setType("minecraft:stone");
+D.getBlock({ x: 2000, y: 51, z: 2000 }).setType("minecraft:bedrock");
+const miner = { dimension: D, getRotation: () => ({ x: 0, y: 0 }), runCommand: (c) => { cmds.push(c); return {}; }, getGameMode: () => "Survival",
+  getComponent: () => undefined, selectedSlotIndex: 0, location: { x: 2000, y: 50, z: 1997 } };
+const pick = new mc.ItemStack("pv:marteau_fer"); pick.tags = ["minecraft:is_pickaxe", "pv:marteau"];
+items.hammer(miner, { x: 2000, y: 50, z: 2000 }, pick);
+ok(cmds.length === 7 && cmds.every((c) => c.endsWith("air destroy")), `marteau : ${cmds.length} blocs autour (bedrock épargnée)`);
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

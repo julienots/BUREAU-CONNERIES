@@ -2,6 +2,7 @@
 import { Block, BlockPermutation, Dimension, Player, StartupEvent, system } from "@minecraft/server";
 import { C, consumeHeld, give, held, isCreative, safe, swapHeld, takeFromInventory } from "./util.js";
 import { discover } from "./codex.js";
+import { interactAnvil } from "./enchants.js";
 
 // ------------------------------------------------------------------ cuve (10 points)
 export const CUVE_MAX = 10;
@@ -216,7 +217,16 @@ export function registerBlocks(ev: StartupEvent): void {
       if (!p || isCreative(p)) return;
       const tool = held(p);
       if (!tool || !tool.hasTag("minecraft:is_pickaxe")) return;
-      const xp = Number((params.params as { xp?: number })?.xp ?? 1);
+      const prm = params.params as { xp?: number; eclipse?: boolean };
+      const xp = Number(prm?.xp ?? 1);
+      if (prm?.eclipse) {
+        const c = { x: e.block.x + 0.5, y: e.block.y + 0.5, z: e.block.z + 0.5 };
+        e.dimension.playSound("ambient.weather.thunder", c, { volume: 0.8, pitch: 0.7 });
+        safe(() => e.dimension.spawnParticle("minecraft:huge_explosion_emitter", c));
+        safe(() => e.dimension.spawnParticle("minecraft:totem_particle", c));
+        if (tool.hasTag("minecraft:netherite_tier")) p.onScreenDisplay.setTitle(" ", { subtitle: `${C.red}${C.bold}✦ ÉCLIPSIUM ✦`, fadeInDuration: 2, stayDuration: 30, fadeOutDuration: 10 });
+        else p.onScreenDisplay.setActionBar(`${C.red}L'éclipsium se brise… ${C.gray}Il faut une pioche de niveau netherite (ossidrite, netherite, éclipsium).`);
+      }
       for (let i = 0; i < xp; i++) safe(() => e.dimension.spawnEntity("minecraft:xp_orb", { x: e.block.x + 0.5, y: e.block.y + 0.5, z: e.block.z + 0.5 }));
       discover(p, e.brokenBlockPermutation.type.id);
     },
@@ -233,6 +243,12 @@ export function registerBlocks(ev: StartupEvent): void {
   r.registerCustomComponent("pv:liquide", {
     onTick(e) {
       liquidTick(e.block);
+    },
+  });
+  r.registerCustomComponent("pv:enclume", {
+    onPlayerInteract(e) {
+      const p = e.player;
+      if (p) system.run(() => interactAnvil(p, e.block));
     },
   });
   r.registerCustomComponent("pv:station", {

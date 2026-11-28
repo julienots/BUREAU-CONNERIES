@@ -8,7 +8,7 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (474 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (533 Ko)
 
 ## Installation
 
@@ -25,14 +25,17 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 | Catégorie | Nombre | Détail |
 |---|---|---|
 | Créatures | 17 | 15 créatures et 2 boss |
-| Blocs | 36 | Minerais, blocs de stockage, terrain, bois, plantes, portail, cuve, station, liquides |
-| Objets | 86 | Matériaux, 20 outils, 3 armes primitives, 28 pièces d'armure, nourriture, œufs, objets spéciaux |
-| Recettes | 89 | Établi, fourneau, haut fourneau, fumoir, feu de camp |
+| Blocs | 40 | Minerais, blocs de stockage, terrain, bois, plantes, portail, cuve, station, enclume runique, liquides |
+| Objets | 117 | Matériaux, 25 outils, 10 marteaux, 3 armes primitives, 32 pièces d'armure, 10 runes, nourriture, œufs, objets spéciaux |
+| Enchantements | 9 | Runes gravées à l'enclume runique (sur nos objets et sur les objets vanilla) |
+| Recettes | 122 | Établi, fourneau, haut fourneau, fumoir, feu de camp, table de forge |
 | Biomes | 4 + 6 | 3 dans le monde normal, 1 dans le Nether, 6 dans Primévale |
 | Dimension | 1 | Primévale, avec son portail |
 | Liquides | 2 | Sève d'ambre et goudron |
 
 ![Créatures](docs/mobs.png)
+
+![Animations calculées à partir des fichiers du pack](docs/animations.gif)
 
 ### Minerais
 
@@ -46,6 +49,7 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 | Cendrium | Nether | Cendrium |
 | Ambre primordial | Primévale | Ambre |
 | Ossidrite | Primévale | Ossidrite brute → lingot |
+| **Éclipsium** (minerai ultime) | Tout au fond du monde normal (y −63 à −56, très rare) et cœur de Primévale (y 2 à 10) | Fragments. Il faut une pioche ou un marteau de niveau netherite. Il brille, et gronde comme l'orage quand on le casse. 4 fragments, 4 lingots d'ossidrite et 1 ambre donnent 1 lingot |
 
 ### Armures (bonus quand on porte les 4 pièces)
 
@@ -58,8 +62,42 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 | Écailles (Cornebrume) | Saut et Vitesse dans Primévale |
 | Fourrure (Laineux) | Insensible au goudron, au froid et à la lenteur |
 | Tyran (crocs de Gorvath) | Régénération, Force, feu, brûle les attaquants |
+| **Éclipsium** | Force II, Résistance II, super saut, vision nocturne, immunité au feu. L'épée et le marteau en éclipsium appellent la foudre (20 %) |
 
-Il existe aussi des outils en sanguinite, orvane, brasite et ossidrite (épée, pioche, hache, pelle, houe). Les outils en brasite enflamment leurs cibles.
+Il existe aussi des outils en sanguinite, orvane, brasite, ossidrite et éclipsium (épée, pioche, hache, pelle, houe). Les outils en brasite enflamment leurs cibles. Le nom des objets prend la couleur de leur rareté.
+
+### Marteaux (minage 3 × 3)
+
+Le marteau mine les 8 blocs autour du bloc visé, face à toi. Accroupis-toi pour ne miner qu'un bloc. Recette : 5 matériaux et 2 bâtons, en T.
+
+| Rareté | Marteaux |
+|---|---|
+| Commun | Pierre, fer |
+| Peu commun | Or, sanguinite |
+| Rare | Diamant, orvane, brasite |
+| Épique | Netherite (amélioration du marteau de diamant à la table de forge), ossidrite |
+| Mythique | Éclipsium (avec reflet d'enchantement, appelle la foudre) |
+
+### Enchantements runiques
+
+1. Fabrique une **rune vierge** : 4 ardoises des abysses polies et 1 orvane, ce qui en donne 2.
+2. Fabrique la **rune** : rune vierge + l'ingrédient du tableau.
+3. Fabrique l'**enclume runique** : 2 astrites, 1 orvane et 1 enclume.
+4. Tiens l'objet, garde la rune sur toi et clique sur l'enclume. Chaque niveau coûte 3 niveaux d'XP.
+
+L'enchantement s'affiche sous le nom de l'objet. Ça marche aussi sur les objets vanilla.
+
+| Rune | Sur | Effet | Ingrédient |
+|---|---|---|---|
+| Vampirisme I-III | Armes | Rend de la vie (35 % des coups) | Œil d'araignée fermenté |
+| Foudre I-II | Armes | Foudre sur la cible (10 % par niveau) | Paratonnerre |
+| Givre I-II | Armes | Ralentit la cible | Glace bleue |
+| Fonte | Outils | Fond directement minerais, sable, pierre et bûches | Haut fourneau |
+| Magnétisme | Outils | Les objets minés arrivent sur toi | Boussole |
+| Prospecteur I-III | Outils | +15 % de minerai par niveau | Astrite |
+| Vigueur I-II | Plastron | Cœurs supplémentaires | Pomme dorée |
+| Plume | Bottes | Aucun dégât de chute | Plume de Ptéronce |
+| Vision | Casque | Vision nocturne | Carotte dorée |
 
 ### Biomes
 
@@ -159,6 +197,8 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Stabilité | Testé hors jeu | Le script démarre avec une imitation de l'API : enregistrements, 7 boucles, aucune exception |
 | Génération | Testée hors jeu | 3 tronçons (toundra, jungle, volcan) conformes au générateur. Biomes répartis entre 5 et 36 %. 50 tronçons calculés en 52 ms |
 | Portail | Testé hors jeu | Allumage 6/6, extinction quand on casse le cadre, refus d'un cadre ouvert |
+| Runes et marteaux | Testés hors jeu | Description de l'objet (ajout, montée de niveau, texte existant conservé). Marteau : 8 blocs autour, bedrock épargnée |
+| Animations | Vérifiées | Les formules d'animation du pack ont été calculées sur les modèles : pattes, ailes, nageoires, braises, cou et queue bougent (`docs/animations.gif`) |
 | Références | Validé | 0 erreur : textures, géométries, animations, butins, recettes, noms FR/EN, composants personnalisés |
 | Formats | Validé | Composants comparés aux schémas officiels 1.26.60 |
 | Graphismes | Vérifié sur rendus | Planches d'icônes, de blocs et de créatures (`docs/`) |
@@ -174,6 +214,8 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 5. Sève et goudron : poser au seau, voir l'écoulement, les effets et le ramassage.
 6. Dresser et monter un Cornebrume et un Ptéronce (vol). Faire éclore un œuf.
 7. Boss : Matriarche, puis Gorvath. Vérifier la barre de vie, les attaques et le butin.
-8. Sur un téléphone d'entrée de gamme : fluidité pendant la génération de Primévale.
+8. Marteau : miner un mur de pierre (3 × 3), puis accroupi (1 bloc). Graver une rune à l'enclume runique, puis tester Fonte, Foudre et Plume.
+9. Éclipsium : `/give @s pv:minerai_eclipsium`, le poser puis le casser avec une pioche en diamant (rien ne tombe), puis en netherite (fragments, tonnerre).
+10. Sur un téléphone d'entrée de gamme : fluidité pendant la génération de Primévale.
 
 Si un monde existant ne montre pas les nouveaux biomes du monde normal, active l'option expérimentale « Custom Biomes » du monde, si ta version la propose.

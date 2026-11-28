@@ -31,6 +31,7 @@ function makeBlock(dim, loc) {
     get isLiquid() { return ['minecraft:water', 'minecraft:lava'].includes(b.typeId); },
     setPermutation(p) { if (p.type.id === 'minecraft:air') blocks.delete(key(loc)); else blocks.set(key(loc), p); },
     setType(id) { b.setPermutation(new BlockPermutation(id)); },
+    hasTag(t) { return t === 'stone' && /stone|ore|deepslate/.test(b.typeId); },
     below() { return makeBlock(dim, { x: loc.x, y: loc.y - 1, z: loc.z }); },
     above() { return makeBlock(dim, { x: loc.x, y: loc.y + 1, z: loc.z }); },
   };
@@ -66,7 +67,11 @@ export const world = {
   getDefaultSpawnLocation() { return { x: 0, y: 64, z: 0 }; },
 };
 export class Player {}
-export class ItemStack { constructor(id, n = 1) { this.typeId = id; this.amount = n; } }
+export class ItemStack {
+  constructor(id, n = 1) { this.typeId = id; this.amount = n; this.lore = []; this.tags = []; }
+  getLore() { return [...this.lore]; } setLore(l) { this.lore = l || []; } hasTag(t) { return this.tags.includes(t); }
+  getComponent() { return undefined; }
+}
 const E = (o) => new Proxy(o, { get: (t, k) => t[k] ?? String(k) });
 export const GameMode = E({ Creative: 'Creative' });
 export const EquipmentSlot = E({ Head: 'Head', Chest: 'Chest', Legs: 'Legs', Feet: 'Feet' });

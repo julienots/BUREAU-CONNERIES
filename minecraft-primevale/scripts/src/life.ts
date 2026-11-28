@@ -202,6 +202,13 @@ function setBonuses(): void {
       case "fourrure":
         if (p.getEffect("slowness")) p.removeEffect("slowness");
         break;
+      case "eclipsium":
+        keep(p, "strength", 1);
+        keep(p, "resistance", 1);
+        keep(p, "fire_resistance");
+        keep(p, "jump_boost", 1);
+        keep(p, "night_vision", 0, 420);
+        break;
       case "gorvath":
         keep(p, "regeneration");
         keep(p, "strength");

@@ -151,14 +151,25 @@ def build_blocks():
     for oid, fr, en, mat, base, drop, dim in K.ORES:
         img = P.ore(bases[base], mat, oid, clusters=6 if base != 'netherrack' else 7)
         t = tex_block(oid, img)
-        gem = drop in ('eclat_orvane', 'astrite', 'cendrium', 'ambre')
+        gem = drop in ('eclat_orvane', 'astrite', 'cendrium', 'ambre', 'fragment_eclipsium')
         mx = 1 if gem else 2
-        loot = loot_block(oid, [(drop, 1, mx, 'minecraft:is_pickaxe')])
-        hard = {'stone': 3.0, 'deepslate': 4.5, 'netherrack': 2.0, 'roche': 3.5}[base]
+        ultra = mat == 'eclipsium'
+        if ultra:
+            img = P.ore(bases[base], mat, oid, clusters=9, size=5)
+            img = P.ore(img, 'ambre', oid + 'g', clusters=2, size=1)
+            t = tex_block(oid, img)
+            wjson(f'{BP}/loot_tables/pv/blocks/{oid}.json', {'pools': [{'rolls': 1, 'entries': [{'type': 'item', 'name': 'pv:fragment_eclipsium',
+                  'weight': 1, 'functions': [{'function': 'set_count', 'count': {'min': 1, 'max': 2}}]}],
+                  'conditions': [{'condition': 'match_tool', 'item_tags_all': ['minecraft:is_pickaxe', 'minecraft:netherite_tier']}]}]})
+            loot = f'loot_tables/pv/blocks/{oid}.json'
+        else:
+            loot = loot_block(oid, [(drop, 1, mx, 'minecraft:is_pickaxe')])
+        hard = {'stone': 3.0, 'deepslate': 4.5, 'netherrack': 2.0, 'roche': 3.5}[base] * (6 if ultra else 1)
         block(oid, fr, en, t, hardness=hard, loot=loot, sound='deepslate' if base == 'deepslate' else 'nether_gold_ore' if base == 'netherrack' else 'stone',
               map_color={'stone': '#707070', 'deepslate': '#454545', 'netherrack': '#6f1f1f', 'roche': '#6b5644'}[base],
-              light=3 if mat in ('astrite', 'ambre', 'brasite') else 0, group='minecraft:itemGroup.name.ore',
-              extra={'pv:minerai': {'xp': 3 if gem else 1}})
+              light=13 if ultra else 3 if mat in ('astrite', 'ambre', 'brasite') else 0, group='minecraft:itemGroup.name.ore',
+              extra={'pv:minerai': {'xp': 25 if ultra else 3 if gem else 1, 'eclipse': ultra},
+                     'minecraft:destructible_by_explosion': {'explosion_resistance': 1200} if ultra else {'explosion_resistance': hard * 3}})
     # fossiles
     t = tex_block('fossile', P.fossil_ore(bases['stone'], 'fos'))
     block('fossile', 'Fossile enfoui', 'Buried Fossil', t, hardness=3.0,
@@ -171,8 +182,13 @@ def build_blocks():
         bid = f'bloc_{mat}'
         t = tex_block(bid, P.storage_block(mat, bid, kind))
         fr, en = K.STORAGE_NAMES[mat]
-        block(bid, fr, en, t, hardness=5.0, loot=self_loot(bid, 'minecraft:is_pickaxe'), sound='metal' if kind == 'metal' else 'amethyst_block',
-              category='construction', light=10 if mat in ('astrite', 'ambre') else 0, map_color=P.MAT[mat][2])
+        block(bid, fr, en, t, hardness=25.0 if mat == 'eclipsium' else 5.0, loot=self_loot(bid, 'minecraft:is_pickaxe'), sound='metal' if kind == 'metal' else 'amethyst_block',
+              category='construction', light=15 if mat == 'eclipsium' else 10 if mat in ('astrite', 'ambre') else 0, map_color=P.MAT[mat][2])
+    # --- enclume runique
+    t_top = tex_block('enclume_dessus', P.storage_block('ossidrite', 'enc_top', 'metal'))
+    t_side = tex_block('enclume_cote', P.bricks('netherite', 'enc_side', accent='orvane'))
+    block('enclume_runique', 'Enclume runique', 'Runic Anvil', {'*': t_side, 'up': t_top, 'down': t_side}, hardness=5.0, sound='anvil',
+          category='items', loot=self_loot('enclume_runique', 'minecraft:is_pickaxe'), light=6, map_color='#3a3436', extra={'pv:enclume': {}})
     # --- terrain de Primévale
     soil = P.noise_fill(P.new(), [P.hexc('#5a4230'), P.hexc('#6b5038'), P.hexc('#4a3626'), P.hexc('#7a5e44')], 'terre')
     t_roche = tex_block('roche_primitive', bases['roche'])
@@ -374,9 +390,14 @@ def build_items():
                 comps['minecraft:digger'] = {'use_efficiency': True, 'destroy_speeds': speeds}
             if tid == 'epee':
                 comps['minecraft:digger'] = {'use_efficiency': False, 'destroy_speeds': [{'block': 'minecraft:web', 'speed': 15}]}
+            if mat in K.RARITY:
+                comps['minecraft:rarity'] = K.RARITY[mat]
             if mat == 'brasite':
                 comps['minecraft:fire_resistant'] = {'value': True}
                 comps['pv:brulant'] = {}
+            if mat == 'eclipsium':
+                comps['minecraft:fire_resistant'] = {'value': True}
+                comps['minecraft:glint'] = True
             item(iid, f'{tfr} {fr_de}', f'{en_m} {ten}', tex_item(iid, P.item(mask, mat)), comps, category='equipment',
                  group=f'minecraft:itemGroup.name.{ {"epee": "sword", "pioche": "pickaxe", "hache": "axe", "pelle": "shovel", "houe": "hoe"}[tid] }',
                  stack=1)
@@ -397,8 +418,12 @@ def build_items():
                 'minecraft:repairable': {'repair_items': [{'items': [ident(craft)], 'repair_amount': 'query.max_durability * 0.25'}]},
                 'minecraft:tags': {'tags': ['minecraft:is_armor', 'minecraft:trimmable_armors']},
             }
-            if aid in ('brasite', 'gorvath'):
+            if aid in ('brasite', 'gorvath', 'eclipsium'):
                 comps['minecraft:fire_resistant'] = {'value': True}
+            if aid in K.RARITY:
+                comps['minecraft:rarity'] = K.RARITY[aid]
+            if aid == 'eclipsium':
+                comps['minecraft:glint'] = True
             item(iid, f'{pfr} {fr_de}', f'{en_m} {pen}', tex_item(iid, P.item(mask, mat)), comps, category='equipment',
                  group=f'minecraft:itemGroup.name.{ {"casque": "helmet", "plastron": "chestplate", "jambieres": "leggings", "bottes": "boots"}[pid] }',
                  stack=1)
@@ -421,6 +446,32 @@ def build_items():
                 wjson(f'{RP}/attachables/{iid}{who}.json', att)
         for layer in (1, 2):
             wpng(f'{RP}/textures/models/armor/{aid}_{layer}.png', P.armor_layer(mat, layer, f'{aid}{layer}'))
+    # marteaux (3 x 3)
+    for mat, fr, en, palette, craft, rarity, tier, dur, eff, dmg, label in K.HAMMERS:
+        iid = f'marteau_{mat}'
+        comps = {
+            'minecraft:durability': {'max_durability': dur}, 'minecraft:hand_equipped': True, 'minecraft:damage': dmg,
+            'minecraft:enchantable': {'slot': 'pickaxe', 'value': 12},
+            'minecraft:tags': {'tags': ['minecraft:is_pickaxe', tier, 'pv:marteau']},
+            'minecraft:digger': {'use_efficiency': True, 'destroy_speeds': [
+                {'block': {'tags': "q.any_tag('minecraft:is_pickaxe_item_destructible')"}, 'speed': eff},
+                {'block': {'tags': "q.any_tag('stone', 'metal', 'rock')"}, 'speed': eff}]},
+            'minecraft:rarity': rarity, 'pv:marteau': {'rarete': label},
+        }
+        if craft:
+            comps['minecraft:repairable'] = {'repair_items': [{'items': [craft], 'repair_amount': 'query.max_durability * 0.2'}]}
+        if mat in ('netherite', 'eclipsium', 'brasite'):
+            comps['minecraft:fire_resistant'] = {'value': True}
+        if mat == 'eclipsium':
+            comps['minecraft:glint'] = True
+        handle = 'ossidrite' if mat in ('ossidrite', 'eclipsium', 'netherite') else 'bois'
+        item(iid, fr, en, tex_item(iid, P.item('hammer', palette, handle, 'ambre' if mat == 'eclipsium' else palette)), comps,
+             category='equipment', group='minecraft:itemGroup.name.pickaxe', stack=1)
+    # runes d'enchantement
+    item('rune_vierge', 'Rune vierge', 'Blank Rune', tex_item('rune_vierge', P.item('rune', 'pierre', 'bois', 'pierre')))
+    for rid, fr, en, accent, mx, ing in K.RUNES:
+        item(f'rune_{rid}', f'Rune : {fr}', f'Rune: {en}', tex_item(f'rune_{rid}', P.item('rune', 'pierre', 'bois', accent)),
+             {'minecraft:glint': True, 'minecraft:rarity': 'rare'}, stack=16)
     # nourriture
     for iid, fr, en, mask, mat, nut, sat in K.FOODS:
         item(iid, fr, en, tex_item(iid, P.item(mask, mat)), {
@@ -745,6 +796,18 @@ def build_recipes():
             shaped(f'{pid}_{aid}', _r[-1], {'X': craft}, f'{pid}_{aid}')
     for iid, *_r, (pat, key) in K.WEAPONS:
         shaped(iid, pat, key, iid)
+    for mat, fr, en, palette, craft, *_ in K.HAMMERS:
+        if craft:
+            shaped(f'marteau_{mat}', ['XXX', 'XSX', ' S '], {'X': craft, 'S': 'minecraft:stick'}, f'marteau_{mat}')
+    wjson(f'{BP}/recipes/marteau_netherite.json', {'format_version': '1.20.10', 'minecraft:recipe_smithing_transform': {
+        'description': {'identifier': 'pv:marteau_netherite'}, 'tags': ['smithing_table'],
+        'template': 'minecraft:netherite_upgrade_smithing_template', 'base': 'pv:marteau_diamant',
+        'addition': 'minecraft:netherite_ingot', 'result': 'pv:marteau_netherite'}})
+    shaped('lingot_eclipsium', ['FOF', 'OAO', 'FOF'], {'F': 'fragment_eclipsium', 'O': 'lingot_ossidrite', 'A': 'ambre'}, 'lingot_eclipsium')
+    shaped('rune_vierge', [' D ', 'DOD', ' D '], {'D': 'minecraft:polished_deepslate', 'O': 'eclat_orvane'}, 'rune_vierge', 2)
+    for rid, fr, en, accent, mx, ing in K.RUNES:
+        shapeless(f'rune_{rid}', ['rune_vierge', ing], f'rune_{rid}')
+    shaped('enclume_runique', ['AOA', ' N '], {'A': 'astrite', 'O': 'eclat_orvane', 'N': 'minecraft:anvil'}, 'enclume_runique')
     furnace('griller_viande', 'viande_crue', 'viande_cuite', ('furnace', 'smoker', 'campfire', 'soul_campfire'))
     furnace('griller_steak', 'pv:steak_colosse', 'viande_cuite', ('furnace', 'smoker', 'campfire', 'soul_campfire'))
     shapeless('planches_fougere', ['tronc_fougere'], 'planches_fougere', 4)

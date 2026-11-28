@@ -7,6 +7,7 @@ import { DIM_ID, startGeneration } from "./dimension.js";
 import { startPortals } from "./portal.js";
 import { startLife } from "./life.js";
 import { startIntro, openCodex } from "./codex.js";
+import { startEnchants } from "./enchants.js";
 
 system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
   try {
@@ -32,4 +33,5 @@ world.afterEvents.worldLoad.subscribe(() => {
   startPortals();
   startLife();
   startIntro();
+  startEnchants();
 });

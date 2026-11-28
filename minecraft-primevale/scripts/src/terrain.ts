@@ -261,6 +261,8 @@ export function ores(cx: number, cz: number, top: number): { id: string; x: numb
       out.push({ id, x: cx * 16 + 1 + Math.floor(r(i + 300) * 13), y, z: cz * 16 + 1 + Math.floor(r(i + 600) * 13), s });
     }
   }
+  // cœur d'éclipsium : 1 tronçon sur 5, tout au fond (y 2 à 10)
+  if (r(777) < 0.2) out.push({ id: "pv:minerai_eclipsium_primitif", x: cx * 16 + 2 + Math.floor(r(778) * 12), y: 2 + Math.floor(r(779) * 9), z: cz * 16 + 2 + Math.floor(r(780) * 12), s: 1 });
   return out;
 }
 

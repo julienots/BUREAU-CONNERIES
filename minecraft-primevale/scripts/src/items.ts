@@ -1,6 +1,6 @@
 // Objets à comportement : briquet, codex, seaux, fiole, cors de boss, œufs, armes brûlantes.
 import {
-  BlockPermutation, Direction, EntityComponentTypes, ItemComponentTypes, Player, StartupEvent, system, Vector3, world,
+  BlockPermutation, Direction, EntityComponentTypes, ItemComponentTypes, ItemStack, Player, StartupEvent, system, Vector3, world,
 } from "@minecraft/server";
 import { tryIgnite } from "./portal.js";
 import { openCodex, discover } from "./codex.js";
@@ -9,6 +9,7 @@ import { DIM_ID } from "./dimension.js";
 import { biomeAt } from "./terrain.js";
 import { summonBoss } from "./life.js";
 import { bucketPickup } from "./blocks.js";
+import { processDrops } from "./enchants.js";
 
 const FACE: Record<string, Vector3> = {
   [Direction.Up]: { x: 0, y: 1, z: 0 }, [Direction.Down]: { x: 0, y: -1, z: 0 },
@@ -119,6 +120,14 @@ export function registerItems(ev: StartupEvent): void {
     },
   });
 
+  r.registerCustomComponent("pv:marteau", {
+    onMineBlock(e) {
+      const p = e.source;
+      if (!(p instanceof Player) || p.isSneaking) return; // accroupi : minage d'un seul bloc
+      system.run(() => hammer(p, e.block.location, e.itemStack));
+    },
+  });
+
   r.registerCustomComponent("pv:brulant", {
     onHitEntity(e) {
       safe(() => e.hitEntity.setOnFire(4, true));
@@ -139,4 +148,39 @@ export function startBucketPickup(): void {
     const hit = ev.source.getBlockFromViewDirection({ maxDistance: 6, includePassableBlocks: true });
     if (hit) system.run(() => bucketPickup(ev.source, hit.block));
   });
+}
+
+// ------------------------------------------------------------------ marteaux : zone 3 x 3
+const NEVER = new Set(["minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame", "minecraft:reinforced_deepslate",
+  "minecraft:command_block", "minecraft:structure_block", "minecraft:light_block", "pv:socle", "pv:portail", "pv:pierre_echo",
+  "minecraft:chest", "minecraft:barrel", "minecraft:spawner", "minecraft:trial_spawner", "minecraft:vault"]);
+const HARD = new Set(["minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:ancient_debris", "minecraft:netherite_block",
+  "minecraft:respawn_anchor", "pv:minerai_eclipsium", "pv:minerai_eclipsium_primitif", "pv:bloc_eclipsium"]);
+const PICKABLE = ["stone", "metal", "rock", "minecraft:is_pickaxe_item_destructible", "diamond_pick_diggable", "iron_pick_diggable", "stone_pick_diggable"];
+
+export function hammer(p: Player, center: Vector3, tool: ItemStack | undefined): void {
+  const dim = p.dimension;
+  const rot = p.getRotation();
+  let axes: [Vector3, Vector3];
+  if (Math.abs(rot.x) > 50) axes = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }];
+  else {
+    const yaw = (rot.y * Math.PI) / 180;
+    axes = Math.abs(Math.sin(yaw)) > Math.abs(Math.cos(yaw)) ? [{ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }] : [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }];
+  }
+  const strong = !!tool && (tool.hasTag("minecraft:netherite_tier") || tool.hasTag("minecraft:diamond_tier"));
+  const mode = isCreative(p) ? "replace" : "destroy";
+  let n = 0;
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+    if (a === 0 && b === 0) continue;
+    const v = { x: center.x + axes[0].x * a + axes[1].x * b, y: center.y + axes[0].y * a + axes[1].y * b, z: center.z + axes[0].z * a + axes[1].z * b };
+    const blk = safe(() => dim.getBlock(v));
+    if (!blk || blk.isAir || blk.isLiquid || NEVER.has(blk.typeId)) continue;
+    if (HARD.has(blk.typeId) && !strong) continue;
+    if (!PICKABLE.some((t) => blk.hasTag(t)) && !/_ore$|deepslate|netherrack|basalt|blackstone|end_stone|terracotta|pv:roche|pv:minerai|pv:fossile/.test(blk.typeId)) continue;
+    if (safe(() => p.runCommand(`setblock ${v.x} ${v.y} ${v.z} air ${mode}`))) n++;
+  }
+  if (n > 0) {
+    damageHeld(p, Math.ceil(n / 3));
+    processDrops(p, { x: center.x + 0.5, y: center.y + 0.5, z: center.z + 0.5 }, tool, 2.9);
+  }
 }
