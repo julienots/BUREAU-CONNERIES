@@ -32,7 +32,10 @@ Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 
 | Système | État | Vérification |
 |---|---|---|
-| Bureau 3D procédural (9 zones, 25 postes, portes, vitres, fenêtres, lumières, ~200 objets interactifs) | ✅ | captures d'écran rendues |
+| **Grosse entreprise** : bureau 3D procédural de 11 zones et **72 postes** — l'open space de ton équipe + une **aile Sud** (Plateau Sud : Comptabilité, Service commercial, Informatique, 48 postes, panneaux de service suspendus) et une **cantine** (mange-debout, machine à café, micro-ondes, distributeur, fontaine), reliées par trois grands passages vitrés ; ~400 objets interactifs | ✅ | `company_test` (desks, chemins vers la salle de pause depuis chaque poste) |
+| **55 collègues** : ton équipe (14) + **41 employés des autres services** (`data/staff.json`, généré par `tools/gen_staff.py`) qui ont leurs propres horaires : pas de réunion Synergie, déjeuner à la cantine, pause café au fond de l'aile Sud ; ils voient, rapportent et rigolent comme les autres. Le chef fait aussi sa ronde dans l'aile Sud | ✅ | `company_test`, journée simulée |
+| **Animations débiles** (14 danses procédurales) : danse du poulet, robot, solo de guitare imaginaire, disco, headbang, hélicoptère (tout le corps tourne), éternuement de l'apocalypse, flamant rose, danse de la victoire (sauts), gros caprice, jazz hands, danse de la nouille, gorille, bâillement XXL — visages assortis | ✅ | `company_test` (chaque danse animée sans casser le squelette) |
+| **« Faire le con »** : action toujours dispo (bouton jaune quand tu ne vises rien) qui enchaîne les danses (assis : celles du haut du corps). Les collègues qui voient rigolent, sont gênés ou **s'y mettent aussi** (c'est contagieux) ; 5 danseurs ensemble = **FLASH MOB** (+30 €). Petite prime si on rit et que le chef ne voit pas ; s'il voit : confiance −2. Les collègues ont aussi leurs **lubies** (ils dansent tout seuls, au poste ou debout) mais se dégonflent si le chef regarde | ✅ | `company_test` (rires, contagion, flash mob, chef qui voit) |
 | Physique Jolt : chaises roulantes, piles de cartons qui s'écroulent, papiers glissants, tasses qui cassent, sons selon matériau et force | ✅ | test e2e (tour stable au repos, s'effondre si on la pousse, bruit « crash ») |
 | Personnages 3D animés (procédural : marche calée sur la distance, assis, frappe, porter, accroupi, regard, 15 émotions, trébucher, chute, relevé) | ✅ | rendus + simulation (personne ne traverse le sol) |
 | 14 collègues autonomes (11 archétypes, besoins, emploi du temps, réunions, déjeuner, relations, rumeurs, dénonciations, mensonges, complices, petites infractions) | ✅ | simulation headless d'une journée |
@@ -45,7 +48,7 @@ Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 | Économie, salaire, amendes, stock (poches pleines → stock) | ✅ | e2e |
 | Missions sur un **post-it** (panneau manuscrit + vrai post-it collé sur l'écran de ton PC, « Lire le post-it ») | ✅ | captures |
 | **Réunions** : tout le monde y va ; le chef alterne « parle à la table » / « écrit au tableau » (dos tourné = le moment de faire le con) ; 6 bêtises (grimaces, ronfler, pet buccal, boulette de papier, toupie sur la chaise, imiter le chef) ; 6 missions de réunion risquées mais bien payées (80 à 160 €), une proposée chaque jour | ✅ | `meeting_test` (15 vérifs) |
-| **14 collègues** (6 nouveaux : stagiaire, commère, flemmard…), 12 places en réunion | ✅ | tests |
+| **14 collègues dans ton équipe** (6 nouveaux : stagiaire, commère, flemmard…), 12 places en réunion | ✅ | tests |
 | **Visite du PDG** (certains jours) : arrive par l'ascenseur, fait le tour escorté par le chef, s'assoit dans son fauteuil ; tout le monde fait semblant de bosser ; farce sur le PDG = +50 € mais gros risque ; 3 farces et il s'enfuit ; 3 missions bonus | ✅ | `pdg_test` (14 vérifs, tour complet) |
 | Physique cartoon : salto sur peau de banane, envol quand on est percuté, étoiles autour de la tête, pousser une chaise **avec quelqu'un dessus** (éjecté s'il percute un mur), « se propulser en chaise », canard qui rebondit | ✅ | `physics_test` (12 vérifs) |
 | **Bagarre de bureau** : pousser, pousser fort (vol plané), claque, croche-pied, roulade (renverse ceux qu'elle touche), plongeon (plaquage), objets lancés visés sur quelqu'un, « Tout balancer du bureau », « Shooter dedans » ; tout est vu, retenu et rapporté au chef | ✅ | `brawl_test` (16 vérifs) |
@@ -100,6 +103,9 @@ sous-surfacique** de la peau, trame tissée sur les vêtements, ville extérieur
   mais performances et confort tactile restent à valider sur appareil. Signé avec une clé de **debug**
   (pour le Play Store il faudra une clé de release).
 - Les chutes utilisent une bascule physique contrôlée, pas un ragdoll complet.
+- **55 collègues à l'écran** : fluide en simulation sur PC (≈140 images/s sans rendu), mais **pas mesuré sur un vrai
+  téléphone**. Si ça rame : Paramètres → Jeu → « Nombre de collègues » (14 = ton équipe seule, comme avant).
+  En ligne, les parties gardent 14 collègues (bande passante du relais).
 - Multijoueur Internet testé avec un broker MQTT **local** (mêmes protocoles) : l'environnement de build ne peut
   pas joindre les relais publics, donc la connexion au relais public n'a pas pu être testée d'ici. Latence ≈ celle
   du relais (100–300 ms). La physique des objets est simulée par l'hôte, les autres interpolent. La reconnexion est implémentée mais n'a pas de test automatisé.
@@ -137,6 +143,7 @@ godot --headless --path . res://tests/meeting_test.tscn          # réunions, b�
 godot --headless --path . res://tests/pdg_test.tscn              # visite du PDG
 godot --headless --path . res://tests/physics_test.tscn          # physique cartoon
 godot --headless --path . res://tests/brawl_test.tscn            # pousser, claque, roulade, plongeon, lancer, balayer
+godot --headless --path . res://tests/company_test.tscn          # aile Sud, 55 collègues, services, danses débiles, flash mob
 godot --headless --path . res://tests/sim_day.tscn -- --secs=300 --scale=4   # journée simulée
 tools/mp_test.sh 170                                             # serveur + 3 clients bots
 tools/master_test.sh                                             # serveur maître

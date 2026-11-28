@@ -13,8 +13,8 @@ var values := {
 	"shadows": true,
 	"ssao": true,
 	"glow": true,
-	"npc_count": 14,
-	"settings_version": 3,
+	"npc_count": 55,            # the whole company (14 team + 41 south-wing staff)
+	"settings_version": 4,
 	"vol_master": 0.9,
 	"vol_music": 0.45,
 	"vol_sfx": 0.9,
@@ -94,10 +94,10 @@ func load_settings() -> void:
 			var v: Variant = cfg.get_value("settings", k)
 			if typeof(v) == typeof(values[k]) or (typeof(values[k]) == TYPE_FLOAT and typeof(v) == TYPE_INT):
 				values[k] = v
-	if int(cfg.get_value("settings", "settings_version", 1)) < 3:
-		# v3: the whole team (14 coworkers) by default; it can still be lowered in the settings
-		values.npc_count = 14
-		values.settings_version = 3
+	if int(cfg.get_value("settings", "settings_version", 1)) < 4:
+		# v4: the big company (team + south wing) by default; it can still be lowered in the settings
+		values.npc_count = 55
+		values.settings_version = 4
 		save_settings()
 	for a in DEFAULT_KEYS.keys():
 		if cfg.has_section_key("keys", a):

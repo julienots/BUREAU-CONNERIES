@@ -6,11 +6,18 @@ class_name OfficeBuilder
 ##   North row  Z[-14,-8] : archives | toilets | copy_room | meeting | break
 ##   Corridor   Z[-8,-5]
 ##   Open space X[-22,14] Z[-5,12]   Hall X[14,22] Z[-5,2]   Boss office X[14,22] Z[2,12]
+##   South wing Z[12,30] : Plateau Sud X[-22,14] (Compta / Commercial / Informatique, 48 desks) | Cantine X[14,22]
 
 const T := 0.15
 const H := 3.0
 const BLOCK := Layers.STATIC | Layers.OCCLUDERS | Layers.SOUND
 const DESK_CLUSTERS := [Vector3(-16, 0, 1.6), Vector3(-7, 0, 1.6), Vector3(-16, 0, 8.2), Vector3(-7, 0, 8.2), Vector3(2.2, 0, 1.6), Vector3(2.2, 0, 8.2)]
+## South wing: one department per row (desks 24-39 compta, 40-55 commercial, 56-71 informatique).
+const SOUTH_COLS := [-17.0, -8.0, 1.0, 10.0]
+const SOUTH_ROWS := [16.2, 21.4, 26.6]
+const SOUTH_DEPTS := ["compta", "commercial", "informatique"]
+## Openings between the open space and the south wing (x ranges on the Z = 12 partition).
+const SOUTH_GAPS := [[-12.7, -10.3], [-3.6, -1.4], [4.4, 6.4]]
 
 var w: OfficeWorld
 var root: Node3D
@@ -56,6 +63,7 @@ func _build(with_props: bool) -> void:
 	_archives()
 	_boss_office()
 	_hall_and_corridor()
+	_south_wing()
 	_skyline()
 	if with_props:
 		_props()
@@ -73,6 +81,8 @@ func _rooms() -> void:
 	w.add_room("hall", "Hall", Rect2(14, -5, 8, 7), 1.1)
 	w.add_room("boss_office", "Bureau du directeur", Rect2(14, 2, 8, 10), 0.9, true)
 	w.add_room("open_space", "Open space", Rect2(-22, -5, 36, 17), 1.0)
+	w.add_room("plateau_sud", "Plateau Sud", Rect2(-22, 12, 36, 18), 1.0)
+	w.add_room("cantine", "Cantine", Rect2(14, 12, 8, 18), 1.2)
 
 
 func _environment() -> void:
@@ -95,13 +105,15 @@ func _environment() -> void:
 
 func _floors_and_ceilings() -> void:
 	# one big collision slab
-	Furniture.solid(root, Vector3(48, 0.4, 30), Vector3(0, -0.2, -1), Layers.STATIC)
+	Furniture.solid(root, Vector3(48, 0.4, 48), Vector3(0, -0.2, 8), Layers.STATIC)
 	var floor_mats := {
 		"open_space": Mats.textured("carpet", 0.5, 0.95), "corridor": Mats.textured("concrete", 0.25, 0.35),
 		"hall": Mats.textured("concrete", 0.25, 0.35), "meeting": Mats.textured("wood", 0.6, 0.45),
 		"boss_office": Mats.textured("wood_dark", 0.6, 0.4, 0.0, false), "break": Mats.textured("tile_floor", 0.6, 0.5),
 		"toilets": Mats.textured("tile_floor", 0.8, 0.4), "archives": Mats.textured("concrete", 0.3, 0.7),
 		"copy_room": Mats.textured("carpet", 0.5, 0.95, 0.0, true, Color(0.85, 0.75, 0.75)),
+		"plateau_sud": Mats.textured("carpet", 0.5, 0.95, 0.0, true, Color(0.78, 0.86, 0.95)),
+		"cantine": Mats.textured("tile_floor", 0.6, 0.5),
 	}
 	for id in w.rooms:
 		var r: Rect2 = w.rooms[id].rect
@@ -125,7 +137,7 @@ func _floors_and_ceilings() -> void:
 	if quality != "low":
 		# Roof slab above the ceiling: invisible to cameras but blocks the sun and the sky,
 		# so daylight only comes in through the windows (light shafts, real contrast).
-		var roof := MeshKit.add(root, MeshKit.rounded_box(Vector3(48, 0.3, 30), 0.0, 1), Mats.color(Color(0.5, 0.5, 0.5), 1.0), Vector3(0, H + 0.16, -1), Vector3.ZERO, false)
+		var roof := MeshKit.add(root, MeshKit.rounded_box(Vector3(48, 0.3, 48), 0.0, 1), Mats.color(Color(0.5, 0.5, 0.5), 1.0), Vector3(0, H + 0.16, 8), Vector3.ZERO, false)
 		roof.name = "RoofShadow"
 		roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		RenderFx.add_reflection_probes(w, w.rooms, H, quality)
@@ -211,10 +223,27 @@ func _walls() -> void:
 	_wall(-22, -14, 0, -14)
 	_window_wall(0, -14, 12, -14)
 	_window_wall(12, -14, 22, -14)
-	_window_wall(-22, 12, -11, 12)
-	_window_wall(-11, 12, 3, 12)
-	_window_wall(3, 12, 14, 12)
-	_window_wall(14, 12, 22, 12)
+	# south wing exterior
+	_window_wall(-22, 30, -11, 30)
+	_window_wall(-11, 30, 3, 30)
+	_window_wall(3, 30, 14, 30)
+	_window_wall(14, 30, 22, 30)
+	_window_wall(-22, 12, -22, 21)
+	_window_wall(-22, 21, -22, 30)
+	_window_wall(22, 12, 22, 21)
+	_window_wall(22, 21, 22, 30)
+	# open space / south wing: glass partition with three wide passages
+	var gx := -22.0
+	for g in SOUTH_GAPS:
+		_glass(gx, 12, g[0], 12)
+		_door(g[0], 12, g[1], 12, "plateau Sud", 1.0, false)
+		gx = g[1]
+	_glass(gx, 12, 14, 12)
+	# boss office / cantine, plateau / cantine (wide opening)
+	_wall(14, 12, 22, 12)
+	_wall(14, 12, 14, 19.5)
+	_door(14, 19.5, 14, 22.5, "cantine", 1.0, false)
+	_wall(14, 22.5, 14, 30)
 	_wall(-22, -14, -22, -8)
 	_window_wall(-22, -8, -22, 2)
 	_window_wall(-22, 2, -22, 12)
@@ -293,38 +322,8 @@ func _open_space() -> void:
 		cw_by_desk[int(c.desk)] = c.id
 	cw_by_desk[int(Data.player_default.desk)] = "player"
 	var idx := 0
-	for ci in DESK_CLUSTERS.size():
-		var c: Vector3 = DESK_CLUSTERS[ci]
-		var offsets := [[Vector3(-0.82, 0, 0.42), 0.0], [Vector3(0.82, 0, 0.42), 0.0], [Vector3(-0.82, 0, -0.42), 180.0], [Vector3(0.82, 0, -0.42), 180.0]]
-		for o in offsets:
-			var owner: String = cw_by_desk.get(idx, "")
-			var pos: Vector3 = c + o[0]
-			var rot: float = o[1]
-			var h := Furniture.desk(root, pos, rot, rng, owner != "")
-			var basis := Basis(Vector3.UP, deg_to_rad(rot))
-			var seat := pos + basis * Vector3(0, 0, 0.72)
-			var facing := basis * Vector3(0, 0, -1)
-			var d := {"index": idx, "pos": pos, "rot": rot, "seat": seat, "facing": facing, "owner": owner, "chair_id": "", "pc_id": "", "drawer_id": "", "phone_id": "", "papers_pos": pos + basis * Vector3(-0.55, 0.78, 0.05)}
-			var pc := _device(h.monitor, "pc", "Ordinateur", owner, Vector3(0, 0.3, 0.3))
-			pc.screen = h.screen
-			pc.state = {"wallpaper": "", "postits": false, "mail": rng.randf() < 0.4}
-			pc.apply_state()
-			d.pc_id = pc.ent_id()
-			var ph := _device(h.phone, "phone", "Téléphone", owner, Vector3(0, 0.1, 0))
-			d.phone_id = ph.ent_id()
-			var dr := Node3D.new()
-			h.pivot.add_child(dr)
-			dr.position = Vector3(0.5, 0.4, 0.25)
-			var drawer := _device(dr, "drawer", "Tiroir", owner, Vector3.ZERO)
-			d.drawer_id = drawer.ent_id()
-			w.desks.append(d)
-			idx += 1
-		# side partitions + trash per cluster
-		var fab := Mats.textured("fabric", 1.5, 0.95)
-		for sx in [-1, 1]:
-			MeshKit.add_box(root, Vector3(0.05, 0.5, 1.7), fab, c + Vector3(sx * 1.63, 1.0, 0), 0.02)
-		Furniture.filing_cabinet(root, c + Vector3(2.0, 0, -0.42), -90, 1.0)
-		Furniture.plant_static(root, c + Vector3(-2.1, 0, 0), 0.9)
+	for c in DESK_CLUSTERS:
+		idx = _desk_cluster(c, idx, cw_by_desk)
 	# lounge zone (east of the clusters)
 	Furniture.sofa(root, Vector3(8.5, 0, 10.6), 0, Color(0.85, 0.45, 0.25), 2.2)
 	Furniture.table(root, Vector3(8.5, 0, 9.2), Vector3(1.2, 0.42, 0.6), Furniture.wood())
@@ -346,6 +345,119 @@ func _open_space() -> void:
 	w.add_poi("chat", Vector3(7.5, 0, 7.6), Vector3.BACK)
 	w.add_poi("slack", Vector3(8.0, 0, 10.0), Vector3.FORWARD, {"sit": true})
 	w.add_poi("slack", Vector3(9.0, 0, 10.0), Vector3.FORWARD, {"sit": true})
+
+
+## Four facing desks with partitions, a filing cabinet and a plant. Returns the next desk index.
+func _desk_cluster(c: Vector3, idx: int, cw_by_desk: Dictionary) -> int:
+	var offsets := [[Vector3(-0.82, 0, 0.42), 0.0], [Vector3(0.82, 0, 0.42), 0.0], [Vector3(-0.82, 0, -0.42), 180.0], [Vector3(0.82, 0, -0.42), 180.0]]
+	for o in offsets:
+		var owner: String = cw_by_desk.get(idx, "")
+		var pos: Vector3 = c + o[0]
+		var rot: float = o[1]
+		var h := Furniture.desk(root, pos, rot, rng, owner != "")
+		var basis := Basis(Vector3.UP, deg_to_rad(rot))
+		var seat := pos + basis * Vector3(0, 0, 0.72)
+		var facing := basis * Vector3(0, 0, -1)
+		var d := {"index": idx, "pos": pos, "rot": rot, "seat": seat, "facing": facing, "owner": owner, "chair_id": "", "pc_id": "", "drawer_id": "", "phone_id": "", "papers_pos": pos + basis * Vector3(-0.55, 0.78, 0.05)}
+		var pc := _device(h.monitor, "pc", "Ordinateur", owner, Vector3(0, 0.3, 0.3))
+		pc.screen = h.screen
+		pc.state = {"wallpaper": "", "postits": false, "mail": rng.randf() < 0.4}
+		pc.apply_state()
+		d.pc_id = pc.ent_id()
+		var ph := _device(h.phone, "phone", "Téléphone", owner, Vector3(0, 0.1, 0))
+		d.phone_id = ph.ent_id()
+		var dr := Node3D.new()
+		h.pivot.add_child(dr)
+		dr.position = Vector3(0.5, 0.4, 0.25)
+		var drawer := _device(dr, "drawer", "Tiroir", owner, Vector3.ZERO)
+		d.drawer_id = drawer.ent_id()
+		w.desks.append(d)
+		idx += 1
+	# side partitions + filing cabinet + plant
+	var fab := Mats.textured("fabric", 1.5, 0.95)
+	for sx in [-1, 1]:
+		MeshKit.add_box(root, Vector3(0.05, 0.5, 1.7), fab, c + Vector3(sx * 1.63, 1.0, 0), 0.02)
+	Furniture.filing_cabinet(root, c + Vector3(2.0, 0, -0.42), -90, 1.0)
+	Furniture.plant_static(root, c + Vector3(-2.1, 0, 0), 0.9)
+	return idx
+
+
+func south_clusters() -> Array:
+	var out: Array = []
+	for z in SOUTH_ROWS:
+		for x in SOUTH_COLS:
+			out.append(Vector3(x, 0, z))
+	return out
+
+
+# ------------------------------------------------------------------ south wing (rest of the company)
+func _south_wing() -> void:
+	var cw_by_desk := {}
+	for c in Data.coworkers:
+		cw_by_desk[int(c.desk)] = c.id
+	var idx := 24
+	for c in south_clusters():
+		idx = _desk_cluster(c, idx, cw_by_desk)
+		w.add_poi("chat", c + Vector3(0, 0, -2.6 if c.z < 20 else 2.6), Vector3.FORWARD)
+	# department signs hanging above each row
+	var font: Font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	var colors := [Color(0.25, 0.55, 0.85), Color(0.9, 0.45, 0.2), Color(0.3, 0.7, 0.4)]
+	for r in SOUTH_ROWS.size():
+		for sx in [-12.5, 5.5]:
+			var sp := Furniture.pivot(root, Vector3(sx, 2.45, SOUTH_ROWS[r]), 0)
+			MeshKit.add_box(sp, Vector3(3.9, 0.5, 0.06), Mats.color(colors[r], 0.5), Vector3.ZERO, 0.02)
+			MeshKit.add(sp, MeshKit.cylinder(0.008, 0.5, 4), Mats.color(Color(0.3, 0.3, 0.3), 0.4, 0.8), Vector3(-1.7, 0.5, 0))
+			MeshKit.add(sp, MeshKit.cylinder(0.008, 0.5, 4), Mats.color(Color(0.3, 0.3, 0.3), 0.4, 0.8), Vector3(1.7, 0.5, 0))
+			for face in [1.0, -1.0]:
+				var l := Label3D.new()
+				l.text = String(Data.DEPTS[SOUTH_DEPTS[r]]).to_upper()
+				l.font = font
+				l.font_size = 72
+				l.pixel_size = 0.004
+				l.outline_size = 0
+				l.double_sided = false
+				l.modulate = Color(1, 1, 1)
+				l.position = Vector3(0, 0, 0.035 * face)
+				l.rotation_degrees.y = 0.0 if face > 0 else 180.0
+				sp.add_child(l)
+	Furniture.plant_static(root, Vector3(-21.3, 0, 12.8), 1.3)
+	Furniture.plant_static(root, Vector3(-21.3, 0, 29.2), 1.3)
+	Furniture.plant_static(root, Vector3(13.2, 0, 29.2), 1.2)
+	Furniture.coat_rack(root, Vector3(13.4, 0, 12.7))
+	Furniture.wall_poster(root, Vector3(-21.9, 1.7, 18.8), -90, "poster_team")
+	Furniture.wall_poster(root, Vector3(-21.9, 1.7, 24.0), -90, "poster_synergy")
+	Furniture.wall_poster(root, Vector3(13.88, 1.7, 16.0), 90, "poster_safety", Vector2(0.5, 0.65))
+	Furniture.extinguisher(root, Vector3(13.75, 0.3, 26.0))
+	# cantine: standing tables, a coffee machine, vending machine and water
+	Furniture.counter(root, Vector3(21.55, 0, 21.0), 90, 6.0)
+	var cm := Furniture.coffee_machine(root, Vector3(21.6, 0.9, 19.6), 90)
+	_device(cm, "coffee", "Machine à café (cantine)", "", Vector3(0, 0.2, -0.55))
+	w.add_poi("coffee", Vector3(20.6, 0, 19.6), Vector3.RIGHT)
+	w.add_poi("coffee", Vector3(20.3, 0, 18.7), Vector3(0.8, 0, 0.6).normalized())
+	w.add_poi("coffee", Vector3(20.3, 0, 20.5), Vector3(0.8, 0, -0.6).normalized())
+	var mw := Furniture.microwave(root, Vector3(21.6, 0.9, 22.6), 90)
+	_device(mw, "microwave", "Micro-ondes (cantine)", "", Vector3(0, 0.15, -0.55))
+	var vd := Furniture.vending(root, Vector3(21.5, 0, 27.5), 90)
+	_device(vd, "vending", "Distributeur (cantine)", "", Vector3(0, 1.0, -0.7))
+	var wc := Furniture.water_cooler(root, Vector3(21.5, 0, 13.2))
+	_device(wc, "water", "Fontaine à eau (cantine)", "", Vector3(-0.5, 1.0, 0))
+	w.add_poi("water", Vector3(20.8, 0, 13.4), Vector3.RIGHT)
+	var top := Mats.color(Color(0.95, 0.93, 0.88), 0.3)
+	for tz in [15.5, 19.0, 22.5, 26.0]:
+		Furniture.table(root, Vector3(17.0, 0, tz), Vector3(0.8, 1.05, 2.6), top)
+		for k in 3:
+			var z: float = tz - 0.85 + k * 0.85
+			w.add_poi("lunch_spot", Vector3(16.25, 0, z), Vector3.RIGHT)
+			w.add_poi("lunch_spot", Vector3(17.75, 0, z), Vector3.LEFT)
+	Furniture.wall_poster(root, Vector3(18.0, 1.8, 29.88), 0, "poster_coffee", Vector2(0.5, 0.65))
+	# the boss also tours the south wing (more ground to cover = more freedom up north)
+	for p in [Vector3(-11.5, 0, 13.4), Vector3(-2.5, 0, 13.4), Vector3(5.4, 0, 13.4), Vector3(-20.4, 0, 18.8), Vector3(-12.5, 0, 24.0),
+			Vector3(-3.5, 0, 18.8), Vector3(5.5, 0, 24.0), Vector3(13.0, 0, 18.8), Vector3(18.5, 0, 21.0)]:
+		w.add_poi("patrol", p, Vector3.FORWARD)
+	var sw := Furniture.pivot(root, Vector3(13.85, 1.2, 18.9), 90)
+	MeshKit.add_box(sw, Vector3(0.09, 0.13, 0.02), Mats.color(Color(0.95, 0.95, 0.95), 0.4), Vector3.ZERO, 0.01)
+	var lsw := _device(sw, "light_switch", "Interrupteur (plateau Sud)", "", Vector3(0, 0, -0.1))
+	lsw.state = {"zone": "plateau_sud"}
 
 
 func _device(parent: Node3D, kind: String, display: String, owner: String, offset: Vector3) -> Device:
@@ -532,7 +644,7 @@ func _hall_and_corridor() -> void:
 
 func _skyline() -> void:
 	var m := Mats.exterior("skyline", 3.0 if RenderFx.at_least(quality, "high") else 0.9)
-	for spec in [[Vector3(0, 2, 34), 180.0, 140.0], [Vector3(0, 2, -36), 0.0, 140.0], [Vector3(46, 2, -1), -90.0, 110.0], [Vector3(-46, 2, -1), 90.0, 110.0]]:
+	for spec in [[Vector3(0, 2, 52), 180.0, 150.0], [Vector3(0, 2, -36), 0.0, 150.0], [Vector3(46, 2, 8), -90.0, 130.0], [Vector3(-46, 2, 8), 90.0, 130.0]]:
 		var q := MeshKit.add(root, MeshKit.quad(Vector2(spec[2], 40)), m, spec[0], Vector3(0, spec[1], 0), false)
 
 
@@ -566,7 +678,7 @@ func _props() -> void:
 			_spawn("mug", d.pos + basis * Vector3(0.35, 0.78, 0.15), 0, d.owner)
 		if d.owner == "gerard":
 			_spawn("stapler", d.pos + basis * Vector3(0.1, 0.78, -0.05), d.rot + 20, "gerard")
-	for c in DESK_CLUSTERS:
+	for c in DESK_CLUSTERS + south_clusters():
 		_spawn("trash", c + Vector3(1.75, 0.02, 0.9), 0)
 	# meeting chairs
 	for s in w.poi.get("meeting_seat", []):
@@ -594,7 +706,7 @@ func _props() -> void:
 	for i in 4:
 		_spawn("box_small", Vector3(-20.8 + i * 0.4, 0.01, -8.8), rng.randf_range(0, 40), "", "box")
 	# plants that can be carried
-	for p in [Vector3(-12.5, 0.01, -4.3), Vector3(-1.2, 0.01, -4.3), Vector3(6.0, 0.01, 11.2), Vector3(20.3, 0.01, -7.0)]:
+	for p in [Vector3(-12.5, 0.01, -4.3), Vector3(-1.2, 0.01, -4.3), Vector3(3.6, 0.01, 11.2), Vector3(20.3, 0.01, -7.0), Vector3(-6.0, 0.01, 29.2)]:
 		_spawn("plant_small", p, 0)
 	_spawn("plant_big", Vector3(10.8, 0.01, -4.3), 0)
 	_spawn("trash", Vector3(-2.0, 0.02, -12.6), 0)
@@ -626,7 +738,7 @@ func _navigation() -> void:
 	nm.agent_max_climb = 0.2
 	nm.agent_max_slope = 30.0
 	nm.region_min_size = 1.0
-	nm.filter_baking_aabb = AABB(Vector3(-22.5, -1, -14.5), Vector3(45, 4, 27))
+	nm.filter_baking_aabb = AABB(Vector3(-22.5, -1, -14.5), Vector3(45, 4, 45))
 	region.navigation_mesh = nm
 	w.add_child(region)
 	root.add_to_group(Layers.GROUP_NAV)

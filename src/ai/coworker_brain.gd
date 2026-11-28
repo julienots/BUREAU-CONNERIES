@@ -131,7 +131,7 @@ func _switch(st: String, d := {}) -> void:
 
 func _choose_activity() -> void:
 	var day = s.day
-	if day.meeting_active and not believes_meeting_moved and not data.get("skip_meeting", false):
+	if day.meeting_active and c.dept == "" and not believes_meeting_moved and not data.get("skip_meeting", false):
 		_switch("meeting")
 		return
 	if day.lunch_active:
@@ -145,6 +145,10 @@ func _choose_activity() -> void:
 		return
 	if s.events.active("lost_item") and s.events.data("lost_item").get("who", "") == c.id:
 		_switch("search")
+		return
+	# whims: every now and then somebody does something stupid (lazy ones more often)
+	if rng.randf() < 0.02 + float(t.get("laziness", 0.3)) * 0.05 and not s.director_sees(c):
+		_switch("silly", {"emote": SILLY_WHIMS[rng.randi() % SILLY_WHIMS.size()]})
 		return
 	var scores := {
 		"work": 1.0 + float(t.get("work", 0.5)) * 1.2 + float(s.rumor_effect(c.id, "work_harder")) * 0.8,
@@ -187,7 +191,9 @@ func _run_state(dt: float) -> void:
 		"meeting":
 			_st_meeting()
 		"lunch":
-			_st_go_zone_generic("break", 40.0, "drink")
+			_st_go_zone_generic("cantine" if c.dept != "" else "break", 40.0, "drink")
+		"silly":
+			_st_silly()
 		"go_zone":
 			_st_go_zone_generic(data.zone, float(data.get("dur", 20.0)), String(data.get("emote", "")))
 		"investigate":
@@ -299,6 +305,10 @@ func _desk_life(d: Dictionary) -> void:
 	var lp: Character = s.player
 	if lp and lp.global_position.distance_to(c.global_position) < 9.0 and rng.randf() < 0.35:
 		SoundFx.play_at("key_%d" % rng.randi_range(0, 2), c.global_position + Vector3(0, 0.8, 0) + d.facing * 0.4, 10.0, rng.randf_range(0.9, 1.15))
+	if rng.randf() < 0.00015 + float(t.get("laziness", 0.3)) * 0.0004 and Game.time() > c.emote_until and not s.director_sees(c):
+		# a little silliness without leaving the chair
+		s.silly_dance(c, Humanoid.SILLY_SEATED[rng.randi() % Humanoid.SILLY_SEATED.size()])
+		return
 	if rng.randf() < 0.0012:
 		var ph: Device = s.phone_of(c.id)
 		if ph and float(ph.state.get("ringing", 0.0)) <= 0.0:
@@ -501,7 +511,7 @@ func _share_gossip(friend: String) -> bool:
 func _st_wander() -> void:
 	match step:
 		0:
-			var zones := ["open_space", "hall", "corridor", "break"]
+			var zones := ["open_space", "hall", "corridor", "break", "plateau_sud", "plateau_sud", "cantine"]
 			c.go_to(s.world.random_point_in_zone(zones[rng.randi() % zones.size()]))
 			step = 1
 			timer = 25.0
@@ -558,7 +568,8 @@ func _st_meeting() -> void:
 func _st_go_zone_generic(zone: String, dur: float, emote: String) -> void:
 	match step:
 		0:
-			var spot: Dictionary = s.world.claim_poi("break_spot", c.id, c.global_position) if zone == "break" else {}
+			var spot_kind: String = {"break": "break_spot", "cantine": "lunch_spot"}.get(zone, "")
+			var spot: Dictionary = s.world.claim_poi(spot_kind, c.id, c.global_position) if spot_kind != "" else {}
 			var p: Vector3 = spot.get("pos", s.world.random_point_in_zone(zone))
 			data.facing = spot.get("facing", Vector3.ZERO)
 			c.go_to(p)
@@ -579,6 +590,51 @@ func _st_go_zone_generic(zone: String, dur: float, emote: String) -> void:
 				_say_cat("chat", "laugh")
 			if timer <= 0.0 or (state == "lunch" and not s.day.lunch_active):
 				_switch("idle")
+
+
+const SILLY_WHIMS := ["chicken", "robot", "air_guitar", "disco", "headbang", "helicopter", "sneeze", "flamingo", "victory",
+	"tantrum", "jazz_hands", "noodle", "gorilla", "yawn_xxl"]
+
+
+## A silly dance on a whim (data.emote) or because somebody else started (data.join).
+func _st_silly() -> void:
+	match step:
+		0:
+			if timer > 0.0:
+				return   # joining: short reaction delay
+			c.set_meta("silly_pending", false)
+			if c.seated_on and not String(data.get("emote", "")) in Humanoid.SILLY_SEATED:
+				c.stand_up()
+			# chickens out if the boss is watching (unless already carried away by the crowd)
+			if s.director_sees(c) and not data.get("join", false):
+				_say_cat("silly_desk", "embarrassed")
+				_switch("work")
+				return
+			c.stop()
+			var r: Dictionary = s.silly_dance(c, String(data.get("emote", "chicken")), data.get("join", false))
+			if not r.get("ok", false):
+				_switch("idle")
+				return
+			timer = float(Humanoid.SILLY[String(data.get("emote", "chicken"))][1])
+			step = 1
+		1:
+			if timer <= 0.0 or c.is_down():
+				_switch("idle")
+
+
+func can_join_silly() -> bool:
+	return state in ["work", "idle", "wander", "chat", "lunch", "go_zone", "coffee", "printer"] and not c.is_down() \
+		and c.held == null and not s.in_meeting(c)
+
+
+func join_silly(e: String, delay: float) -> void:
+	if c.seated_on and not e in Humanoid.SILLY_SEATED:
+		c.stand_up()
+	_switch("silly", {"emote": e, "join": true})
+	c.set_meta("silly_pending", true)
+	timer = delay
+	if rng.randf() < 0.4:
+		_say_cat("silly_join", "laugh")
 
 
 func _st_investigate() -> void:
@@ -853,6 +909,8 @@ func believe_meeting_moved() -> void:
 
 
 func on_meeting_started() -> void:
+	if c.dept != "":
+		return   # the Synergie meeting is for the open-space team only
 	if believes_meeting_moved:
 		s.npc_reaction(c, "wrong_meeting", {"by": c.get_meta("lied_by", s.find_device("planning").state.get("by", "") if s.find_device("planning") else "")})
 		if rng.randf() < 0.5:

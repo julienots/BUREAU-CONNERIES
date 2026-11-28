@@ -735,6 +735,8 @@ func _st_meeting() -> void:
 				data.roll_call = true
 				for e in s.employees():
 					var ec: Character = e
+					if ec.dept != "":
+						continue   # other departments have their own meetings
 					if s.world.zone_at(ec.global_position) != "meeting":
 						sus.add(ec.id, 6.0, "absent_meeting", -1, "boss", s.now())
 						s.on_suspicion_changed(ec.id)

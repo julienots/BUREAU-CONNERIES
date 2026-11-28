@@ -23,7 +23,9 @@ var errors: PackedStringArray = []
 const MISSION_RULES := ["move_owned_prop", "action_on_owned", "prop_in_zone", "item_in_container", "zone_crowd",
 	"reaction", "count_action", "action_during", "rumor_reach", "action_on_any", "sound_kind", "sanction_other",
 	"prank_during", "falls_window", "contradiction", "sound_window", "device_on_time", "disguised_witness", "max_level_day", "meeting_antic", "reaction_during"]
-const ZONES := ["open_space", "corridor", "meeting", "boss_office", "break", "toilets", "archives", "copy_room"]
+const ZONES := ["open_space", "corridor", "meeting", "boss_office", "break", "toilets", "archives", "copy_room", "plateau_sud", "cantine"]
+## South-wing departments (staff.json). The original team (no "dept") works in the open space.
+const DEPTS := {"compta": "Comptabilité", "commercial": "Service commercial", "informatique": "Informatique"}
 
 
 func _ready() -> void:
@@ -34,7 +36,9 @@ func reload() -> void:
 	errors.clear()
 	var c: Dictionary = _load("res://data/characters.json")
 	archetypes = c.get("archetypes", {})
-	coworkers = c.get("coworkers", [])
+	coworkers = c.get("coworkers", []).duplicate()
+	# the rest of the company: south-wing departments (tools/gen_staff.py)
+	coworkers.append_array(_load("res://data/staff.json").get("staff", []))
 	director = c.get("director", {})
 	player_default = c.get("player_default", {})
 	relations = c.get("relations", [])
@@ -101,6 +105,8 @@ func _validate() -> void:
 		if desks.has(int(cw.desk)):
 			errors.append("desk used twice: %d" % int(cw.desk))
 		desks[int(cw.desk)] = true
+		if cw.has("dept") and not DEPTS.has(cw.dept):
+			errors.append("unknown dept for " + cw.id)
 	for r in relations:
 		if r.size() != 3:
 			errors.append("relation must be [a, b, value]")
@@ -140,6 +146,15 @@ func coworker(id: String) -> Dictionary:
 		if c.id == id:
 			return c
 	return {}
+
+
+## Number of people in the original team (open space, Synergie meetings).
+func team_size() -> int:
+	var n := 0
+	for c in coworkers:
+		if not c.has("dept"):
+			n += 1
+	return n
 
 
 func traits_for(archetype: String) -> Dictionary:

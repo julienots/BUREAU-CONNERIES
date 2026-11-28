@@ -454,6 +454,46 @@
       "Qui rigole au fond ?",
       "On n'est pas au cirque ici !"
     ],
+    "silly_laugh": [
+      "Ha ha ha ! Il est complètement taré !",
+      "Arrête, j'ai mal aux côtes !",
+      "Quelqu'un filme ça ?!",
+      "Mais quel guignol…",
+      "Je vais faire pipi de rire.",
+      "C'est ça, la synergie ?"
+    ],
+    "silly_join": [
+      "Attends, je viens !",
+      "Moi aussi, moi aussi !",
+      "Allez, tous ensemble !",
+      "Je ne sais pas pourquoi je fais ça.",
+      "C'est contagieux !"
+    ],
+    "silly_cringe": [
+      "Je n'ai rien vu.",
+      "Gênant…",
+      "Il y a des gens qui travaillent ici.",
+      "Pitié, arrête."
+    ],
+    "boss_silly": [
+      "C'est un bureau, pas une boîte de nuit !",
+      "On arrête le cirque, tout de suite !",
+      "Vous êtes payé pour danser, peut-être ?",
+      "Je note : « fait le clown ».",
+      "Rangez-moi ce poulet !"
+    ],
+    "flash_mob": [
+      "FLASH MOB !!!",
+      "Tout le monde danse !",
+      "C'est le plus beau jour de ma vie !",
+      "Ne le dites pas au chef !"
+    ],
+    "silly_desk": [
+      "Pause créative.",
+      "Mon tableur me rend dingue.",
+      "Ça détend, essaie.",
+      "Personne ne regarde ? Parfait."
+    ],
     "boss_meeting_caught": [
       "Je vous vois ! On se tient !",
       "C'est ça, votre professionnalisme ?",

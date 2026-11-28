@@ -36,7 +36,8 @@ func test_data() -> void:
 	check("data has no validation errors", Data.errors.is_empty(), str(Data.errors))
 	check("30 missions", Data.missions.size() >= 30, str(Data.missions.size()))
 	check("11 archetypes", Data.archetypes.size() == 11)
-	check("14 coworkers", Data.coworkers.size() == 14)
+	check("14 team coworkers", Data.team_size() == 14)
+	check("big company: 40+ more staff in the south wing", Data.coworkers.size() - Data.team_size() >= 40, str(Data.coworkers.size()))
 	check("5 director profiles", Data.director_profiles.size() == 5)
 	check(">= 10 random events", Data.random_events.size() >= 10)
 	for id in Data.missions:

@@ -23,6 +23,7 @@ var traits: Dictionary = {}
 var voice_id := "player"
 var voice_pitch := 1.0
 var desk_index := -1
+var dept := ""                   # south-wing department ("" = the original open-space team)
 var appearance: Dictionary = {}
 var is_player := false
 var is_remote := false            # replica driven by network snapshots

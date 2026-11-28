@@ -46,9 +46,10 @@ func act(action: String) -> Dictionary:
 
 func _run() -> void:
 	await wait(3.0)
-	check("coworkers spawned (setting npc_count)", s.brains.size() == mini(14, int(Settings.get_v("npc_count"))), str(s.brains.size()))
+	check("coworkers spawned (setting npc_count)", s.brains.size() == mini(Data.coworkers.size(), int(Settings.get_v("npc_count"))), str(s.brains.size()))
 	check("12 meeting seats", s.world.poi.get("meeting_seat", []).size() == 12)
-	check("no antics outside meetings", s.self_actions(p).is_empty())
+	check("no antics outside meetings", s.self_actions(p).all(func(a): return not String(a.id).begins_with("meet_")))
+	check("silly dance offered outside meetings", s.self_actions(p).any(func(a): return a.id == "silly"))
 	s.day.start_meeting_now(40.0)
 	await wait(1.0)
 	check("meeting started", s.day.meeting_active)

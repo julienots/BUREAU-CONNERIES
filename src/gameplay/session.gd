@@ -149,6 +149,7 @@ func spawn_cast(humans: Dictionary, npc_limit: int) -> void:
 		var ch := _spawn_char(c.id, c.name, "employee", c.look, c.voice, float(c.pitch), traits, is_authority())
 		ch.archetype = c.archetype
 		ch.desk_index = int(c.desk)
+		ch.dept = String(c.get("dept", ""))
 		var d := world.desk_of(c.id)
 		ch.global_position = d.seat + d.facing * -1.25 if not d.is_empty() else Vector3.ZERO
 		all_ids.append(c.id)
@@ -915,6 +916,12 @@ func _self_action(actor: Character, action_id: String, params: Dictionary) -> Di
 			game_event("action", {"action": "chair_rocket", "actor": actor.id, "target": ch.ent_id(), "zone": world.zone_at(ch.global_position)})
 		"meet_grimace", "meet_snore", "meet_mouthfart", "meet_paperball", "meet_spin", "meet_imitate":
 			return _meeting_antic(actor, action_id)
+		"silly":
+			var e := next_silly(actor)
+			if actor.seated_on and not e in Humanoid.SILLY_SEATED:
+				actor.stand_up()
+			silly_dance(actor, e)
+			actor.set_meta("silly_i", int(actor.get_meta("silly_i", 0)) + 1)
 		"call_phone_self":
 			pass
 		"roll":
@@ -2754,7 +2761,116 @@ func self_actions(actor: Character) -> Array:
 	var ch := actor.seated_on
 	if ch and "chair" in ch.tags and not "boss_chair" in ch.tags and not ch.has_meta("ride_t"):
 		out.append({"id": "chair_rocket", "label": "Se propulser en chaise !", "self": true, "sus": 0.0})
+	if not in_meeting(actor) and actor.held == null:
+		out.append({"id": "silly", "label": "Faire le con : %s" % String(Humanoid.SILLY[next_silly(actor)][0]), "self": true, "sus": 0.0})
 	return out
+
+
+# ------------------------------------------------------------------ silly dances ("faire le con")
+const SILLY_ORDER := ["chicken", "air_guitar", "helicopter", "robot", "sneeze", "gorilla", "disco", "flamingo", "noodle",
+	"tantrum", "headbang", "victory", "jazz_hands", "yawn_xxl"]
+const FLASH_MOB_MIN := 5
+var _last_flash_mob := -1000.0
+
+
+## The dance a human will do next (cycles through all of them; seated: upper-body ones only).
+func next_silly(actor: Character) -> String:
+	var i := int(actor.get_meta("silly_i", 0))
+	if actor.seated_on:
+		return Humanoid.SILLY_SEATED[i % Humanoid.SILLY_SEATED.size()]
+	return SILLY_ORDER[i % SILLY_ORDER.size()]
+
+
+func dancing(c: Character) -> bool:
+	return Humanoid.SILLY.has(c.humanoid.emote) and Game.time() < c.emote_until
+
+
+func dancer_count() -> int:
+	var n := 0
+	for id in characters:
+		if dancing(characters[id]):
+			n += 1
+	return n
+
+
+## Somebody does something stupid on purpose. Witnesses laugh, cringe or join in (it is
+## contagious); five dancers at once = flash mob. The boss hates it. Works for NPCs too.
+func silly_dance(actor: Character, e: String, joined := false) -> Dictionary:
+	if actor == null or not Humanoid.SILLY.has(e) or actor.is_down():
+		return {"ok": false}
+	var def: Array = Humanoid.SILLY[e]
+	actor.do_emote(e, float(def[1]))
+	if not joined or rng.randf() < 0.5:
+		npc_say(actor, String(def[2]), "laugh" if e != "tantrum" else "angry")
+	var head := actor.eye_position()
+	match e:
+		"sneeze":
+			get_tree().create_timer(1.2).timeout.connect(func():
+				if is_instance_valid(actor):
+					emit_sound(actor.eye_position(), 70.0, "fart_%d" % rng.randi_range(0, 2), actor.id, "", "fart"))
+		"tantrum", "gorilla", "headbang":
+			emit_sound(head, 55.0, "", actor.id, "", "laugh")
+	var seen := director_sees(actor) if not actor.is_director() else false
+	var laughers := 0
+	var joiners := 0
+	var dancers := dancer_count()
+	for id in brains:
+		var o: Character = characters[id]
+		if o == actor or o.is_down() or dancing(o):
+			continue
+		var d := o.global_position.distance_to(actor.global_position)
+		if d > 9.0 or Perception.visibility(world, o, actor, 170.0, 9.0) < 0.08:
+			continue
+		var b: CoworkerBrain = brains[id]
+		var lazy := float(b.t.get("laziness", 0.3))
+		var r := rng.randf()
+		var join_p := 0.08 + lazy * 0.35 + (0.25 if dancers + joiners >= 2 else 0.0)
+		if pdg_active() or seen:
+			join_p *= 0.2
+		if r < join_p and joiners < 6 and b.can_join_silly():
+			joiners += 1
+			b.join_silly(e, rng.randf_range(0.4, 1.4))
+		elif r < 0.7:
+			laughers += 1
+			b.react_to("laugh", "silly_laugh" if rng.randf() < 0.5 else "", "laugh", 2.0, head)
+		elif r < 0.85:
+			b.react_to("embarrassed", "silly_cringe" if rng.randf() < 0.4 else "", "embarrassed", 1.6, head)
+	if seen:
+		if boss_brain and not boss_brain.observer:
+			boss_brain._bark("boss_silly", "angry")
+		if actor.id in human_ids:
+			change_trust(actor.id, -2.0, "fait le guignol")
+			notify(actor, "Le chef t'a vu faire le con…", "warn")
+	elif actor.id in human_ids and not joined:
+		var t := now()
+		if t - float(actor.get_meta("silly_paid", -100.0)) > 25.0 and laughers + joiners > 0:
+			actor.set_meta("silly_paid", t)
+			prank_reward(actor.id, 2 + mini(laughers + joiners * 2, 12), "%s (%d rires)" % [String(def[0]), laughers + joiners])
+	game_event("silly", {"actor": actor.id, "dance": e, "seen": seen, "laughs": laughers, "joined": joiners,
+		"zone": world.zone_at(actor.global_position)})
+	_check_flash_mob(actor.global_position)
+	return {"ok": true, "laughs": laughers, "joined": joiners}
+
+
+func _check_flash_mob(pos: Vector3) -> void:
+	if now() - _last_flash_mob < 60.0:
+		return
+	var crowd: Array = []
+	for id in characters:
+		var o: Character = characters[id]
+		if o.global_position.distance_to(pos) < 12.0 and (dancing(o) or o.get_meta("silly_pending", false)):
+			crowd.append(o)
+	if crowd.size() < FLASH_MOB_MIN:
+		return
+	_last_flash_mob = now()
+	notify_all("FLASH MOB ! %d personnes dansent en %s !" % [crowd.size(), world.zone_name(world.zone_at(pos))], "event")
+	npc_say(crowd[rng.randi() % crowd.size()], barks.pick("flash_mob"), "laugh")
+	for o in crowd:
+		if o.id in human_ids and not director_sees(o):
+			prank_reward(o.id, 30, "flash mob")
+	game_event("flash_mob", {"size": crowd.size(), "zone": world.zone_at(pos), "ids": crowd.map(func(x): return x.id)})
+	if boss_brain and boss_brain.c.global_position.distance_to(pos) < 25.0:
+		boss_brain._bark("boss_silly", "angry")
 
 
 ## Director in the meeting room with his back to the table (writing on the whiteboard).
