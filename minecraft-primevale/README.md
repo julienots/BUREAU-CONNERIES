@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.0.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.5.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -11,6 +11,11 @@
 **Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (587 Ko)
 
 ## Installation
+
+> **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
+> Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
+> (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.5.0 actif »**.
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.

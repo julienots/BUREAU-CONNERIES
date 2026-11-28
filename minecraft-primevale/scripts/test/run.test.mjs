@@ -19,7 +19,7 @@ for (const cb of mc.calls.startup) cb({
   customCommandRegistry: { registerCommand: (d) => reg.cmds.push(d.name) },
 });
 ok(reg.dims.includes("pv:primevale"), "dimension pv:primevale déclarée");
-ok(["pv:minerai", "pv:cadre", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
+ok(["pv:minerai", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
 ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
 ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
 // 2) chargement du monde : toutes les boucles démarrent sans erreur

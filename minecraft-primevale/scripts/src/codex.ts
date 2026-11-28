@@ -3,6 +3,7 @@ import { Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { Biome } from "./terrain.js";
 import { C, give, inventory, safe } from "./util.js";
+import { VERSION } from "./version.js";
 
 export const BIOME_NAMES: Record<Biome, string> = {
   jungle: "Jungle de fougères géantes", plaines: "Plaines à herbes hautes", marais: "Marais de goudron",
@@ -198,6 +199,9 @@ export function startIntro(): void {
   world.afterEvents.playerSpawn.subscribe((e) => {
     if (!e.initialSpawn) return;
     const p = e.player;
+    system.runTimeout(() => {
+      if (p.isValid) p.sendMessage(`${C.gold}✦ Primévale ${VERSION} ${C.green}actif`);
+    }, 20);
     if (p.getDynamicProperty("pv:intro")) return;
     p.setDynamicProperty("pv:intro", true);
     system.runTimeout(() => {

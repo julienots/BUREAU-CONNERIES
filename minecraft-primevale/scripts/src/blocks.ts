@@ -231,7 +231,6 @@ export function registerBlocks(ev: StartupEvent): void {
       discover(p, e.brokenBlockPermutation.type.id);
     },
   });
-  r.registerCustomComponent("pv:cadre", {});
   r.registerCustomComponent("pv:cuve", {
     onPlayerInteract(e) {
       if (e.player) interactCuve(e.player, e.block);

@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 0, 0]
+VERSION = [1, 5, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -257,7 +257,7 @@ def build_blocks():
     # --- pierre d'écho, portail
     t = tex_block('pierre_echo', P.bricks('cendrium', 'pe', accent='orvane'))
     block('pierre_echo', "Pierre d'écho", 'Echo Stone', t, hardness=6.0, loot=self_loot('pierre_echo', 'minecraft:is_pickaxe'),
-          category='construction', map_color='#3f5866', extra={'pv:cadre': {}})
+          category='construction', map_color='#3f5866')
     img = P.portal('portail', 4)
     wpng(f'{RP}/textures/blocks/portail.png', img)
     TERRAIN['pv_portail'] = {'textures': 'textures/blocks/portail'}
@@ -1305,6 +1305,8 @@ def write_rp_indexes():
 
 def compile_scripts():
     src = os.path.join(ROOT, 'scripts')
+    with open(os.path.join(src, 'src', 'version.ts'), 'w') as f:
+        f.write('// Généré par gen/build.py\nexport const VERSION = "%s";\n' % '.'.join(map(str, VERSION)))
     tsc = os.path.join(src, 'node_modules', '.bin', 'tsc')
     if not os.path.exists(tsc):
         subprocess.check_call(['npm', 'install', '--silent'], cwd=src)
