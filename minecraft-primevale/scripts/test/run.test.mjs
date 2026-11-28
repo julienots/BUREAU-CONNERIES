@@ -1,0 +1,73 @@
+// Charge le vrai script compilé avec l'imitation de l'API, déclenche le démarrage,
+// puis génère un tronçon de Primévale et vérifie le résultat.
+import { cpSync, mkdirSync, rmSync } from "fs";
+const T = new URL("./.tmp/", import.meta.url).pathname;
+rmSync(T, { recursive: true, force: true });
+mkdirSync(T + "node_modules", { recursive: true });
+cpSync(new URL("./mock/", import.meta.url).pathname, T + "node_modules", { recursive: true });
+cpSync(new URL("../dist/", import.meta.url).pathname, T + "scripts", { recursive: true });
+const mc = await import(T + "node_modules/@minecraft/server/index.js");
+await import(T + "scripts/main.js");
+let fails = 0;
+const ok = (c, m) => { console.log((c ? "  ok  " : "  ÉCHEC ") + m); if (!c) fails++; };
+// 1) démarrage : enregistrements
+const reg = { blocks: [], items: [], dims: [], cmds: [] };
+for (const cb of mc.calls.startup) cb({
+  dimensionRegistry: { registerCustomDimension: (id) => reg.dims.push(id) },
+  blockComponentRegistry: { registerCustomComponent: (n) => reg.blocks.push(n) },
+  itemComponentRegistry: { registerCustomComponent: (n) => reg.items.push(n) },
+  customCommandRegistry: { registerCommand: (d) => reg.cmds.push(d.name) },
+});
+ok(reg.dims.includes("pv:primevale"), "dimension pv:primevale déclarée");
+ok(["pv:minerai", "pv:cadre", "pv:cuve", "pv:liquide", "pv:station"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
+ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
+ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
+// 2) chargement du monde : toutes les boucles démarrent sans erreur
+for (const cb of mc.calls.subs["world.worldLoad"] || []) cb({});
+ok(mc.calls.intervals.length >= 7, `boucles actives : ${mc.calls.intervals.length}`);
+for (const [f] of mc.calls.intervals) f();
+ok(true, "un passage de chaque boucle sans joueur : aucune exception");
+// 3) génération d'un tronçon
+const dim = await import(T + "scripts/dimension.js");
+const terrain = await import(T + "scripts/terrain.js");
+for (const [cx, cz] of [[0, 0], [40, -12], [-25, 30]]) {
+  dim.request(cx, cz, true);
+  let steps = 0;
+  while (mc.calls.jobs.length) {
+    const g = mc.calls.jobs.shift();
+    for (let r = g.next(); !r.done; r = g.next()) steps++;
+    for (const [f] of mc.calls.timeouts.splice(0)) f();
+  }
+  const done = dim.chunkState(mc.world.getDimension(), cx, cz);
+  ok(done === true, `tronçon (${cx},${cz}) généré en ${steps} étapes, biome ${terrain.biomeAt(cx * 16 + 8, cz * 16 + 8)}`);
+  let good = 0;
+  for (let i = 0; i < 16; i++) {
+    const x = cx * 16 + i, z = cz * 16 + ((i * 7) % 16);
+    const col = terrain.column(x, z);
+    const top = mc.blocks.get(`${x},${col.top},${z}`)?.type.id;
+    if (top === col.topBlock || (col.fluid && top === col.fluid.block)) good++;
+  }
+  ok(good >= 15, `surface conforme au générateur (${good}/16)`);
+}
+ok(mc.placed.length > 0, `structures posées : ${[...new Set(mc.placed)].join(", ")}`);
+// 4) portail : cadre 4x5 en pierre d'écho, allumé au briquet
+const portal = await import(T + "scripts/portal.js");
+const D = mc.world.getDimension();
+const X = 1000, Y = 100, Z = 1000;
+for (let dx = 0; dx <= 3; dx++) for (let dy = 0; dy <= 4; dy++)
+  if (dx === 0 || dx === 3 || dy === 0 || dy === 4) D.getBlock({ x: X + dx, y: Y + dy, z: Z }).setType("pv:pierre_echo");
+const msgs = [];
+const player = { onScreenDisplay: { setActionBar: (m) => msgs.push(m), setTitle() {} }, getDynamicProperty() {}, setDynamicProperty() {}, playSound() {} };
+const lit = portal.tryIgnite(player, D.getBlock({ x: X + 1, y: Y, z: Z }), { x: 0, y: 1, z: 0 });
+let n = 0;
+for (let dx = 1; dx <= 2; dx++) for (let dy = 1; dy <= 3; dy++) if (D.getBlock({ x: X + dx, y: Y + dy, z: Z }).typeId === "pv:portail") n++;
+ok(lit && n === 6, `portail allumé : ${n}/6 blocs de portail`);
+// cadre ouvert : doit refuser
+D.getBlock({ x: X + 3, y: Y + 2, z: Z }).setType("minecraft:air");
+portal.breakPortalAround(D, { x: X + 3, y: Y + 2, z: Z });
+const left = [1, 2].flatMap((dx) => [1, 2, 3].map((dy) => D.getBlock({ x: X + dx, y: Y + dy, z: Z }).typeId)).filter((t) => t === "pv:portail").length;
+ok(left === 0, "casser le cadre éteint le portail");
+ok(!portal.tryIgnite(player, D.getBlock({ x: X + 1, y: Y, z: Z }), { x: 0, y: 1, z: 0 }), "cadre ouvert : refusé avec message");
+console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
+rmSync(T, { recursive: true, force: true });
+process.exit(fails ? 1 : 0);

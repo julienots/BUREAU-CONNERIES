@@ -1,0 +1,78 @@
+// Imitation minimale de @minecraft/server pour tester le script hors du jeu.
+export const calls = { intervals: [], jobs: [], timeouts: [], subs: {}, startup: [] };
+const anySignal = (name) => ({ subscribe(cb) { (calls.subs[name] ||= []).push(cb); return cb; }, unsubscribe() {} });
+const signals = (prefix) => new Proxy({}, { get: (_, k) => anySignal(prefix + String(k)) });
+export const system = {
+  beforeEvents: { startup: { subscribe(cb) { calls.startup.push(cb); } }, shutdown: anySignal('shutdown') },
+  afterEvents: signals('sys.'),
+  runInterval(f, t) { calls.intervals.push([f, t]); return calls.intervals.length; },
+  runTimeout(f, t) { calls.timeouts.push([f, t]); return 0; },
+  run(f) { calls.timeouts.push([f, 0]); return 0; },
+  runJob(g) { calls.jobs.push(g); return 0; },
+  clearRun() {},
+};
+// --- monde factice : un seul bloc stocké par position
+export const blocks = new Map();
+const key = (v) => `${Math.floor(v.x)},${Math.floor(v.y)},${Math.floor(v.z)}`;
+export class BlockPermutation {
+  constructor(id, states) { this.type = { id }; this.states = states || {}; }
+  static resolve(id, states) { return new BlockPermutation(id, states); }
+  getState(k) { return this.states[k]; }
+  withState(k, v) { return new BlockPermutation(this.type.id, { ...this.states, [k]: v }); }
+}
+export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
+function makeBlock(dim, loc) {
+  const p = blocks.get(key(loc));
+  const b = {
+    x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z), location: loc, dimension: dim, isValid: true,
+    get typeId() { return blocks.get(key(loc))?.type.id ?? 'minecraft:air'; },
+    get permutation() { return blocks.get(key(loc)) ?? new BlockPermutation('minecraft:air'); },
+    get isAir() { return !blocks.get(key(loc)); },
+    get isLiquid() { return ['minecraft:water', 'minecraft:lava'].includes(b.typeId); },
+    setPermutation(p) { if (p.type.id === 'minecraft:air') blocks.delete(key(loc)); else blocks.set(key(loc), p); },
+    setType(id) { b.setPermutation(new BlockPermutation(id)); },
+    below() { return makeBlock(dim, { x: loc.x, y: loc.y - 1, z: loc.z }); },
+    above() { return makeBlock(dim, { x: loc.x, y: loc.y + 1, z: loc.z }); },
+  };
+  void p;
+  return b;
+}
+export const placed = [];
+export const spawned = [];
+const dimension = {
+  id: 'pv:primevale',
+  isChunkLoaded() { return true; },
+  getBlock(loc) { return makeBlock(dimension, loc); },
+  fillBlocks(vol, perm, opts) {
+    const inc = opts?.blockFilter?.includeTypes;
+    for (let x = vol.from.x; x <= vol.to.x; x++) for (let y = vol.from.y; y <= vol.to.y; y++) for (let z = vol.from.z; z <= vol.to.z; z++) {
+      const k = key({ x, y, z });
+      if (inc && !inc.includes(blocks.get(k)?.type.id)) continue;
+      blocks.set(k, perm);
+    }
+  },
+  getPlayers() { return []; }, getEntities() { return []; },
+  spawnEntity(id, loc) { spawned.push(id); return { id, location: loc, isValid: true, triggerEvent() {}, getComponent() {} }; },
+  playSound() {}, spawnParticle() {},
+};
+export const world = {
+  afterEvents: signals('world.'), beforeEvents: signals('worldb.'),
+  getDimension() { return dimension; },
+  getAllPlayers() { return []; },
+  getDynamicProperty() { return undefined; }, setDynamicProperty() {},
+  structureManager: { place(id, dim, loc) { placed.push(id); } },
+  tickingAreaManager: { async createTickingArea() {}, removeTickingArea() {} },
+  getTimeOfDay() { return 6000; },
+  getDefaultSpawnLocation() { return { x: 0, y: 64, z: 0 }; },
+};
+export class Player {}
+export class ItemStack { constructor(id, n = 1) { this.typeId = id; this.amount = n; } }
+const E = (o) => new Proxy(o, { get: (t, k) => t[k] ?? String(k) });
+export const GameMode = E({ Creative: 'Creative' });
+export const EquipmentSlot = E({ Head: 'Head', Chest: 'Chest', Legs: 'Legs', Feet: 'Feet' });
+export const EntityComponentTypes = E({});
+export const ItemComponentTypes = E({});
+export const Direction = E({ Up: 'Up', Down: 'Down', North: 'North', South: 'South', East: 'East', West: 'West' });
+export const CommandPermissionLevel = E({});
+export const CustomCommandStatus = E({});
+export const EntityDamageCause = E({});

@@ -1,0 +1,168 @@
+// Codex de Primévale (livre en jeu), découvertes, et intro Super Essence Studio.
+import { Player, system, world } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
+import { Biome } from "./terrain.js";
+import { C, give, inventory, safe } from "./util.js";
+
+export const BIOME_NAMES: Record<Biome, string> = {
+  jungle: "Jungle de fougères géantes", plaines: "Plaines à herbes hautes", marais: "Marais de goudron",
+  volcan: "Champs volcaniques", toundra: "Toundra glaciaire", recif: "Récifs anciens",
+};
+
+interface Entry { id: string; nom: string; texte: string; indice: string }
+
+const FAUNE: Entry[] = [
+  { id: "pv:moussard", nom: "Moussard", texte: "Sanglier couvert de mousse. Se dresse avec une carotte dorée puis se monte.", indice: "Prairies moussues du monde normal." },
+  { id: "pv:cerf_lanterne", nom: "Cerf-lanterne", texte: "Ses bois brillent la nuit. Paisible, il aime les pommes.", indice: "Forêts-lanternes." },
+  { id: "pv:rodeur_cendres", nom: "Rôdeur des cendres", texte: "Chasseur nocturne des Cendrelandes. Très rapide.", indice: "La nuit, sur la cendre." },
+  { id: "pv:braisier", nom: "Braisier", texte: "Noyau de braise qui crache du feu. Lâche de la brasite.", indice: "Forges de brasite du Nether." },
+  { id: "pv:colossaure", nom: "Colossaure", texte: "Géant paisible au long cou. Deux places sur son dos une fois dressé (fleur d'ambre).", indice: "Jungles et plaines de Primévale." },
+  { id: "pv:cornebrume", nom: "Cornebrume", texte: "Monture puissante, charge si on l'attaque. Se dresse avec une fleur d'ambre.", indice: "Plaines de Primévale." },
+  { id: "pv:laineux", nom: "Laineux des glaces", texte: "Troupeau à fourrure épaisse. Sa fourrure protège du froid et du goudron.", indice: "Toundra glaciaire." },
+  { id: "pv:pique_dos", nom: "Pique-dos", texte: "Plaques d'os sur le dos. Se défend si on le frappe.", indice: "Jungles et marais." },
+  { id: "pv:griffe_vive", nom: "Griffe-vive", texte: "Chasse en meute, surtout la nuit. Né d'un œuf, il te protège.", indice: "Partout dans Primévale, près des nids." },
+  { id: "pv:croc_marais", nom: "Croc-de-marais", texte: "Embusqué dans le goudron. Mâchoire terrible.", indice: "Marais de goudron." },
+  { id: "pv:pteronce", nom: "Ptéronce", texte: "Reptile volant. Dressé avec du poisson, il devient une monture volante.", indice: "Falaises, volcans et récifs." },
+  { id: "pv:libellule", nom: "Libellule géante", texte: "Insecte inoffensif. Porte parfois un grain d'ambre.", indice: "Jungles et marais." },
+  { id: "pv:mosaure", nom: "Mosaure", texte: "Prédateur des mers anciennes. Ne nage jamais seul longtemps.", indice: "Récifs anciens, en profondeur." },
+  { id: "pv:ammonite", nom: "Ammonite", texte: "Coquillage spiralé. Bonne à manger, cache parfois de l'ambre.", indice: "Récifs anciens." },
+  { id: "pv:trilobite", nom: "Trilobite", texte: "Petit fouisseur. Laisse des fragments de fossile.", indice: "Jungles, marais, volcans." },
+  { id: "pv:matriarche", nom: "La Matriarche de glace", texte: "Boss de la toundra. Lâche le Cœur de givre.", indice: "Souffle dans le Cor de givre en toundra." },
+  { id: "pv:gorvath", nom: "Gorvath, Tyran de cendre", texte: "Boss du grand volcan. Ses crocs forgent l'armure du Tyran.", indice: "Souffle dans le Cor de cendre en champs volcaniques." },
+];
+
+const MINERAIS: Entry[] = [
+  { id: "pv:minerai_sanguinite", nom: "Sanguinite", texte: "Métal rouge des profondeurs (y -56 à 24). À fondre en lingots.", indice: "Sous terre, monde normal." },
+  { id: "pv:minerai_orvane", nom: "Orvane", texte: "Gemme turquoise (y -40 à 48). Sert à la pierre d'écho et au Codex.", indice: "Grottes du monde normal." },
+  { id: "pv:minerai_astrite", nom: "Astrite", texte: "Cristal d'étoile des montagnes (y 70+). Sert au briquet d'ambre.", indice: "Montagnes du monde normal." },
+  { id: "pv:minerai_brasite", nom: "Brasite", texte: "Métal brûlant. Outils qui enflamment, armure ignifugée.", indice: "Nether, surtout les Forges de brasite." },
+  { id: "pv:minerai_cendrium", nom: "Cendrium", texte: "Gemme froide du Nether. Bloc décoratif et précieux.", indice: "Nether." },
+  { id: "pv:minerai_ambre", nom: "Ambre primordial", texte: "Garde la mémoire du monde d'avant. Réveille les fossiles.", indice: "Sous-sol de Primévale." },
+  { id: "pv:minerai_ossidrite", nom: "Ossidrite", texte: "Métal fossile, le plus solide de tous.", indice: "Profondeurs de Primévale." },
+  { id: "pv:fossile", nom: "Fossiles", texte: "Fragments à porter à la Station d'ambre.", indice: "Sous terre partout, et dans Primévale." },
+];
+
+const ARMURES: Entry[] = [
+  { id: "set_sanguinite", nom: "Sanguinite", texte: "+2 cœurs, Force la nuit.", indice: "Lingots de sanguinite." },
+  { id: "set_orvane", nom: "Orvane", texte: "Respiration aquatique et Vitesse.", indice: "Éclats d'orvane." },
+  { id: "set_brasite", nom: "Brasite", texte: "Immunité au feu, brûle les attaquants.", indice: "Lingots de brasite." },
+  { id: "set_ossidrite", nom: "Ossidrite", texte: "Résistance et Célérité.", indice: "Lingots d'ossidrite." },
+  { id: "set_ecailles", nom: "Écailles", texte: "Saut et Vitesse dans Primévale.", indice: "Écailles de Cornebrume." },
+  { id: "set_fourrure", nom: "Fourrure", texte: "Insensible au goudron, au froid et à la lenteur.", indice: "Fourrure de Laineux." },
+  { id: "set_gorvath", nom: "Tyran", texte: "Régénération, Force, immunité au feu, brûle les attaquants.", indice: "Crocs de Gorvath." },
+];
+
+const GUIDE: Entry[] = [
+  { id: "portail", nom: "Le portail", texte: "Cadre fermé de pierre d'écho (8 pierres de l'abîme taillées + 1 orvane = 4). Intérieur 2 x 3 minimum. Allume-le avec le briquet d'ambre (astrite + fer).", indice: "Construis un cadre de pierre d'écho." },
+  { id: "primevale", nom: "Primévale", texte: "Un monde figé avant les premiers hommes : 6 biomes, volcans, récifs, toundra. Repasse le portail pour rentrer.", indice: "Traverse le portail." },
+  { id: "cuve", nom: "La cuve de 10 points", texte: "Seau = 2 points, fiole/bouteille = 1 point. Eau, sève ou goudron, sans mélange. La pluie la remplit. L'eau arrose les cultures autour (rayon 4).", indice: "Pierre taillée en U (7)." },
+  { id: "station", nom: "Station d'ambre", texte: "Tiens un fragment de fossile, garde 1 ambre sur toi : un œuf naît. Pose l'œuf : le bébé naît (déjà dressé chez les espèces qui se dressent).", indice: "3 ambres, 5 lingots d'ossidrite, 1 établi." },
+  { id: "victoire_matriarche", nom: "Victoire sur la Matriarche", texte: "Le Cœur de givre sert à fabriquer le Cor de cendre.", indice: "Bats la Matriarche de glace." },
+  { id: "victoire_gorvath", nom: "Victoire sur Gorvath", texte: "Primévale retrouve sa lumière. Forge l'armure du Tyran.", indice: "Bats Gorvath." },
+];
+
+const SECTIONS: [string, Entry[]][] = [
+  ["Faune", FAUNE], ["Minerais", MINERAIS], ["Armures et bonus", ARMURES], ["Guide et exploits", GUIDE],
+];
+const ALL = new Map<string, Entry>();
+for (const [, list] of SECTIONS) for (const e of list) ALL.set(e.id, e);
+// alias : différentes formes d'un même minerai
+const ALIAS: Record<string, string> = {
+  "pv:minerai_sanguinite_abyssal": "pv:minerai_sanguinite", "pv:minerai_orvane_abyssal": "pv:minerai_orvane",
+  "pv:fossile_primitif": "pv:fossile", "pv:lingot_sanguinite": "pv:minerai_sanguinite", "pv:sanguinite_brute": "pv:minerai_sanguinite",
+  "pv:eclat_orvane": "pv:minerai_orvane", "pv:astrite": "pv:minerai_astrite", "pv:brasite_brute": "pv:minerai_brasite",
+  "pv:lingot_brasite": "pv:minerai_brasite", "pv:cendrium": "pv:minerai_cendrium", "pv:ambre": "pv:minerai_ambre",
+  "pv:ossidrite_brute": "pv:minerai_ossidrite", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
+};
+
+function seen(p: Player): Set<string> {
+  const raw = p.getDynamicProperty("pv:vu");
+  return new Set(typeof raw === "string" ? (safe(() => JSON.parse(raw) as string[]) ?? []) : []);
+}
+
+export function discover(p: Player, rawId: string): void {
+  const id = ALIAS[rawId] ?? rawId;
+  const e = ALL.get(id);
+  if (!e) return;
+  const s = seen(p);
+  if (s.has(id)) return;
+  s.add(id);
+  p.setDynamicProperty("pv:vu", JSON.stringify([...s]));
+  p.onScreenDisplay.setActionBar(`${C.yellow}✦ Codex : ${C.white}${e.nom} ${C.gray}(${s.size}/${ALL.size})`);
+  p.playSound("random.orb", { pitch: 1.4, volume: 0.6 });
+}
+
+export function openCodex(p: Player): void {
+  const s = seen(p);
+  const f = new ActionFormData()
+    .title(`${C.gold}Codex de Primévale`)
+    .body(`${C.gray}Découvertes : ${C.white}${s.size}/${ALL.size}\n\n${C.italic}${C.gray}« L'ambre ne garde pas que des insectes. Il garde le souvenir d'un monde. »`);
+  for (const [name, list] of SECTIONS) {
+    const n = list.filter((e) => s.has(e.id)).length;
+    f.button(`${name}\n${C.dark}${n}/${list.length}`);
+  }
+  f.show(p).then((r) => {
+    if (r.canceled || r.selection === undefined) return;
+    const [name, list] = SECTIONS[r.selection];
+    const lines = list.map((e) =>
+      s.has(e.id) ? `${C.gold}${e.nom}${C.reset}\n${C.white}${e.texte}` : `${C.dark}??? ${C.gray}— ${C.italic}${e.indice}`
+    );
+    new ActionFormData()
+      .title(`${C.gold}${name}`)
+      .body(lines.join("\n\n"))
+      .button("Retour")
+      .show(p)
+      .then((r2) => {
+        if (!r2.canceled) openCodex(p);
+      })
+      .catch(() => undefined);
+  }).catch(() => undefined);
+}
+
+// ------------------------------------------------------------------ découvertes passives
+function scan(): void {
+  for (const p of world.getAllPlayers()) {
+    const inv = inventory(p);
+    if (inv) {
+      for (let i = 0; i < inv.size; i++) {
+        const it = inv.getItem(i);
+        if (it && it.typeId.startsWith("pv:")) discover(p, it.typeId);
+      }
+    }
+    for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 10, families: ["pv"] })) discover(p, e.typeId);
+  }
+}
+
+// ------------------------------------------------------------------ intro Super Essence Studio
+function intro(p: Player): void {
+  // 1) logo du studio : « Super » blanc, « Essence. » jaune, « STUDIO » dessous (≈ 2,4 s)
+  p.onScreenDisplay.setTitle(`${C.white}${C.bold}Super${C.yellow}Essence.`, {
+    subtitle: `${C.white}S T U D I O`, fadeInDuration: 3, stayDuration: 40, fadeOutDuration: 7,
+  });
+  p.playSound("random.levelup", { pitch: 1.6, volume: 0.4 });
+  // 2) titre du projet, avec sa propre palette (ambre)
+  system.runTimeout(() => {
+    p.onScreenDisplay.setTitle(`${C.gold}${C.bold}PRIMÉVALE`, {
+      subtitle: `${C.yellow}Le Monde d'avant`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15,
+    });
+  }, 52);
+  system.runTimeout(() => {
+    p.sendMessage(`${C.gold}✦ Primévale ${C.gray}— Tout commence par un éclat d'ambre. Dedans dormait un monde entier, d'avant les premiers hommes. ` +
+      `La pierre d'écho se souvient du chemin.`);
+    p.sendMessage(`${C.gray}Ton ${C.white}Codex${C.gray} t'attend dans l'inventaire (ou tape ${C.white}/pv:codex${C.gray}).`);
+    give(p, "pv:codex");
+  }, 130);
+}
+
+export function startIntro(): void {
+  world.afterEvents.playerSpawn.subscribe((e) => {
+    if (!e.initialSpawn) return;
+    const p = e.player;
+    if (p.getDynamicProperty("pv:intro")) return;
+    p.setDynamicProperty("pv:intro", true);
+    system.runTimeout(() => {
+      if (p.isValid) intro(p);
+    }, 40);
+  });
+  system.runInterval(scan, 100);
+}

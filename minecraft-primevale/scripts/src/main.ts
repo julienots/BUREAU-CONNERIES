@@ -1,0 +1,35 @@
+// Primévale — Le Monde d'avant · Super Essence Studio
+// Point d'entrée : enregistrement de la dimension, des composants et des boucles.
+import { system, world, StartupEvent, CommandPermissionLevel, CustomCommandStatus, Player } from "@minecraft/server";
+import { registerBlocks } from "./blocks.js";
+import { registerItems } from "./items.js";
+import { DIM_ID, startGeneration } from "./dimension.js";
+import { startPortals } from "./portal.js";
+import { startLife } from "./life.js";
+import { startIntro, openCodex } from "./codex.js";
+
+system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
+  try {
+    ev.dimensionRegistry.registerCustomDimension(DIM_ID);
+  } catch {
+    // déjà déclarée par le fichier dimensions/primevale.json
+  }
+  registerBlocks(ev);
+  registerItems(ev);
+  ev.customCommandRegistry.registerCommand(
+    { name: "pv:codex", description: "Ouvre le Codex de Primévale", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    (origin) => {
+      const p = origin.sourceEntity;
+      if (!(p instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Réservé aux joueurs." };
+      system.run(() => openCodex(p));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+});
+
+world.afterEvents.worldLoad.subscribe(() => {
+  startGeneration();
+  startPortals();
+  startLife();
+  startIntro();
+});

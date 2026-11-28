@@ -1,0 +1,12 @@
+{
+  "name": "primevale-scripts",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Scripts de l'add-on Primévale (Minecraft Bedrock)",
+  "scripts": { "build": "tsc -p .", "test": "node test/terrain.test.mjs" },
+  "devDependencies": {
+    "@minecraft/server": "2.8.0",
+    "@minecraft/server-ui": "2.0.0",
+    "typescript": "5.6.3"
+  }
+}

@@ -1,0 +1,179 @@
+# Primévale — Le Monde d'avant
+
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.0.0 · Bedrock 1.26.10 ou plus récent*
+
+![Emblème](docs/embleme.png)
+
+> L'ambre ne garde pas que des insectes. Il garde le souvenir d'un monde.
+> La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
+> Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
+
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (374 Ko)
+
+## Installation
+
+1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
+2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
+3. Joue. À la première connexion : intro Super Essence Studio, titre Primévale, puis un **Codex** dans l'inventaire.
+
+Le Codex s'ouvre en tenant le livre ou avec la commande `/pv:codex` (sans triche).
+
+Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explorées**. Utilise un nouveau monde, ou va loin dans un monde existant.
+
+## Contenu
+
+| Catégorie | Nombre | Détail |
+|---|---|---|
+| Créatures | 17 | 15 créatures et 2 boss |
+| Blocs | 36 | Minerais, blocs de stockage, terrain, bois, plantes, portail, cuve, station, liquides |
+| Objets | 86 | Matériaux, 20 outils, 3 armes primitives, 28 pièces d'armure, nourriture, œufs, objets spéciaux |
+| Recettes | 89 | Établi, fourneau, haut fourneau, fumoir, feu de camp |
+| Biomes | 4 + 6 | 3 dans le monde normal, 1 dans le Nether, 6 dans Primévale |
+| Dimension | 1 | Primévale, avec son portail |
+| Liquides | 2 | Sève d'ambre et goudron |
+
+![Créatures](docs/mobs.png)
+
+### Minerais
+
+| Minerai | Où | Donne |
+|---|---|---|
+| Sanguinite (+ variante des abysses) | Monde normal, y −56 à 24 | Sanguinite brute → lingot au four |
+| Orvane (+ variante des abysses) | Monde normal, y −40 à 48 | Éclat d'orvane |
+| Astrite | Montagnes du monde normal, y 70+ | Astrite (sert au briquet) |
+| Fossiles | Sous terre partout | Fragments de fossile |
+| Brasite | Nether | Brasite brute → lingot |
+| Cendrium | Nether | Cendrium |
+| Ambre primordial | Primévale | Ambre |
+| Ossidrite | Primévale | Ossidrite brute → lingot |
+
+### Armures (bonus quand on porte les 4 pièces)
+
+| Set | Bonus |
+|---|---|
+| Sanguinite | +2 cœurs, Force la nuit |
+| Orvane | Respiration aquatique et Vitesse |
+| Brasite | Immunité au feu, brûle les attaquants |
+| Ossidrite | Résistance et Célérité |
+| Écailles (Cornebrume) | Saut et Vitesse dans Primévale |
+| Fourrure (Laineux) | Insensible au goudron, au froid et à la lenteur |
+| Tyran (crocs de Gorvath) | Régénération, Force, feu, brûle les attaquants |
+
+Il existe aussi des outils en sanguinite, orvane, brasite et ossidrite (épée, pioche, hache, pelle, houe). Les outils en brasite enflamment leurs cibles.
+
+### Biomes
+
+- **Monde normal** :
+  - Prairie moussue : sol de mousse, Moussards
+  - Forêt-lanterne : arbres lumineux, Cerfs-lanternes
+  - Cendrelande : cendre et squelettes fossiles, Rôdeurs la nuit
+- **Nether** : Forge de brasite (pierre noire, Braisiers)
+- **Primévale** :
+  - Jungle de fougères géantes
+  - Plaines à herbes hautes
+  - Marais de goudron
+  - Champs volcaniques
+  - Toundra glaciaire
+  - Récifs anciens
+
+![Carte d'une zone de 4 km de Primévale](docs/carte.png)
+
+### Le portail
+
+1. **Pierre d'écho** : 8 pierres des abysses taillées autour d'1 éclat d'orvane, à l'établi. La recette en donne 4.
+2. Construis un **cadre fermé** vertical. L'intérieur doit faire au moins 2 de large et 3 de haut (comme un portail du Nether).
+3. **Briquet d'ambre** : 1 astrite et 1 lingot de fer. Utilise-le sur le cadre.
+4. Reste 2 secondes dans le portail. Un portail de retour est construit à l'arrivée.
+5. Pour rentrer, repasse dans un portail. Tu reviens à l'endroit d'où tu es parti.
+
+### La cuve (10 points)
+
+La cuve se fabrique avec 7 briques de pierre posées en U.
+
+| Action | Effet |
+|---|---|
+| Seau d'eau, de sève ou de goudron | +2 points |
+| Fiole de sève | +1 point |
+| Seau vide | −2 points, rend un seau plein |
+| Bouteille vide | −1 point, rend une bouteille d'eau ou une fiole de sève |
+
+- Les liquides ne se mélangent pas.
+- La pluie remplit la cuve d'eau toute seule.
+- Une cuve d'eau **arrose les cultures** à 4 blocs autour et consomme parfois 1 point.
+- Le niveau se voit dans la cuve et s'affiche quand on clique dessus à main vide.
+
+### Les nouveaux liquides
+
+- **Sève d'ambre** : régénère quand on est dedans et elle brille. On la trouve en mares dans la jungle de Primévale, ou en fabriquant un seau avec 3 ambres et 1 seau.
+- **Goudron** : englue fortement, sauf si on porte l'armure en fourrure. On le trouve dans les marais.
+
+Les deux se ramassent au seau vide et s'écoulent sur 3 blocs.
+
+### Paléontologie et dressage
+
+- **Station d'ambre** : 3 ambres, 5 lingots d'ossidrite et 1 établi. Tiens un fragment de fossile et garde 1 ambre sur toi : la station donne un œuf aléatoire.
+- **Œuf** : utilise-le sur le sol. Le bébé naît déjà dressé pour les espèces qui se dressent.
+- **Montures** :
+
+| Monture | Comment la dresser | Particularité |
+|---|---|---|
+| Moussard | Carotte dorée | — |
+| Cornebrume | Fleur d'ambre | Saute fort |
+| Colossaure | Fleur d'ambre | 2 places |
+| Ptéronce | Poisson | Vole |
+
+- **Griffe-vive** : dressé avec de la viande, il te suit et se bat pour toi.
+
+### Les boss
+
+1. **La Matriarche de glace** : souffle dans le **Cor de givre** dans la toundra de Primévale. Elle donne le **Cœur de givre**.
+2. **Gorvath, Tyran de cendre** : le Cœur de givre sert à fabriquer le **Cor de cendre**. Souffle dedans dans les champs volcaniques. Gorvath donne des **crocs** pour l'armure du Tyran.
+
+## Pour les développeurs
+
+Tout l'add-on est **généré par code** : textures en pixel art, modèles 3D, animations, JSON, structures `.mcstructure`. Il n'y a donc aucun fichier binaire à maintenir à la main.
+
+```
+gen/content.py     catalogue (noms FR/EN, statistiques, créatures, biomes)
+gen/pixel.py       textures 16x16 et couches d'armure procédurales
+gen/models.py      squelettes des créatures, UV automatiques, animations
+gen/build.py       écrit les packs et le .mcaddon
+gen/validate.py    contrôles (références, textures, noms, composants connus)
+scripts/src/*.ts   Script API 2.8 : dimension, portail, cuve, liquides, boss, Codex
+scripts/test/      tests hors jeu (générateur de terrain, démarrage, portail)
+```
+
+```
+cd scripts && npm install && cd ..
+python3 gen/build.py          # construit build/ et dist/Primevale.mcaddon
+python3 gen/validate.py       # contrôles
+cd scripts && npm test && node test/run.test.mjs
+```
+
+Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version 1.26.60). La dimension utilise `registerCustomDimension` : son relief est généré par le script, tronçon par tronçon, sur plusieurs ticks.
+
+## Contrôle qualité
+
+| Point | État | Détail |
+|---|---|---|
+| Stabilité | Testé hors jeu | Le script démarre avec une imitation de l'API : enregistrements, 7 boucles, aucune exception |
+| Génération | Testée hors jeu | 3 tronçons (toundra, jungle, volcan) conformes au générateur. Biomes répartis entre 5 et 36 %. 50 tronçons calculés en 52 ms |
+| Portail | Testé hors jeu | Allumage 6/6, extinction quand on casse le cadre, refus d'un cadre ouvert |
+| Références | Validé | 0 erreur : textures, géométries, animations, butins, recettes, noms FR/EN, composants personnalisés |
+| Formats | Validé | Composants comparés aux schémas officiels 1.26.60 |
+| Graphismes | Vérifié sur rendus | Planches d'icônes, de blocs et de créatures (`docs/`) |
+| En jeu (Minecraft) | **Non testé** | Pas de Minecraft dans l'environnement de build. Voir la liste ci-dessous |
+| Identité | Partiel | Intro « SuperEssence. / STUDIO » en titres aux couleurs officielles. Le logo image n'est pas inclus car les fichiers du logo n'étaient pas fournis |
+
+### À tester sur appareil
+
+1. Installation, puis nouveau monde avec le pack : l'intro s'affiche et le Codex est donné.
+2. Miner de la sanguinite et de l'orvane, fondre, fabriquer un set complet et vérifier le bonus.
+3. Construire le portail, l'allumer, le traverser, puis vérifier l'arrivée, le relief, les biomes et le retour.
+4. Cuve : 5 seaux d'eau pour la remplir (10/10). La vider à la bouteille. Vérifier la pluie et l'arrosage.
+5. Sève et goudron : poser au seau, voir l'écoulement, les effets et le ramassage.
+6. Dresser et monter un Cornebrume et un Ptéronce (vol). Faire éclore un œuf.
+7. Boss : Matriarche, puis Gorvath. Vérifier la barre de vie, les attaques et le butin.
+8. Sur un téléphone d'entrée de gamme : fluidité pendant la génération de Primévale.
+
+Si un monde existant ne montre pas les nouveaux biomes du monde normal, active l'option expérimentale « Custom Biomes » du monde, si ta version la propose.

@@ -1,0 +1,6 @@
+build/
+scripts/node_modules/
+scripts/dist/
+scripts/test/.tmp/
+scripts/test/carte.ppm
+__pycache__/
