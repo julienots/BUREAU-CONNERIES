@@ -2845,7 +2845,7 @@ func silly_dance(actor: Character, e: String, joined := false) -> Dictionary:
 		var t := now()
 		if t - float(actor.get_meta("silly_paid", -100.0)) > 25.0 and laughers + joiners > 0:
 			actor.set_meta("silly_paid", t)
-			prank_reward(actor.id, 2 + mini(laughers + joiners * 2, 12), "%s (%d rires)" % [String(def[0]), laughers + joiners])
+			prank_reward(actor.id, 2 + mini(laughers + joiners * 2, 12), "%s (%d rire%s)" % [String(def[0]), laughers + joiners, "s" if laughers + joiners > 1 else ""])
 	game_event("silly", {"actor": actor.id, "dance": e, "seen": seen, "laughs": laughers, "joined": joiners,
 		"zone": world.zone_at(actor.global_position)})
 	_check_flash_mob(actor.global_position)

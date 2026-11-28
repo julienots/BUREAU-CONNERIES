@@ -63,6 +63,12 @@ Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 | Multijoueur : **Internet sans serveur** (relais MQTT public, code de 4 lettres, liste des parties publiques), même Wi-Fi, serveur dédié / maître, salon, rôles, revanche | ✅ | `tools/relay_test.sh` (journée complète + revanche via un broker MQTT local), `tools/relay_ui_test.sh` (2 jeux passent par le vrai menu), `tools/mp_test.sh` |
 | IA générative locale facultative (compatible Ollama) | ⚠️ partiel | code non bloquant ; pas testé avec un vrai modèle |
 
+## La grosse entreprise et les danses débiles
+
+![Aile Sud](docs/shots/company_south_wing.jpg)
+![Danses débiles](docs/shots/company_silly_lineup.jpg)
+![Flash mob](docs/shots/company_phone_dance.jpg)
+
 ## Rendu réaliste (Paramètres → Graphismes → Qualité)
 
 | Niveau | Contenu |
