@@ -44,7 +44,7 @@ export function chunkState(dim: Dimension, cx: number, cz: number): boolean | un
   if (!safe(() => dim.isChunkLoaded(loc))) return undefined;
   const b = safe(() => dim.getBlock(loc));
   if (!b) return undefined;
-  return b.typeId === "pv:socle" && b.permutation.getState("pv:genere" as never) === true;
+  return b.typeId === "pv:socle" && b.permutation.getState("pv:genere" as never) === 1;
 }
 
 function* generateChunk(dim: Dimension, cx: number, cz: number): Generator<void, void, void> {
@@ -112,7 +112,7 @@ function* generateChunk(dim: Dimension, cx: number, cz: number): Generator<void,
     yield;
   }
   // marqueur : tronçon terminé
-  safe(() => dim.getBlock({ x: bx, y: FLOOR_Y, z: bz })?.setPermutation(perm("pv:socle", { "pv:genere": true })));
+  safe(() => dim.getBlock({ x: bx, y: FLOOR_Y, z: bz })?.setPermutation(perm("pv:socle", { "pv:genere": 1 })));
 }
 
 const queue: [number, number][] = [];

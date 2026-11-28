@@ -23,7 +23,7 @@ BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
 VERSION = [1, 0, 0]
-MIN_ENGINE = [1, 26, 10]
+MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
 # UUID stables (dérivés d'un espace de noms) pour que les mises à jour remplacent l'ancienne version
@@ -111,7 +111,7 @@ def block(bid, fr, en, textures, *, sound='stone', hardness=1.5, tool='pickaxe',
         desc['states'] = states
     if traits:
         desc['traits'] = traits
-    data = {'format_version': '1.21.90', 'minecraft:block': {'description': desc, 'components': comps}}
+    data = {'format_version': '1.26.20', 'minecraft:block': {'description': desc, 'components': comps}}
     if permutations:
         data['minecraft:block']['permutations'] = permutations
     wjson(f'{BP}/blocks/{bid}.json', data)
@@ -205,7 +205,7 @@ def build_blocks():
     block('cendre', 'Cendre tassée', 'Packed Ash', t, hardness=0.6, tool='shovel', sound='sand', loot=self_loot('cendre'), map_color='#57524e')
     t = tex_block('socle', P.bedrockish('socle'))
     block('socle', 'Socle primordial', 'Primordial Bedrock', t, hardness=False, tool=None, map_color='#2a2622', category='none',
-          states={'pv:genere': [False, True]})
+          states={'pv:genere': {'values': {'min': 0, 'max': 1}}})
     # bois de fougère
     t_side = tex_block('tronc_fougere', P.log_side('tf', 'bois'))
     t_top = tex_block('tronc_fougere_dessus', P.log_top('tft', 'bois', 'cuit'))
@@ -277,7 +277,7 @@ def build_blocks():
         block(lid, fr, en, f'pv_{lid}', hardness=False, tool=None, sound='slime' if lid == 'goudron' else 'honey_block', render='blend',
               light=light, transparent=True, category='none', map_color=P.MAT[mat][1],
               geometry={'identifier': 'geometry.pv.liquide', 'bone_visibility': {f'n{i}': f"q.block_state('pv:niveau') == {i}" for i in range(4)}},
-              states={'pv:niveau': [0, 1, 2, 3]},
+              states={'pv:niveau': {'values': {'min': 0, 'max': 3}}},
               extra={'minecraft:collision_box': False, 'minecraft:selection_box': {'origin': [-8, 0, -8], 'size': [16, 14, 16]},
                      'minecraft:replaceable': {}, 'minecraft:loot': 'loot_tables/empty.json',
                      'minecraft:tick': {'interval_range': [12, 16], 'looping': True}, 'pv:liquide': {'type': lid}})
@@ -296,7 +296,7 @@ def build_blocks():
           {'*': t_side, 'interieur': t_in, 'liquide': 'pv_cuve_eau'}, hardness=2.0, sound='stone', category='items',
           loot=self_loot('cuve', 'minecraft:is_pickaxe'), map_color='#5f6064',
           geometry={'identifier': 'geometry.pv.cuve', 'bone_visibility': {f'n{i}': f"q.block_state('pv:niveau') == {i}" for i in range(1, 11)}},
-          states={'pv:niveau': list(range(11)), 'pv:liquide': ['vide', 'eau', 'seve', 'goudron']}, permutations=perms,
+          states={'pv:niveau': {'values': {'min': 0, 'max': 10}}, 'pv:liquide': ['vide', 'eau', 'seve', 'goudron']}, permutations=perms,
           extra={'minecraft:collision_box': {'origin': [-8, 0, -8], 'size': [16, 15, 16]}, 'minecraft:light_dampening': 0,
                  'minecraft:tick': {'interval_range': [200, 400], 'looping': True}, 'pv:cuve': {}})
     # --- station d'ambre (paléontologie)
@@ -355,7 +355,7 @@ def item(iid, fr, en, icon, comps=None, category='items', group=None, stack=64):
     desc = {'identifier': ident(iid), 'menu_category': {'category': category}}
     if group:
         desc['menu_category']['group'] = group
-    wjson(f'{BP}/items/{iid}.json', {'format_version': '1.21.90', 'minecraft:item': {'description': desc, 'components': c}})
+    wjson(f'{BP}/items/{iid}.json', {'format_version': '1.26.50', 'minecraft:item': {'description': desc, 'components': c}})
     lang(f'item.{ident(iid)}.name', fr, en)
 
 
@@ -548,7 +548,7 @@ def entity_bp(eid, m):
             'minecraft:can_fly': {}, 'minecraft:flying_speed': {'value': 0.12 if prof != 'ambient_flyer' else 0.18},
             'minecraft:navigation.hover': {'can_path_over_water': True, 'can_path_from_air': True, 'avoid_damage_blocks': True, 'avoid_water': True},
             'minecraft:movement.hover': {},
-            'minecraft:behavior.random_hover': {'priority': 7, 'xz_dist': 10, 'y_dist': 5, 'y_offset': -1, 'interval': 1, 'hover_height': [2, 6]},
+            'minecraft:behavior.random_hover': {'priority': 7, 'xz_dist': 10, 'y_dist': 5, 'y_offset': -1, 'interval': 1},
         })
         c['minecraft:physics'] = {'has_gravity': False}
     else:
@@ -570,7 +570,7 @@ def entity_bp(eid, m):
         return {'minecraft:attack': {'damage': dmg},
                 'minecraft:behavior.melee_box_attack': {'priority': prio, 'speed_multiplier': speed, 'track_target': True}}
     hostile_target = {'minecraft:behavior.nearest_attackable_target': {'priority': 2, 'must_see': True, 'reselect_targets': True,
-                      'within_radius': 24, 'entity_types': [{'filters': {'any_of': [{'test': 'is_family', 'subject': 'other', 'value': 'player'}]}, 'max_dist': 24}]},
+                      'within_radius': 24, 'entity_types': [{'filters': {'test': 'is_family', 'subject': 'other', 'value': 'player'}, 'max_dist': 24}]},
                       'minecraft:behavior.hurt_by_target': {'priority': 1, 'alert_same_type': True}}
     if prof in ('hostile', 'hostile_amphibious', 'swim_hostile'):
         c.update(melee()); c.update(hostile_target)

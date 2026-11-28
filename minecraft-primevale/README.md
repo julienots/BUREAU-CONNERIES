@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.0.0 · Bedrock 1.26.10 ou plus récent*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.0.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
