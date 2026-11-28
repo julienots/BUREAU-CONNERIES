@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Ma Police : photographie ton alphabet écrit à la main et obtiens ta police .ttf, avec plusieurs variantes de chaque lettre. Tout se fait sur le téléphone.">
+<title>Ma Police</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gribou" viewBox="0 0 150 150">
+    <path d="M75 12c14 22 46 40 46 76a46 46 0 0 1-92 0c0-36 32-54 46-76z" fill="#2747C9" stroke="#2B2A28" stroke-width="6"/>
+    <path d="M54 62c-6 10-8 20-6 30" stroke="#FFF8EE" stroke-width="7" stroke-linecap="round" fill="none" opacity=".7"/>
+    <circle cx="62" cy="92" r="9" fill="#FFF8EE"/><circle cx="90" cy="92" r="9" fill="#FFF8EE"/>
+    <circle cx="64" cy="94" r="4.5" fill="#2B2A28"/><circle cx="92" cy="94" r="4.5" fill="#2B2A28"/>
+    <path d="M66 112q10 8 20 0" stroke="#2B2A28" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M118 128l18 10M124 116l20 2" stroke="#9BE15D" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-galerie" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-tourner" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17 2v4h4"/></symbol>
+  <symbol id="i-poubelle" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-telecharger" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-partager" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15c2-4 3-4 4-2s2 2 3-1 2-3 3 0"/></symbol>
+  <symbol id="i-son" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-muet" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M19 12H6M11 7l-5 5 5 5"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></symbol>
+  <symbol id="i-gomme" viewBox="0 0 24 24"><path d="M9 20h11M4.5 15.5l9-9 6 6-7 7H8z"/></symbol>
+  <symbol id="i-feuille" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></symbol>
+</svg>
+
+<!-- 1. Intro du studio -->
+<section id="studio" class="screen" aria-label="Super Essence Studio">
+  <div class="logo">
+    <img class="word" src="assets/studio/se-mot.png" alt="SuperEssence">
+    <img class="dot" src="assets/studio/se-point.png" alt="">
+    <span class="ring"></span>
+    <span class="shine"></span>
+  </div>
+  <div class="studio-txt">STUDIO</div>
+</section>
+
+<!-- 2. Chargement du projet -->
+<section id="load" class="screen cahier" aria-live="polite">
+  <svg class="emblem flotte" viewBox="0 0 150 150" aria-hidden="true"><use href="#gribou"/></svg>
+  <h1 class="titre">Ma <span>Police</span></h1>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Chargement"><div class="fill" id="fill"></div></div>
+  <div class="pct" id="pct">0 %</div>
+  <button class="btn" id="go" style="width:auto;padding:0 34px">Toucher pour commencer</button>
+  <p class="tip" id="tip"></p>
+</section>
+
+<!-- 3. Accueil -->
+<section id="accueil" class="vue cahier" hidden>
+  <button class="btn sec rond son" id="btn-son" aria-label="Couper le son"><svg class="i"><use href="#i-son"/></svg></button>
+  <span class="tag" style="align-self:flex-start">gratuit · tout reste sur ton téléphone</span>
+  <svg class="mascotte flotte" viewBox="0 0 150 150" role="img" aria-label="Gribou, la tache d'encre"><use href="#gribou"/></svg>
+  <h1 class="titre">Ma <span>Police</span></h1>
+  <p style="margin-top:8px;font-size:17px">Ton écriture devient une vraie police.</p>
+  <p class="apercu" id="apercu-accueil">Le vif zéphyr jubile sur les kumquats du clown gracieux.</p>
+  <div class="espace"></div>
+  <div class="pile">
+    <button class="btn" id="btn-creer"><svg class="i"><use href="#i-crayon"/></svg>Créer ma police</button>
+    <button class="btn sec" id="btn-mes"><svg class="i"><use href="#i-feuille"/></svg><span id="txt-mes">Mes polices</span></button>
+  </div>
+</section>
+
+<!-- 4. Préparer la feuille (1/4) -->
+<section id="prep" class="vue cahier" hidden>
+  <div class="haut">
+    <button class="btn sec rond" data-retour aria-label="Retour"><svg class="i"><use href="#i-retour"/></svg></button>
+    <h2>Ta feuille</h2><span class="tag">1 / 4</span>
+  </div>
+  <div class="defile">
+    <p class="petit">Choisis la feuille à faire. Les minuscules suffisent pour commencer.</p>
+    <div class="planches" id="planches"></div>
+    <div class="carte">
+      <h3>Écris chaque signe 3 fois, dans cet ordre :</h3>
+      <p class="modele" id="modele"></p>
+      <ul class="conseils">
+        <li>Laisse un <b>grand espace</b> entre deux groupes, un petit entre les 3 versions.</li>
+        <li>Feuille <b>blanche</b>, stylo <b>foncé</b> ou feutre fin.</li>
+        <li>Photo bien à plat, avec de la lumière, sans ombre de ton téléphone.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="ligne" style="margin-top:10px">
+    <label class="btn"><svg class="i"><use href="#i-photo"/></svg>Photo<input type="file" accept="image/*" capture="environment" id="in-photo" hidden></label>
+    <label class="btn sec"><svg class="i"><use href="#i-galerie"/></svg>Galerie<input type="file" accept="image/*" id="in-galerie" hidden></label>
+  </div>
+</section>
+
+<!-- 5. Photo et cadrage (2/4) -->
+<section id="photo" class="vue sans-marge cahier" hidden>
+  <div class="haut">
+    <button class="btn sec rond" data-retour aria-label="Retour"><svg class="i"><use href="#i-retour"/></svg></button>
+    <h2>Cadre ta feuille</h2><span class="tag">2 / 4</span>
+  </div>
+  <p class="petit" id="photo-aide">Déplace les 4 coins pour ne garder que ton écriture.</p>
+  <div class="cadre" id="cadre">
+    <canvas id="cv-photo"></canvas>
+    <div class="zone" id="zone"></div>
+    <div class="coin" data-coin="0"></div><div class="coin" data-coin="1"></div><div class="coin" data-coin="2"></div><div class="coin" data-coin="3"></div>
+  </div>
+  <div id="photo-msg"></div>
+  <div class="reglage" id="reglage-seuil">
+    <label for="seuil">Encre pâle</label>
+    <input type="range" id="seuil" min="12" max="45" step="1" value="28" aria-label="Sensibilité à l'encre">
+    <span class="petit">Fond sale</span>
+  </div>
+  <div class="ligne">
+    <button class="btn sec mini" id="btn-tourner" style="flex:0 0 auto;width:auto"><svg class="i"><use href="#i-tourner"/></svg>Tourner</button>
+    <button class="btn mini" id="btn-analyser"><svg class="i"><use href="#i-ok"/></svg>Trouver les lettres</button>
+  </div>
+  <button class="btn enc" id="btn-verifier" style="margin-top:10px" hidden>Vérifier les lettres</button>
+</section>
+
+<!-- 6. Vérification (3/4) -->
+<section id="verif" class="vue sans-marge cahier" hidden>
+  <div class="haut">
+    <button class="btn sec rond" data-retour aria-label="Retour"><svg class="i"><use href="#i-retour"/></svg></button>
+    <h2 id="verif-titre">Vérifie</h2><span class="tag">3 / 4</span>
+  </div>
+  <p class="petit" id="verif-aide">Touche une case pour voir, retirer ou dessiner une version.</p>
+  <div class="defile"><div class="grille" id="grille"></div></div>
+  <button class="btn enc" id="btn-valider"><svg class="i"><use href="#i-ok"/></svg>Valider cette feuille</button>
+</section>
+
+<!-- 7. Résultat (4/4) -->
+<section id="resultat" class="vue cahier" hidden>
+  <div class="haut">
+    <button class="btn sec rond" data-retour aria-label="Retour à l'accueil"><svg class="i"><use href="#i-retour"/></svg></button>
+    <h2>Ta police</h2><span class="tag">4 / 4</span>
+  </div>
+  <div class="defile">
+    <div id="bandeau-stock"></div>
+    <input class="nom" id="nom" maxlength="40" aria-label="Nom de la police" value="Mon écriture">
+    <p class="petit" style="margin:12px 0 4px">Essaie ta police (tu peux écrire) :</p>
+    <textarea class="essai" id="essai" rows="3" spellcheck="false">Le garage gris : trois g différents, personne ne verra que c'est une police.</textarea>
+    <p class="petit" style="margin:12px 0 0">Les 3 versions d'une lettre :</p>
+    <div class="lettres" id="lettres"></div>
+    <div class="trio" id="trio" aria-live="polite"></div>
+    <div class="reglage"><label for="r-epaisseur">Épaisseur</label><input type="range" id="r-epaisseur" min="-2" max="3" step="1" value="0"></div>
+    <div class="reglage"><label for="r-pente">Inclinaison</label><input type="range" id="r-pente" min="-15" max="20" step="1" value="0"></div>
+    <div class="reglage"><label for="r-espace">Espacement</label><input type="range" id="r-espace" min="0" max="140" step="5" value="50"></div>
+    <button class="btn sec mini" id="btn-ajout-feuille"><svg class="i"><use href="#i-plus"/></svg><span id="txt-ajout-feuille">Ajouter les majuscules</span></button>
+    <details class="aide">
+      <summary>Comment utiliser mon fichier .ttf ?</summary>
+      <p><b>Sur ordinateur :</b> ouvre le fichier puis « Installer ». Ta police apparaît dans tous tes logiciels.</p>
+      <p><b>Sur téléphone :</b> dans une appli de création qui accepte les polices, choisis « Importer une police » et prends le fichier .ttf.</p>
+      <p><b>Les 3 versions des lettres</b> s'activent toutes seules dans les navigateurs et dans la plupart des logiciels de graphisme. Dans Word : Police › Paramètres avancés › cocher « Utiliser les variantes contextuelles ». Si une appli ne les gère pas, elle affiche simplement la version 1.</p>
+    </details>
+  </div>
+  <button class="btn enc" id="btn-ttf"><svg class="i"><use href="#i-telecharger"/></svg>Télécharger le .ttf</button>
+  <div class="ligne" style="margin-top:10px">
+    <button class="btn sec mini" id="btn-partager"><svg class="i"><use href="#i-partager"/></svg>Partager</button>
+    <button class="btn sec mini" id="btn-image"><svg class="i"><use href="#i-image"/></svg>Image du texte</button>
+  </div>
+</section>
+
+<!-- 8. Mes polices -->
+<section id="mes" class="vue cahier" hidden>
+  <div class="haut">
+    <button class="btn sec rond" data-retour aria-label="Retour"><svg class="i"><use href="#i-retour"/></svg></button>
+    <h2>Mes polices</h2>
+  </div>
+  <div class="defile" id="liste"></div>
+  <button class="btn" id="btn-creer2"><svg class="i"><use href="#i-plus"/></svg>Nouvelle police</button>
+</section>
+
+<div id="occupe" hidden><svg class="flotte" viewBox="0 0 150 150" aria-hidden="true"><use href="#gribou"/></svg><h3 id="occupe-txt">Gribou lit ta feuille…</h3></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="js/ttf.js"></script>
+<script src="js/trace.js"></script>
+<script src="js/vision.js"></script>
+<script src="js/fontbuilder.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

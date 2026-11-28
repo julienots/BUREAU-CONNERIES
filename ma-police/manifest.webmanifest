@@ -1,0 +1,17 @@
+{
+  "name": "Ma Police",
+  "short_name": "Ma Police",
+  "description": "Ton écriture devient une police .ttf, avec plusieurs versions de chaque lettre. Tout se fait sur le téléphone.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#F4EBDD",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
