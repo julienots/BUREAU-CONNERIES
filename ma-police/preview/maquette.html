@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ma Police — maquette</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papier:#F4EBDD; --graphite:#2B2A28; --encre:#2747C9; --correcteur:#E5533D; --fluo:#9BE15D;
+  --ombre:#2B2A2833;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1b1a19;font-family:Nunito,sans-serif;color:var(--graphite);
+  display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px 16px}
+.cap{width:100%;text-align:center;color:#f4ebddaa;font:700 13px Nunito;letter-spacing:.12em;text-transform:uppercase}
+.tel{width:390px;max-width:100%;height:844px;border-radius:44px;overflow:hidden;position:relative;
+  background:var(--papier);box-shadow:0 0 0 10px #000,0 20px 60px #0008;
+  background-image:repeating-linear-gradient(transparent 0 31px,#2747c922 31px 32px);}
+.safe{position:absolute;inset:0;padding:calc(env(safe-area-inset-top) + 54px) 22px calc(env(safe-area-inset-bottom) + 34px);display:flex;flex-direction:column}
+.marge{position:absolute;left:46px;top:0;bottom:0;width:2px;background:#e5533d55}
+h1{font:700 46px/1 Fredoka;color:var(--graphite);text-shadow:3px 3px 0 var(--ombre)}
+h1 span{color:var(--encre)}
+h2{font:700 24px Fredoka}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:18px;
+  font:800 18px Nunito;border:3px solid var(--graphite);box-shadow:0 5px 0 var(--graphite);background:var(--fluo)}
+.btn.sec{background:#fff8ee}
+.btn.enc{background:var(--encre);color:#fff}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--graphite)}
+.ink{font-family:Caveat,cursive;color:var(--encre)}
+.tag{display:inline-block;font:800 12px Nunito;padding:4px 10px;border-radius:99px;border:2px solid var(--graphite);background:#fff8ee}
+svg{display:block}
+/* écran 1 */
+.mascotte{margin:34px auto 10px}
+.apercu{font:700 40px/1.05 Caveat;color:var(--encre);transform:rotate(-2deg);margin:16px 0 0}
+/* écran 2 */
+.viseur{flex:1;margin:14px 0;border-radius:22px;background:#3a3836;position:relative;overflow:hidden;border:3px solid var(--graphite)}
+.feuille{position:absolute;inset:26px 20px;background:#fbf6ec;transform:rotate(-3deg);border-radius:4px;
+  display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:12px;align-content:start}
+.feuille b{font:700 26px/1.25 Caveat;color:#1d2a6e;text-align:center;position:relative}
+.feuille b.ok::after{content:"";position:absolute;inset:-1px 1px;border:2px solid var(--fluo);border-radius:6px}
+.feuille b.ko::after{content:"";position:absolute;inset:-1px 1px;border:2px dashed var(--correcteur);border-radius:6px}
+.coin{position:absolute;width:30px;height:30px;border:5px solid var(--fluo)}
+.c1{top:14px;left:10px;border-right:0;border-bottom:0}.c2{top:14px;right:10px;border-left:0;border-bottom:0}
+.c3{bottom:14px;left:10px;border-right:0;border-top:0}.c4{bottom:14px;right:10px;border-left:0;border-top:0}
+.bulle{position:absolute;left:14px;right:14px;bottom:14px;background:#fff8ee;border:3px solid var(--graphite);border-radius:16px;padding:10px 12px;font:700 14px Nunito;display:flex;gap:10px;align-items:center}
+.declic{width:78px;height:78px;border-radius:50%;margin:0 auto;border:5px solid var(--graphite);background:var(--correcteur);box-shadow:0 5px 0 var(--graphite), inset 0 0 0 6px #fff8ee}
+/* écran 3 */
+.variantes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.var{background:#fff8ee;border:3px solid var(--graphite);border-radius:16px;height:86px;display:flex;align-items:center;justify-content:center;font:700 58px Caveat;color:var(--encre);position:relative}
+.var i{position:absolute;bottom:4px;right:8px;font:800 11px Nunito;color:#2b2a2899;font-style:normal}
+.essai{background:#fff8ee;border:3px solid var(--graphite);border-radius:16px;padding:12px 14px;font:600 30px/1.1 Caveat;color:var(--encre);min-height:110px}
+.essai u{text-decoration:none;background:#9be15d66;border-radius:4px}
+.ligne{display:flex;gap:8px;margin:10px 0 0}
+.ligne .btn{flex:1;font-size:15px;min-height:52px}
+</style>
+</head>
+<body>
+<p class="cap">Maquette statique — 3 écrans (390×844)</p>
+
+<!-- ÉCRAN 1 : TITRE -->
+<section class="tel"><div class="marge"></div><div class="safe">
+  <span class="tag">gratuit · tout sur ton téléphone</span>
+  <svg class="mascotte" width="150" height="150" viewBox="0 0 150 150" aria-label="Gribou, la tache d'encre">
+    <path d="M75 12c14 22 46 40 46 76a46 46 0 0 1-92 0c0-36 32-54 46-76z" fill="#2747C9" stroke="#2B2A28" stroke-width="6"/>
+    <path d="M54 62c-6 10-8 20-6 30" stroke="#fff8ee" stroke-width="7" stroke-linecap="round" fill="none" opacity=".7"/>
+    <circle cx="62" cy="92" r="9" fill="#fff8ee"/><circle cx="90" cy="92" r="9" fill="#fff8ee"/>
+    <circle cx="64" cy="94" r="4.5" fill="#2B2A28"/><circle cx="92" cy="94" r="4.5" fill="#2B2A28"/>
+    <path d="M66 112q10 8 20 0" stroke="#2B2A28" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M118 128l18 10M124 116l20 2" stroke="#9BE15D" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <h1>Ma <span>Police</span></h1>
+  <p style="font:700 17px Nunito;margin-top:10px">Ton écriture devient une vraie police.</p>
+  <p class="apercu">Le vif zéphyr jubile sur les kumquats du clown gracieux.</p>
+  <div style="flex:1"></div>
+  <a class="btn">Créer ma police</a>
+  <a class="btn sec" style="margin-top:14px">Mes polices (2)</a>
+</div></section>
+
+<!-- ÉCRAN 2 : PRINCIPAL (photo de la feuille) -->
+<section class="tel"><div class="marge"></div><div class="safe">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2>Photo de ta feuille</h2><span class="tag">2 / 4</span>
+  </div>
+  <p style="font:600 14px Nunito;margin-top:6px">Écris chaque lettre <b>3 fois</b> : Gribou garde les 3 versions.</p>
+  <div class="viseur">
+    <div class="feuille">
+      <b class="ok">aaa</b><b class="ok">bbb</b><b class="ok">ccc</b><b class="ok">ddd</b><b class="ok">eee</b><b class="ok">fff</b>
+      <b class="ok">ggg</b><b class="ok">hhh</b><b class="ok">iii</b><b class="ok">jjj</b><b class="ok">kkk</b><b class="ok">lll</b>
+      <b class="ok">mmm</b><b class="ok">nnn</b><b class="ok">ooo</b><b class="ok">ppp</b><b class="ok">qqq</b><b class="ok">rrr</b>
+      <b class="ok">sss</b><b class="ok">ttt</b><b class="ok">uuu</b><b class="ok">vvv</b><b class="ko">ww</b><b class="ok">xxx</b>
+      <b class="ok">yyy</b><b class="ok">zzz</b>
+    </div>
+    <i class="coin c1"></i><i class="coin c2"></i><i class="coin c3"></i><i class="coin c4"></i>
+    <div class="bulle">
+      <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#E5533D" stroke="#2B2A28" stroke-width="3"/><path d="M14 7v9M14 20v1" stroke="#fff8ee" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <span>77 lettres trouvées. Il manque un <span class="ink" style="font-size:22px">w</span>, tu pourras le refaire.</span>
+    </div>
+  </div>
+  <div class="declic" aria-label="Prendre la photo"></div>
+  <p style="text-align:center;font:700 13px Nunito;margin-top:10px;opacity:.7">ou choisir une photo de la galerie</p>
+</div></section>
+
+<!-- ÉCRAN 3 : MENU / RÉSULTAT + EXPORT -->
+<section class="tel"><div class="marge"></div><div class="safe">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2>« Écriture de Léa »</h2><span class="tag">4 / 4</span>
+  </div>
+  <p style="font:700 14px Nunito;margin-top:12px">Variantes de la lettre <span class="ink" style="font-size:24px">g</span> — touche pour retoucher</p>
+  <div class="variantes">
+    <div class="var">g<i>1</i></div><div class="var" style="transform:rotate(3deg)">g<i>2</i></div><div class="var" style="transform:rotate(-2deg)">g<i>3</i></div>
+  </div>
+  <p style="font:700 14px Nunito">Essaie ta police</p>
+  <div class="essai">Le <u>g</u>arage <u>g</u>ris : trois <u>g</u> différents, personne ne verra que c'est une police.</div>
+  <div class="ligne"><a class="btn sec">Épaisseur</a><a class="btn sec">Inclinaison</a><a class="btn sec">Espaces</a></div>
+  <div style="flex:1"></div>
+  <a class="btn enc">Télécharger le .ttf</a>
+  <div class="ligne"><a class="btn sec">Partager</a><a class="btn sec">Image du texte</a></div>
+</div></section>
+</body>
+</html>
