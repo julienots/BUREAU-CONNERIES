@@ -157,6 +157,16 @@ porte.closeDoor(door);
 let left2 = 0;
 for (let dx = -1; dx <= 1; dx++) for (let dy = 0; dy < 5; dy++) if (D.getBlock({ x: 6000 + dx, y: 120 + dy, z: 6000 }).typeId === "pv:portail") left2++;
 ok(left2 === 0 && door.getProperty("pv:etat") === "fermee", "porte refermée : voile retiré");
+// 13) ciel de nuit : étoiles filantes / aurores sans aucun bloc modifié
+mc.world.getTimeOfDay = () => 18000;
+const skyPlayer = { ...pl, dimension: { ...mc.world.getDimension(), id: "minecraft:overworld", getPlayers: () => [skyPlayer] }, location: { x: 0, y: 70, z: 0 } };
+mc.world.getAllPlayers = () => [skyPlayer];
+const blocksBefore = mc.blocks.size;
+mc.particles.length = 0;
+const skyLoops = mc.calls.intervals.filter(([, t]) => t === 20).map(([f]) => f);
+for (let k = 0; k < 60; k++) { mc.calls.currentTick = k * 20; skyLoops.forEach((f) => { try { f(); } catch {} }); for (const [f] of mc.calls.timeouts.splice(0)) f(); }
+const kinds = [...new Set(mc.particles)].filter((x) => x.startsWith("pv:"));
+ok(kinds.includes("pv:etoile") && mc.blocks.size === blocksBefore, `ciel de nuit : particules ${kinds.join(", ")} ; aucun bloc modifié`);
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

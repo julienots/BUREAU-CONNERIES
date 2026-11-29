@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 13, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 14, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -1597,6 +1597,78 @@ def build_glints():
         lang(f'pv.subpack.{folder}', name)
 
 
+def build_sky():
+    """Particules du ciel : étoiles filantes, météores (sans impact) et aurores boréales."""
+    from PIL import Image
+    import math
+    # lueur ronde douce
+    g = Image.new('RGBA', (32, 32))
+    gp = g.load()
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - 15.5, y - 15.5) / 15.5
+            a = max(0.0, 1 - d) ** 2
+            core = max(0.0, 1 - d * 3)
+            gp[x, y] = (255, 255, 255, int(255 * min(1, a + core)))
+    wpng(f'{RP}/textures/particle/pv_lueur.png', g)
+    # voile d'aurore : bande verticale, brillante en bas, qui s'efface vers le haut
+    au = Image.new('RGBA', (16, 64))
+    ap = au.load()
+    for y in range(64):
+        for x in range(16):
+            v = (1 - y / 63) ** 1.5 * (0.55 + 0.45 * math.sin(x / 15 * math.pi))
+            v *= 0.85 + 0.15 * math.sin(y * 0.7 + x)
+            ap[x, y] = (255, 255, 255, int(255 * max(0, min(1, v))))
+    wpng(f'{RP}/textures/particle/pv_aurore.png', au)
+
+    def particle(pid, tex, w, h, comps):
+        wjson(f'{RP}/particles/{pid}.json', {'format_version': '1.10.0', 'particle_effect': {
+            'description': {'identifier': f'pv:{pid}', 'basic_render_parameters': {'material': 'particles_add', 'texture': f'textures/particle/{tex}'}},
+            'components': comps}})
+
+    fade = '(1 - v.particle_age / v.particle_lifetime)'
+    once = {'minecraft:emitter_rate_instant': {'num_particles': 1}, 'minecraft:emitter_lifetime_once': {'active_time': 0.05},
+            'minecraft:emitter_shape_point': {}, 'minecraft:particle_initial_speed': 0, 'minecraft:particle_motion_dynamic': {}}
+    # tête d'étoile filante : blanc bleuté
+    particle('etoile', 'pv_lueur', 32, 32, {**once,
+        'minecraft:particle_lifetime_expression': {'max_lifetime': 1.1},
+        'minecraft:particle_appearance_billboard': {'size': [f'0.55 * {fade}', f'0.55 * {fade}'], 'facing_camera_mode': 'rotate_xyz',
+                                                    'uv': {'texture_width': 32, 'texture_height': 32, 'uv': [0, 0], 'uv_size': [32, 32]}},
+        'minecraft:particle_appearance_tinting': {'color': {'gradient': {'0.0': '#FFFFFFFF', '0.4': '#FFB8E6FF', '1.0': '#007FB8FF'},
+                                                            'interpolant': 'v.particle_age / v.particle_lifetime'}}})
+    # boule de feu de météore : blanc -> orange -> rouge
+    particle('meteore', 'pv_lueur', 32, 32, {**once,
+        'minecraft:particle_lifetime_expression': {'max_lifetime': 2.2},
+        'minecraft:particle_appearance_billboard': {'size': [f'2.2 * {fade}', f'2.2 * {fade}'], 'facing_camera_mode': 'rotate_xyz',
+                                                    'uv': {'texture_width': 32, 'texture_height': 32, 'uv': [0, 0], 'uv_size': [32, 32]}},
+        'minecraft:particle_appearance_tinting': {'color': {'gradient': {'0.0': '#FFFFFFFF', '0.15': '#FFFFD27A', '0.5': '#FFFF7A2A', '1.0': '#00B8361A'},
+                                                            'interpolant': 'v.particle_age / v.particle_lifetime'}}})
+    # étincelles de météore
+    particle('etincelle', 'pv_lueur', 32, 32, {
+        'minecraft:emitter_rate_instant': {'num_particles': 4}, 'minecraft:emitter_lifetime_once': {'active_time': 0.05},
+        'minecraft:emitter_shape_sphere': {'radius': 0.6, 'direction': 'outwards'},
+        'minecraft:particle_initial_speed': 2.5, 'minecraft:particle_motion_dynamic': {'linear_acceleration': [0, -3, 0], 'linear_drag_coefficient': 1.5},
+        'minecraft:particle_lifetime_expression': {'max_lifetime': 'math.random(0.6, 1.4)'},
+        'minecraft:particle_appearance_billboard': {'size': [f'0.3 * {fade}', f'0.3 * {fade}'], 'facing_camera_mode': 'rotate_xyz',
+                                                    'uv': {'texture_width': 32, 'texture_height': 32, 'uv': [0, 0], 'uv_size': [32, 32]}},
+        'minecraft:particle_appearance_tinting': {'color': {'gradient': {'0.0': '#FFFFE6A0', '1.0': '#00FF5A1F'}, 'interpolant': 'v.particle_age / v.particle_lifetime'}}})
+    # rideau d'aurore boréale : grands voiles verticaux vert -> cyan -> violet qui ondulent
+    particle('aurore', 'pv_aurore', 16, 64, {
+        'minecraft:emitter_rate_steady': {'spawn_rate': 1.2, 'max_particles': 12},
+        'minecraft:emitter_lifetime_once': {'active_time': 7},
+        'minecraft:emitter_shape_box': {'half_dimensions': [3, 1, 0.5], 'direction': [0, 0, 0]},
+        'minecraft:particle_initial_speed': 0.3,
+        'minecraft:particle_motion_dynamic': {'linear_acceleration': ['math.sin(v.particle_age * 40 + v.particle_random_2 * 360) * 0.3', 0, 0]},
+        'minecraft:particle_lifetime_expression': {'max_lifetime': 'math.random(6, 9)'},
+        'minecraft:particle_appearance_billboard': {'size': [3.5, 14], 'facing_camera_mode': 'lookat_y',
+                                                    'uv': {'texture_width': 16, 'texture_height': 64, 'uv': [0, 0], 'uv_size': [16, 64]}},
+        'minecraft:particle_appearance_tinting': {'color': [
+            '0.15 + v.particle_random_1 * v.particle_random_1 * 0.65',
+            '0.95 - v.particle_random_1 * 0.55',
+            '0.45 + v.particle_random_1 * 0.55',
+            '0.42 * math.sin(v.particle_age / v.particle_lifetime * 180)']}})
+
+
 def write_rp_indexes():
     wjson(f'{RP}/textures/terrain_texture.json', {'resource_pack_name': 'primevale', 'texture_name': 'atlas.terrain',
                                                   'padding': 8, 'num_mip_levels': 4, 'texture_data': TERRAIN})
@@ -1652,6 +1724,7 @@ def main():
     build_structures()
     build_world()
     build_glints()
+    build_sky()
     manifests()
     studio_glyphs()
     write_rp_indexes()

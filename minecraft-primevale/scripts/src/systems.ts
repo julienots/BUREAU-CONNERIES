@@ -1,7 +1,7 @@
 // Systèmes : anti-mobs (lanterne de garde, tourelle, piège), collecteur,
-// perle de rappel, élixir de braise, pluies de météorites.
+// perle de rappel, élixir de braise. (Le ciel de nuit est dans ciel.ts.)
 import {
-  Block, EntityComponentTypes, EntityDamageCause, EntityInitializationCause, ItemStack, Player, StartupEvent, system, Vector3, world,
+  Block, EntityComponentTypes, EntityDamageCause, EntityInitializationCause, Player, StartupEvent, system, Vector3, world,
 } from "@minecraft/server";
 import { C, consumeHeld, safe } from "./util.js";
 import { discover } from "./codex.js";
@@ -76,43 +76,6 @@ function trapTick(b: Block, dmg: number): void {
   }
 }
 
-// ------------------------------------------------------------------ météorites
-function meteor(p: Player): void {
-  const dim = p.dimension;
-  const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 40;
-  const x = Math.floor(p.location.x + Math.cos(a) * d), z = Math.floor(p.location.z + Math.sin(a) * d);
-  if (!safe(() => dim.isChunkLoaded({ x, y: 64, z }))) return;
-  const top = safe(() => dim.getTopmostBlock({ x, z }));
-  if (!top || top.isLiquid || top.typeId === "minecraft:water") return;
-  const y = top.y;
-  const dirs = ["au nord", "à l'est", "au sud", "à l'ouest"];
-  const ang = (Math.atan2(z - p.location.z, x - p.location.x) * 180) / Math.PI;
-  const dir = dirs[Math.round(((ang + 90 + 360) % 360) / 90) % 4];
-  for (const pl of dim.getPlayers({ location: { x, y, z }, maxDistance: 160 })) {
-    pl.onScreenDisplay.setActionBar(`${C.gold}✦ Une météorite tombe ${dir} !`);
-  }
-  const sx = x - 40, sy = y + 70, sz = z - 20;
-  for (let k = 0; k <= 30; k++) {
-    system.runTimeout(() => {
-      const t = k / 30;
-      const v = { x: sx + (x - sx) * t, y: sy + (y - sy) * t, z: sz + (z - sz) * t };
-      safe(() => dim.spawnParticle("minecraft:huge_explosion_emitter", v));
-      safe(() => dim.spawnParticle("minecraft:lava_particle", v));
-    }, k);
-  }
-  system.runTimeout(() => {
-    const c = { x: x + 0.5, y: y + 1, z: z + 0.5 };
-    dim.playSound("ambient.weather.thunder", c, { volume: 4, pitch: 0.6 });
-    safe(() => dim.createExplosion(c, 3.2, { causesFire: true, breaksBlocks: true }));
-    const set = (dx: number, dy: number, dz: number, id: string) => safe(() => dim.getBlock({ x: x + dx, y: y + dy, z: z + dz })?.setType(id));
-    set(0, -2, 0, Math.random() < 0.25 ? "pv:minerai_eclipsium" : "pv:minerai_astrite");
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) set(dx, -2, dz, Math.random() < 0.5 ? "pv:minerai_astrite" : "minecraft:magma");
-    for (const [dx, dz] of [[1, 1], [-1, -1], [1, -1], [-1, 1]]) set(dx, -2, dz, "minecraft:obsidian");
-    set(0, -3, 0, "minecraft:magma");
-    for (let i = 0; i < 2 + Math.floor(Math.random() * 3); i++) safe(() => dim.spawnItem(new ItemStack("pv:fragment_meteore", 1), c));
-  }, 32);
-}
-
 // ------------------------------------------------------------------ enregistrement
 export function registerSystems(ev: StartupEvent): void {
   const r = ev.blockComponentRegistry;
@@ -183,15 +146,5 @@ export function startSystems(): void {
     if (!safe(() => e.matches({ families: ["monster"] }))) return;
     if (protectedAt(e.dimension.id, e.location)) safe(() => e.remove());
   });
-  // pluies de météorites, la nuit, dans le monde normal
-  system.runInterval(() => {
-    const t = world.getTimeOfDay();
-    if (t < 13000 || t > 23000) return;
-    for (const p of world.getAllPlayers()) {
-      if (p.dimension.id === "minecraft:overworld" && Math.random() < 0.2) {
-        meteor(p);
-        break;
-      }
-    }
-  }, 1200);
+
 }

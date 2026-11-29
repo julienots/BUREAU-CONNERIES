@@ -40,6 +40,7 @@ function makeBlock(dim, loc) {
   return b;
 }
 export const placed = [];
+export const particles = [];
 export const spawned = [];
 const dimension = {
   id: 'pv:primevale',
@@ -56,7 +57,7 @@ const dimension = {
   getPlayers() { return []; }, getEntities() { return []; },
   spawnEntity(id, loc) { spawned.push(id); const e = { id, typeId: id, location: loc, isValid: true, triggerEvent() {}, getComponent() {}, teleport(p) { e.location = p; }, remove() { e.isValid = false; }, rot: { x: 0, y: 0 }, props: {}, setRotation(r) { e.rot = r; }, getRotation() { return e.rot; }, setProperty(k, v) { e.props[k] = v; }, getProperty(k) { return e.props[k]; }, get dimension() { return dimension; } }; return e; },
   getTopmostBlock(v) { return { y: 70, typeId: 'minecraft:grass_block' }; },
-  playSound() {}, spawnParticle() {},
+  playSound() {}, spawnParticle(id) { particles.push(id); },
 };
 export const world = {
   afterEvents: signals('world.'), beforeEvents: signals('worldb.'),
@@ -65,7 +66,7 @@ export const world = {
   getDynamicProperty() { return undefined; }, setDynamicProperty() {},
   structureManager: { place(id, dim, loc) { placed.push(id); } },
   tickingAreaManager: { async createTickingArea() {}, removeTickingArea() {} },
-  getTimeOfDay() { return 6000; },
+  getTimeOfDay() { return 6000; }, getAbsoluteTime() { return 30000; },
   getDefaultSpawnLocation() { return { x: 0, y: 64, z: 0 }; },
 };
 export class Player {}
@@ -87,4 +88,5 @@ export const EntityInitializationCause = E({ Spawned: 'Spawned', Born: 'Born', E
 export class BlockTypes { static getAll() { return []; } static get() { return undefined; } }
 export class ItemTypes { static getAll() { return []; } }
 export class EnchantmentTypes { static getAll() { return []; } }
+export const CustomCommandParamType = E({ String: 'String', Integer: 'Integer' });
 export const ItemLockMode = E({ slot: 'slot', inventory: 'inventory' });

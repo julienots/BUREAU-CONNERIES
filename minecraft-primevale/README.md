@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.13.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.14.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -15,7 +15,7 @@
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.13.0 actif — blocs 52/52, objets 135/135 »** (en vert si tout est chargé, en rouge sinon).
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.14.0 actif — blocs 52/52, objets 135/135 »** (en vert si tout est chargé, en rouge sinon).
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -194,7 +194,12 @@ Tiens l'objet à enchanter et touche l'autel. Le menu affiche l'objet, la puissa
 
 ### Nouveautés dans le monde normal, le Nether et l'End
 
-- **Météorites** (monde normal) : certaines nuits, une météorite tombe près de toi, avec traînée de feu, tonnerre et cratère. Le cratère contient de l'astrite, du magma, de l'obsidienne, parfois de l'éclipsium, et des **fragments de météore**. 4 fragments + 1 lingot d'or donnent 1 débris de netherite.
+- **Le ciel de nuit** (monde normal, Primévale et monde des Géants), quand tu es à ciel ouvert :
+  - **étoiles filantes** fréquentes, avec une traînée blanc-bleu ;
+  - **météores** : grosse boule de feu blanche puis orange, avec étincelles et grondement, qui traverse tout le ciel et disparaît derrière l'horizon. **Ils ne touchent jamais le sol** : pas d'explosion, pas de cratère, aucun dégât. Parfois, de la poussière d'étoile tombe doucement près de toi : des **fragments de météore** (4 fragments + 1 lingot d'or = 1 débris de netherite) ;
+  - **aurores boréales** une nuit sur deux : un grand rideau de voiles verts, cyan et violets qui ondulent au nord.
+
+![Aperçu du ciel de nuit](docs/ciel_nuit.png)
 - **Salamandre de braise** (Nether) : neutre. Ses écailles, avec une crème de magma et une fiole, donnent l'**Élixir de braise** (8 minutes de résistance au feu et de vitesse).
 - **L'End** : un minerai de **néantite**, un **Spectre du Néant** volant et hostile, et la **Perle de rappel** qui te ramène à ton lit.
 
@@ -345,6 +350,8 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Génération | Testée hors jeu | 3 tronçons (toundra, jungle, volcan) conformes au générateur. Biomes répartis entre 5 et 36 %. 50 tronçons calculés en 52 ms |
 | Portail | Testé hors jeu | Allumage 6/6, extinction quand on casse le cadre, refus d'un cadre ouvert |
 | Porte des Âges | Testée hors jeu | Ouverture : 15 blocs de voile placés, état « ouverte ». Fermeture : voile retiré. Animation rendue dans `docs/porte.gif` |
+| Ciel de nuit | Testé hors jeu | Étoiles filantes, météores et étincelles déclenchés la nuit, **aucun bloc modifié**. Particules conformes au schéma officiel |
+| Génération sur le serveur officiel | **Testée** | Commande `/pv:diagnostic` : sanguinite, orvane, astrite, fossiles et fleurs d'ambre dans le monde normal, brasite et cendrium dans le Nether, néantite dans l'End, terrain et minerais de Primévale, décor du monde des Géants. Biomes Prairie moussue et Cendrelande trouvés |
 | Monde des Géants | Testé hors jeu | Zone de 5 × 5 tronçons générée : 6 743 blocs de tiges, fleurs, arbre colossal (156 blocs de haut), champignons, rosée. Portail en briques de lierre allumé. Rendu dans `docs/geant.png` |
 | Autel, défenses, End | Testés hors jeu | Enchantements spéciaux réservés au bon outil, inscription dans la description de l'objet. Blocs et objets conformes aux schémas officiels 1.26 |
 | Dimension | Testée hors jeu | Galeries creusées (400 blocs d'air sous terre dans un tronçon testé), lave au fond, montagnes jusqu'à ~200 blocs, rivières. Coupe de terrain dans `docs/coupe.png` |

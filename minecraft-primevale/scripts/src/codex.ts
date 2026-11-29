@@ -58,7 +58,7 @@ const MINERAIS: Entry[] = [
   { id: "pv:minerai_eclipsium", nom: "Éclipsium", texte: "Le métal ultime. Brille dans le noir, gronde comme l'orage quand on le brise. Pioche netherite, ossidrite ou éclipsium obligatoire. 4 fragments + 4 lingots d'ossidrite + 1 ambre = 1 lingot.", indice: "Tout au fond du monde normal (y -63 à -56), et au cœur de Primévale (y 2 à 10)." },
   { id: "pv:cristal_ambre", nom: "Cristaux d'ambre", texte: "Poussent dans les grottes profondes de Primévale et les éclairent. Donnent de l'ambre.", indice: "Grottes de Primévale, sous la hauteur 45." },
   { id: "pv:minerai_neantite", nom: "Néantite", texte: "Gemme violette de l'End. 4 néantites + 1 perle de l'Ender = 2 Perles de rappel (retour à ton lit).", indice: "Dans la pierre de l'End." },
-  { id: "pv:fragment_meteore", nom: "Météorites", texte: "La nuit, des météorites tombent près de toi : cratère, astrite, parfois de l'éclipsium. 4 fragments + 1 or = 1 débris de netherite.", indice: "Regarde le ciel la nuit." },
+  { id: "pv:fragment_meteore", nom: "Le ciel de nuit", texte: "La nuit, sous le ciel : étoiles filantes, météores en boule de feu qui traversent le ciel (sans jamais toucher le sol) et, une nuit sur deux, des aurores boréales au nord. Après un météore, de la poussière d'étoile tombe parfois doucement : des fragments de météore (4 + 1 or = 1 débris de netherite).", indice: "Lève les yeux, la nuit." },
   { id: "pv:fossile", nom: "Fossiles", texte: "Fragments à porter à la Station d'ambre.", indice: "Sous terre partout, et dans Primévale." },
 ];
 

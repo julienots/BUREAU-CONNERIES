@@ -15,6 +15,8 @@ import { registerSystems, startSystems } from "./systems.js";
 import { registerAltar } from "./autel.js";
 import { GEANT_ID } from "./geant.js";
 import { registerDoor, startDoor } from "./porte.js";
+import { registerDiagnostic } from "./diagnostic.js";
+import { startCiel } from "./ciel.js";
 import { registerSacs, startSacs } from "./sacs.js";
 import { startBirds } from "./birds.js";
 
@@ -32,6 +34,7 @@ system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
   registerSystems(ev);
   registerAltar(ev);
   registerDoor(ev);
+  registerDiagnostic(ev);
   ev.customCommandRegistry.registerCommand(
     { name: "pv:codex", description: "Ouvre le Codex de Primévale", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
     (origin) => {
@@ -55,6 +58,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   startSacs();
   startGlider();
   startDoor();
+  startCiel();
   startSystems();
   startSpecialEnchants();
   startBirds();
