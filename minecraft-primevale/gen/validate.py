@@ -55,6 +55,10 @@ for code in ('fr_FR', 'en_US'):
 for p in glob.glob(f'{BP}/blocks/*.json'):
     b = alljson[p]['minecraft:block']; bid = b['description']['identifier']
     check_components(b['components'], bid)
+    for k in b['components']:
+        if k.startswith('tag:'): errors.append(f'{bid}: ancienne écriture d\'étiquette {k} (utiliser minecraft:tags)')
+    for tg in b['components'].get('minecraft:tags', []):
+        if ':' not in tg: errors.append(f'{bid}: étiquette sans espace de noms {tg}')
     for perm in b.get('permutations', []): check_components(perm['components'], bid + ' (perm)')
     mi = b['components'].get('minecraft:material_instances', {})
     for perm in b.get('permutations', []): mi = {**mi, **perm['components'].get('minecraft:material_instances', {})}

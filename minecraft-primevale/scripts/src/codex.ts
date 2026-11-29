@@ -3,7 +3,8 @@ import { Player, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { Biome } from "./terrain.js";
 import { C, give, inventory, safe } from "./util.js";
-import { VERSION } from "./version.js";
+import { NB_BLOCS, NB_OBJETS, VERSION } from "./version.js";
+import { BlockTypes, ItemTypes } from "@minecraft/server";
 
 export const BIOME_NAMES: Record<Biome, string> = {
   jungle: "Jungle de fougères géantes", plaines: "Plaines à herbes hautes", marais: "Marais de goudron",
@@ -219,7 +220,16 @@ export function startIntro(): void {
     if (!e.initialSpawn) return;
     const p = e.player;
     system.runTimeout(() => {
-      if (p.isValid) p.sendMessage(`${C.gold}✦ Primévale ${VERSION} ${C.green}actif`);
+      if (!p.isValid) return;
+      // diagnostic : combien de blocs et d'objets le jeu a réellement chargés
+      const nb = BlockTypes.getAll().filter((b) => b.id.startsWith("pv:")).length;
+      const ni = ItemTypes.getAll().filter((i) => i.id.startsWith("pv:")).length;
+      const okB = nb >= NB_BLOCS, okI = ni >= NB_OBJETS;
+      p.sendMessage(`${C.gold}✦ Primévale ${VERSION} ${C.green}actif ${C.gray}— blocs ${okB ? C.green : C.red}${nb}/${NB_BLOCS}${C.gray}, objets ${okI ? C.green : C.red}${ni}/${NB_OBJETS}`);
+      if (!okB || !okI) {
+        const missing = ["pv:pierre_echo", "pv:minerai_orvane", "pv:cuve", "pv:autel_arcanes", "pv:brique_lierre"].filter((id) => !BlockTypes.get(id));
+        p.sendMessage(`${C.red}Certains éléments ne se sont pas chargés${missing.length ? " (ex. " + missing.join(", ") + ")" : ""}. ${C.gray}Active Paramètres → Créateur → Journal des erreurs de contenu et envoie une capture.`);
+      }
     }, 20);
     if (p.getDynamicProperty("pv:intro")) return;
     p.setDynamicProperty("pv:intro", true);

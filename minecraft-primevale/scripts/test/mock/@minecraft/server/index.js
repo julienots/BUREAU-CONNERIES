@@ -84,5 +84,7 @@ export const CommandPermissionLevel = E({});
 export const CustomCommandStatus = E({});
 export const EntityDamageCause = E({});
 export const EntityInitializationCause = E({ Spawned: 'Spawned', Born: 'Born', Event: 'Event', Loaded: 'Loaded' });
+export class BlockTypes { static getAll() { return []; } static get() { return undefined; } }
+export class ItemTypes { static getAll() { return []; } }
 export class EnchantmentTypes { static getAll() { return []; } }
 export const ItemLockMode = E({ slot: 'slot', inventory: 'inventory' });

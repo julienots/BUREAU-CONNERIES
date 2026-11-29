@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 11, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 12, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -80,15 +80,15 @@ def block(bid, fr, en, textures, *, sound='stone', hardness=1.5, tool='pickaxe',
         comps['minecraft:destructible_by_explosion'] = False
     t = list(tags or [])
     if tool == 'pickaxe':
-        t += ['minecraft:is_pickaxe_item_destructible', 'stone']
+        t += ['minecraft:is_pickaxe_item_destructible']
     elif tool == 'axe':
-        t += ['minecraft:is_axe_item_destructible', 'wood']
+        t += ['minecraft:is_axe_item_destructible']
     elif tool == 'shovel':
-        t += ['minecraft:is_shovel_item_destructible', 'dirt']
+        t += ['minecraft:is_shovel_item_destructible']
     elif tool == 'hoe':
         t += ['minecraft:is_hoe_item_destructible']
-    for tg in t:
-        comps[f'tag:{tg}'] = {}
+    if t:
+        comps['minecraft:tags'] = sorted(set(t))  # format officiel : tableau d'étiquettes « espace:nom »
     if isinstance(textures, str):
         mi = {'*': {'texture': textures, 'render_method': render}}
     else:
@@ -1620,8 +1620,10 @@ def write_rp_indexes():
 
 def compile_scripts():
     src = os.path.join(ROOT, 'scripts')
+    nb = len(os.listdir(f'{BP}/blocks')); ni = len(os.listdir(f'{BP}/items')); ne = len(os.listdir(f'{BP}/entities'))
     with open(os.path.join(src, 'src', 'version.ts'), 'w') as f:
-        f.write('// Généré par gen/build.py\nexport const VERSION = "%s";\n' % '.'.join(map(str, VERSION)))
+        f.write('// Généré par gen/build.py\nexport const VERSION = "%s";\nexport const NB_BLOCS = %d;\nexport const NB_OBJETS = %d;\nexport const NB_ENTITES = %d;\n'
+                % ('.'.join(map(str, VERSION)), nb, ni, ne))
     tsc = os.path.join(src, 'node_modules', '.bin', 'tsc')
     if not os.path.exists(tsc):
         subprocess.check_call(['npm', 'install', '--silent'], cwd=src)
