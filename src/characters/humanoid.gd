@@ -508,6 +508,12 @@ func _process(delta: float) -> void:
 			"sneeze":
 				if emote_t > 1.2 and emote_t < 1.6:
 					position.y += sin((emote_t - 1.2) / 0.4 * PI) * 0.25
+			"double_take":
+				if emote_t > 0.55 and emote_t < 0.85:
+					position.y += sin((emote_t - 0.55) / 0.3 * PI) * 0.08
+	# jump scare: straight up in the air (even out of a chair), then a wobbly landing
+	if emote == "startle" and fall < 0.1 and emote_t < 0.6:
+		position.y += sin(emote_t / 0.6 * PI) * (0.5 if sit < 0.3 else 0.3)
 	if roll > 0.0:
 		# forward roll: one turn around the tucked body's centre (~0.45 m up)
 		var a := -TAU * roll
@@ -921,6 +927,81 @@ func _apply_emote(p: Dictionary) -> void:
 			p.shoulder_l = Vector3(2.9, 0, -0.2)
 			p.shoulder_r = Vector3(2.9, 0, 0.2)
 			p.spine.x += 0.15
+		"startle":
+			var air := clampf(1.0 - emote_t / 0.6, 0.0, 1.0)
+			var shake := sin(t * 40.0) * 0.12 * clampf(1.4 - emote_t, 0.0, 1.0)
+			p.shoulder_l = Vector3(2.8 + shake, 0, -0.9)
+			p.shoulder_r = Vector3(2.8 - shake, 0, 0.9)
+			p.elbow_l = Vector3(0.4, 0, 0)
+			p.elbow_r = Vector3(0.4, 0, 0)
+			p.neck.x = 0.25
+			p.spine.x += 0.2
+			if sit < 0.3:
+				p.hip_l = Vector3(1.1 * air, 0, -0.25)
+				p.hip_r = Vector3(0.7 * air, 0, 0.25)
+				p.knee_l = Vector3(-1.9 * air, 0, 0)
+				p.knee_r = Vector3(-1.4 * air, 0, 0)
+		"double_take":
+			# glance… look away… WHAT?! (snap back, lean in)
+			var yaw := 0.0
+			if emote_t < 0.3:
+				yaw = 0.6
+			elif emote_t < 0.55:
+				yaw = -0.3
+			else:
+				yaw = 0.0
+				p.spine.x -= 0.2
+				p.neck.x -= 0.15
+				p.shoulder_l = Vector3(0.5, 0, -0.6)
+				p.shoulder_r = Vector3(0.5, 0, 0.6)
+				p.elbow_l = Vector3(0.5, 0, 0)
+				p.elbow_r = Vector3(0.5, 0, 0)
+			p.neck.y += yaw
+		"facepalm":
+			p.shoulder_r = Vector3(1.9, 0, -0.1)
+			p.elbow_r = Vector3(2.55, 0, -0.3)
+			p.neck.x -= 0.45
+			p.spine.x -= 0.15
+			p.neck.y += sin(t * 2.5) * 0.15   # slow head shake behind the hand
+		"high_five":
+			var up := clampf(emote_t / 0.35, 0.0, 1.0)
+			var hit := clampf((emote_t - 0.35) / 0.15, 0.0, 1.0)
+			p.shoulder_r = Vector3(lerpf(0.5, 2.75, up) - 0.25 * hit, 0, 0.35 - 0.3 * hit)
+			p.elbow_r = Vector3(lerpf(1.2, 0.15, up), 0, 0)
+			p.spine.x += 0.1 * up
+			p.neck.x = 0.25 * up
+		"fist_shake":
+			p.shoulder_r = Vector3(2.2, 0, 0.3)
+			p.elbow_r = Vector3(1.3 + sin(t * 18.0) * 0.35, 0, -0.2)
+			p.shoulder_l = Vector3(0.4, 0, -0.3)
+			p.elbow_l = Vector3(1.5, 0, 0.4)
+			p.spine.x -= 0.12
+			p.neck.x -= 0.1
+		"sleep_desk":
+			# head on the keyboard, arms folded as a pillow, breathing slowly
+			var br := sin(t * 1.3) * 0.03
+			p.spine.x = -0.75 + br
+			p.chest.x = -0.15
+			p.neck.x = -0.35
+			p.neck.y = 0.35
+			p.shoulder_l = Vector3(1.4, 0, 0.15)
+			p.shoulder_r = Vector3(1.4, 0, -0.15)
+			p.elbow_l = Vector3(1.9, 0, 0.9)
+			p.elbow_r = Vector3(1.9, 0, -0.9)
+		"sidestep":
+			# the awkward corridor dance: both step the same way, twice
+			var side := 1.0 if fmod(emote_t, 0.8) < 0.4 else -1.0
+			p.pelvis.z += 0.06 * side
+			p.hip_l.z -= 0.18 * side
+			p.hip_r.z -= 0.18 * side
+			p.spine.z -= 0.08 * side
+			p.shoulder_l = Vector3(0.3, 0, -0.3)
+			p.shoulder_r = Vector3(0.3, 0, 0.3)
+			p.elbow_l = Vector3(1.2, 0, 0.3)
+			p.elbow_r = Vector3(1.2, 0, -0.3)
+		"nod":
+			p.neck.x += -0.25 * absf(sin(emote_t * 6.0)) * clampf(1.0 - emote_t, 0.0, 1.0)
+			p.shoulder_r = Vector3(0.9, 0, 0.3) if emote_t < 0.8 else p.shoulder_r
 		_:
 			if SILLY.has(emote):
 				_apply_silly(p, t, emote_t)
@@ -1134,6 +1215,21 @@ func _face(delta: float) -> void:
 		"embarrassed", "disgust":
 			brow_rot = -0.35
 			mouth_scale = Vector3(0.8, 0.8, 1.0)
+		"startle", "double_take":
+			brow_y = 0.025
+			mouth_scale = Vector3(0.7, 2.8, 1.0) if emote == "startle" or emote_t > 0.55 else Vector3.ONE
+		"facepalm":
+			brow_rot = -0.4
+			mouth_scale = Vector3(1.1, 0.5, 1.0)
+		"fist_shake":
+			brow_rot = 0.5
+			brow_y = -0.01
+			mouth_scale = Vector3(1.2, 1.6 + absf(sin(_t * 12.0)) * 0.6, 1.0)
+		"high_five":
+			mouth_scale = Vector3(1.3, 2.0, 1.0)
+		"sidestep":
+			brow_rot = -0.25
+			mouth_scale = Vector3(1.2, 0.7, 1.0)
 		"chicken", "gorilla", "victory", "tantrum", "headbang", "air_guitar":
 			brow_rot = 0.3 if emote == "tantrum" else -0.2
 			brow_y = 0.012
@@ -1164,7 +1260,7 @@ func _face(delta: float) -> void:
 		var sx := -1.0 if i == 0 else 1.0
 		br.rotation.z = lerpf(br.rotation.z, -brow_rot * sx, 0.3)
 		br.position.y = lerpf(br.position.y, 0.195 + brow_y, 0.3)
-		(face.eyes[i] as Node3D).scale.y = 0.1 if blink or fall > 0.9 and getting_up == 0.0 and emote == "sleep" else 1.15
+		(face.eyes[i] as Node3D).scale.y = 0.1 if blink or emote == "sleep_desk" or (fall > 0.9 and getting_up == 0.0 and emote == "sleep") else (1.5 if emote == "startle" else 1.15)
 	(face.mouth as Node3D).scale = (face.mouth as Node3D).scale.lerp(mouth_scale, 0.3)
 
 

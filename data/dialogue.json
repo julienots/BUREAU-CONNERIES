@@ -494,6 +494,64 @@
       "Ça détend, essaie.",
       "Personne ne regarde ? Parfait."
     ],
+    "glare": [
+      "Hmpf.",
+      "Tiens, {name}…",
+      "Je ne te parle plus, {name}.",
+      "Toi, je t'ai à l'œil.",
+      "Fais comme si je n'étais pas là."
+    ],
+    "greet_boss": [
+      "Bonjour Monsieur Lebrun !",
+      "Superbe cravate, chef !",
+      "Chef ! Toujours un plaisir.",
+      "Je travaillais justement, chef."
+    ],
+    "corridor_dance": [
+      "Pardon… ah, pardon…",
+      "Après vous ! Non, après vous !",
+      "On danse ?",
+      "Euh… gauche ou droite ?",
+      "Ah ah, on n'y arrive pas."
+    ],
+    "boss_alert": [
+      "Le chef ! Le chef !",
+      "Attention, il arrive !",
+      "Dispersion !",
+      "Planquez-vous !",
+      "Code rouge, code rouge !"
+    ],
+    "fake_busy": [
+      "Je travaille, je travaille !",
+      "Très intéressant, ce tableur…",
+      "Concentration maximale.",
+      "Qui, moi ? Je n'ai pas bougé."
+    ],
+    "woke_up": [
+      "Je ne dormais pas ! Je réfléchissais !",
+      "Hein ?! Oui ! Les chiffres !",
+      "Présent !",
+      "Je… je vérifiais l'intérieur de mes paupières."
+    ],
+    "startled": [
+      "AAAAH !",
+      "Mais t'es malade ?!",
+      "Mon cœur !",
+      "J'ai failli mourir !",
+      "Ne refais JAMAIS ça !"
+    ],
+    "high_five": [
+      "Tope là !",
+      "Yes !",
+      "Check !",
+      "Bien joué, l'équipe !"
+    ],
+    "left_hanging": [
+      "Euh… non.",
+      "Je ne fais pas ça, moi.",
+      "Pas au travail.",
+      "On se connaît ?"
+    ],
     "boss_meeting_caught": [
       "Je vous vois ! On se tient !",
       "C'est ça, votre professionnalisme ?",

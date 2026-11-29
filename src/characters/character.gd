@@ -960,6 +960,8 @@ func say(text: String, emotion := "neutral", loud := 50.0) -> void:
 
 
 func do_emote(e: String, dur := 2.0) -> void:
+	if humanoid.emote == "startle" and e != "startle" and Game.time() < emote_until:
+		return   # a jump scare plays to the end
 	humanoid.emote = e
 	humanoid.emote_t = 0.0
 	emote_until = Game.time() + dur

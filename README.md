@@ -38,6 +38,9 @@ Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 | **Mouvements fluides et naturels** : chaque articulation suit un ressort amorti (les bras et la tête suivent avec un léger retard et un petit rebond, les jambes restent fermes pour que les pieds ne glissent pas) ; marche avec bassin qui tourne et se balance, épaules en contre-rotation, tête stable, poussée des orteils, coudes qui fléchissent en avant ; le corps penche dans les virages et à l'accélération ; au repos, transfert du poids d'une jambe à l'autre ; on parle avec les deux mains | ✅ | `tests/motion_shots.tscn` (captures + GIF), tous les tests |
 | **Démarches selon le caractère** : normale, sautillante (stagiaire, naïf), frimeuse (opportuniste, commère), dandinante en pingouin (flemmard, costauds), raide (sérieux, balance), en douce, voûté, les mains devant (trouillard). En courant : le trouillard court en panique les bras en l'air, le pingouin bat des ailes, le sautillant lève les genoux | ✅ | captures |
 | **Petites manies au repos** (12) : se gratter la tête, regarder sa montre, regarder autour, taper du pied, **se curer le nez** (en vérifiant que personne ne regarde), **se gratter les fesses**, **renifler son aisselle**, se craquer le dos, remonter sa ceinture, bras croisés, mains derrière la tête, bâiller — debout ou assis, le chef garde les plus dignes | ✅ | captures |
+| **Bureau vivant — réactions** : sursaut (saute en l'air, même assis), double prise (« hein ?… QUOI ?! »), facepalm, « tope là » (claquement), poing levé de rage avec jurons de BD « #@!% », dodo la tête sur le clavier (« Zzz » et ronflements), danse gênante du couloir (les deux s'écartent… du même côté, deux fois) | ✅ | `life_test` (22 vérifs), GIF `docs/shots/reactions.gif` |
+| **Collègues plus malins** : ils se saluent selon leurs relations (tope là entre amis, coucou ou hochement de tête, regard noir entre ennemis, les lèche-bottes saluent le chef) ; ceux qui traînent (discussion, balade, danse, téléphone) **repèrent le chef** — « Le chef ! » — et tout le groupe file à son poste en courant pour faire semblant de bosser ; ils discutent avec les gens **autour d'eux** et rejoignent les groupes déjà en train de papoter (en hochant la tête, en riant ou en se tapant le front) ; ils tournent la tête vers ce qui se passe (quelqu'un qui tombe — et ils rigolent —, qui court, qui danse) ; les maladroits trébuchent tout seuls ; au téléphone, on se lève et on fait les cent pas ; **après le déjeuner**, les flemmards s'endorment sur leur clavier et se réveillent en sursaut quand le chef approche (« Je ne dormais pas ! Je réfléchissais ! ») | ✅ | `life_test`, journée simulée |
+| **Nouvelles actions** : **« Faire sursauter »** un collègue (par derrière, ou n'importe comment s'il dort) — il saute, lâche ce qu'il porte, les témoins rigolent, petite prime (plus grosse s'il dormait), mais c'est noté si on te voit ; **« Tope là ! »** — ça marche avec les copains, sinon on te laisse en plan (et tu te tapes le front) | ✅ | `life_test` |
 | **« Faire le con »** : action toujours dispo (bouton jaune quand tu ne vises rien) qui enchaîne les danses (assis : celles du haut du corps). Les collègues qui voient rigolent, sont gênés ou **s'y mettent aussi** (c'est contagieux) ; 5 danseurs ensemble = **FLASH MOB** (+30 €). Petite prime si on rit et que le chef ne voit pas ; s'il voit : confiance −2. Les collègues ont aussi leurs **lubies** (ils dansent tout seuls, au poste ou debout) mais se dégonflent si le chef regarde | ✅ | `company_test` (rires, contagion, flash mob, chef qui voit) |
 | Physique Jolt : chaises roulantes, piles de cartons qui s'écroulent, papiers glissants, tasses qui cassent, sons selon matériau et force | ✅ | test e2e (tour stable au repos, s'effondre si on la pousse, bruit « crash ») |
 | Personnages 3D animés (procédural : marche calée sur la distance, assis, frappe, porter, accroupi, regard, 15 émotions, trébucher, chute, relevé) | ✅ | rendus + simulation (personne ne traverse le sol) |
@@ -72,6 +75,7 @@ Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 ![Danses débiles](docs/shots/company_silly_lineup.jpg)
 ![Flash mob](docs/shots/company_phone_dance.jpg)
 ![Démarches et manies](docs/shots/mouvements.gif)
+![Réactions](docs/shots/reactions.gif)
 
 ## Rendu réaliste (Paramètres → Graphismes → Qualité)
 
@@ -155,6 +159,7 @@ godot --headless --path . res://tests/pdg_test.tscn              # visite du PDG
 godot --headless --path . res://tests/physics_test.tscn          # physique cartoon
 godot --headless --path . res://tests/brawl_test.tscn            # pousser, claque, roulade, plongeon, lancer, balayer
 godot --headless --path . res://tests/company_test.tscn          # aile Sud, 55 collègues, services, danses débiles, flash mob
+godot --headless --path . res://tests/life_test.tscn             # saluts, tope là, danse du couloir, « le chef ! », sieste, sursaut
 godot --headless --path . res://tests/sim_day.tscn -- --secs=300 --scale=4   # journée simulée
 tools/mp_test.sh 170                                             # serveur + 3 clients bots
 tools/master_test.sh                                             # serveur maître

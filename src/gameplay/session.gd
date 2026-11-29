@@ -2009,6 +2009,11 @@ func social_actions(actor: Character, target: Character) -> Array:
 		return out
 	var b: CoworkerBrain = brains.get(target.id)
 	out.append({"id": "chat", "label": "Discuter avec " + target.nick, "time": 2.0})
+	if b and (can_startle(actor, target)):
+		out.append({"id": "startle", "label": "Faire sursauter %s%s" % [target.nick, " (il dort !)" if target.humanoid.emote == "sleep_desk" else " (par derrière)"],
+			"time": 0.0, "sus": 0.3, "prank": true})
+	if b:
+		out.append({"id": "high_five", "label": "Tope là !", "time": 0.0})
 	# physical comedy (always risky: it is recorded and witnesses talk)
 	out.append({"id": "shove", "label": "Pousser", "time": 0.0, "sus": 0.4})
 	out.append({"id": "shove_hard", "label": "Pousser fort", "time": 0.0, "sus": 0.7, "prank": true})
@@ -2039,12 +2044,29 @@ func _witnessed_by(b: CoworkerBrain, actor_id: String) -> bool:
 
 func perform_social(actor: Character, target: Character, act: String, params: Dictionary) -> Dictionary:
 	var b: CoworkerBrain = brains.get(target.id)
-	if b:
+	if b and act != "startle":   # a jump scare only works if they did not turn around first
 		b.talked_to(actor)
 	var aff := relations.get_aff(target.id, actor.id)
 	if act in ["shove", "shove_hard", "slap", "trip_up"]:
 		return _physical(actor, target, act)
 	match act:
+		"startle":
+			if not can_startle(actor, target):
+				return {"ok": false, "msg": "Il te voit venir ! Passe derrière lui."}
+			return _startle(actor, target)
+		"high_five":
+			if aff > -0.1 and rng.randf() < 0.55 + aff and not target.is_down():
+				high_five(actor, target)
+				relations.change(target.id, actor.id, 0.03)
+			else:
+				# left hanging
+				actor.do_emote("high_five", 1.2)
+				target.do_emote("shrug", 1.5)
+				npc_say(target, barks.pick("left_hanging"), "neutral")
+				get_tree().create_timer(1.1).timeout.connect(func():
+					if is_instance_valid(actor):
+						actor.do_emote("facepalm", 1.6))
+				game_event("left_hanging", {"actor": actor.id, "target": target.id})
 		"chat":
 			var key := actor.id + ">" + target.id
 			if now() - float(_chat_t.get(key, -999.0)) > 45.0:
@@ -2234,7 +2256,7 @@ func act_description(act: Dictionary) -> String:
 		"slam_door": "claquer les portes", "throw": "lancer des objets", "kick_chair": "jouer avec les chaises", "vandalism": "renverser une poubelle",
 		"confetti_trap": "piéger un tiroir", "banana_trap": "poser une peau de banane", "trip": "faire tomber quelqu'un", "slacking": "tirer au flanc",
 		"break": "casser quelque chose", "radio": "mettre la radio à fond", "rumor": "répandre des rumeurs",
-		"assault": "bousculer et malmener ses collègues"}.get(k, "faire une bêtise")
+		"assault": "bousculer et malmener ses collègues", "startle": "faire peur aux collègues"}.get(k, "faire une bêtise")
 	return "On vous soupçonne de : %s (%s)." % [txt, world.zone_name(String(act.get("zone", "")))]
 
 
@@ -2764,6 +2786,73 @@ func self_actions(actor: Character) -> Array:
 	if not in_meeting(actor) and actor.held == null:
 		out.append({"id": "silly", "label": "Faire le con : %s" % String(Humanoid.SILLY[next_silly(actor)][0]), "self": true, "sus": 0.0})
 	return out
+
+
+# ------------------------------------------------------------------ high fives, jump scares
+## Two characters high-five: they face each other, slap hands with a clap.
+func high_five(a: Character, b: Character) -> void:
+	for x in [a, b]:
+		var other: Character = b if x == a else a
+		if x.seated_on == null and not x.is_player:
+			x.stop()
+		x.face_towards(other.global_position, 1.4, false)
+		x.look_at_point(other.eye_position())
+		x.do_emote("high_five", 1.1)
+	npc_say(a if not a.is_player else b, barks.pick("high_five"), "laugh")
+	get_tree().create_timer(0.42).timeout.connect(func():
+		if is_instance_valid(a) and is_instance_valid(b):
+			SoundFx.play_at("flick", (a.eye_position() + b.eye_position()) * 0.5 + Vector3(0, 0.4, 0), 55.0, 0.8))
+	game_event("high_five", {"a": a.id, "b": b.id})
+
+
+## Sneaking up from behind (or on someone asleep at their desk).
+func can_startle(actor: Character, target: Character) -> bool:
+	if target.is_down() or target.is_director() or Game.time() < float(target.get_meta("startled_until", 0.0)):
+		return false
+	if target.humanoid.emote == "sleep_desk":
+		return true
+	var to := actor.global_position - target.global_position
+	to.y = 0.0
+	if to.length() < 0.05:
+		return false
+	var looking := Perception.view_dir(target)
+	return looking.dot(to.normalized()) < -0.25
+
+
+func _startle(actor: Character, target: Character) -> Dictionary:
+	target.set_meta("startled_until", Game.time() + 6.0)
+	var b: CoworkerBrain = brains.get(target.id)
+	var was_asleep: bool = target.humanoid.emote == "sleep_desk"
+	if b and b.slacking:
+		b.slacking = false
+		target.set_meta("slacking", false)
+	target.do_emote("startle", 1.5)
+	npc_say(target, barks.pick("woke_up" if was_asleep else "startled"), "panic")
+	emit_sound(target.eye_position(), 60.0, "boing", actor.id, "", "laugh")
+	if target.held:
+		target.drop_held(Vector3(0, 2.5, 0))
+	relations.change(target.id, actor.id, -0.03 if not was_asleep else -0.01)
+	if b:
+		b.mem.add_grievance(actor.id, 0.05)
+		get_tree().create_timer(1.5).timeout.connect(func():
+			if is_instance_valid(target) and is_instance_valid(actor):
+				target.look_at_point(actor.eye_position())
+				target.do_emote("fist_shake" if rng.randf() < 0.5 else "laugh", 1.4))
+	var laughers := 0
+	for id in brains:
+		var o: Character = characters[id]
+		if o == target or o.is_down() or o.global_position.distance_to(target.global_position) > 8.0:
+			continue
+		if Perception.visibility(world, o, target, 170.0, 8.0) > 0.08 and rng.randf() < 0.6:
+			laughers += 1
+			brains[id].react_to("laugh", "silly_laugh" if rng.randf() < 0.3 else "", "laugh", 1.8, target.eye_position())
+	record_act(actor, "startle", 1, target.global_position, target.id, "")   # victim reacts after the jump (above)
+	var key := "startle_paid_" + target.id
+	if actor.id in human_ids and now() - float(actor.get_meta(key, -999.0)) > 90.0:
+		actor.set_meta(key, now())
+		prank_reward(actor.id, 4 + laughers * 2 + (4 if was_asleep else 0), "faire sursauter %s" % target.nick)
+	game_event("startle", {"actor": actor.id, "target": target.id, "asleep": was_asleep, "laughs": laughers})
+	return {"ok": true}
 
 
 # ------------------------------------------------------------------ silly dances ("faire le con")

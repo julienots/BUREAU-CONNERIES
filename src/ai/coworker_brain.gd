@@ -75,6 +75,7 @@ func _think(dt: float) -> void:
 	if _notice_t <= 0.0:
 		_notice_t = 1.0
 		_notice_humans()
+		_life()
 	_run_state(dt)
 
 
@@ -194,6 +195,8 @@ func _run_state(dt: float) -> void:
 			_st_go_zone_generic("cantine" if c.dept != "" else "break", 40.0, "drink")
 		"silly":
 			_st_silly()
+		"phone_walk":
+			_st_phone_walk()
 		"go_zone":
 			_st_go_zone_generic(data.zone, float(data.get("dur", 20.0)), String(data.get("emote", "")))
 		"investigate":
@@ -229,10 +232,13 @@ func _st_work() -> void:
 		return
 	match step:
 		0:
-			c.go_to(d.seat + d.facing * -0.35)
+			c.go_to(d.seat + d.facing * -0.35, data.get("rush", false))
 			step = 1
 		1:
 			if c.arrived(0.7):
+				if data.get("rush", false):
+					data.rush = false
+					_say_cat("fake_busy", "embarrassed")
 				var chair: Prop = s.world.ent(d.chair_id)
 				if chair == null or not chair.is_available() or chair.global_position.distance_to(d.seat) > 1.6 or chair.held_by:
 					_say_cat("victim_chair", "angry")
@@ -276,13 +282,21 @@ func _st_work() -> void:
 			if not slacking and rng.randf() < float(t.get("laziness", 0.3)) * 0.01 and not s.boss_near(c.global_position, 9.0):
 				slacking = true
 				c.set_meta("slacking", true)
-				c.do_emote("sleep" if rng.randf() < 0.5 else "phone", 30.0)
+				# after lunch the lazy ones fall asleep on their keyboard
+				var coma: bool = s.day.minutes > 13 * 60 + 20 and s.day.minutes < 15 * 60 + 30 and rng.randf() < 0.4 + float(t.get("laziness", 0.3)) * 0.6
+				c.do_emote("sleep_desk" if coma else ("sleep" if rng.randf() < 0.5 else "phone"), 30.0)
 				c.humanoid.typing = false
 				s.npc_minor_infraction(c, "slacking")
 			elif slacking and (s.boss_near(c.global_position, 6.0) and rng.randf() < 0.5 or rng.randf() < 0.02):
 				slacking = false
 				c.set_meta("slacking", false)
-				c.do_emote("", 0.0)
+				if c.humanoid.emote == "sleep_desk" and s.boss_near(c.global_position, 6.0):
+					wake_up_startled()
+				else:
+					c.do_emote("", 0.0)
+			elif slacking and c.humanoid.emote == "sleep_desk" and rng.randf() < 0.06:
+				c.flash_alert("Zzz", Color(0.7, 0.85, 1.0), 2.0)
+				SoundFx.play_at("snore", c.eye_position(), 30.0, rng.randf_range(0.85, 1.15))
 			if not slacking:
 				c.humanoid.typing = not it_down
 				c.productivity = minf(100.0, c.productivity + 0.02)
@@ -321,7 +335,9 @@ func _desk_life(d: Dictionary) -> void:
 					s.set_device_state(ph)
 					s.emit_sound(ph.interact_point(), 22.0, "phone_pickup", "", ph.ent_id())
 					c.do_emote("phone", 7.0)
-					_say_cat("phone_call", "neutral"))
+					_say_cat("phone_call", "neutral")
+					if rng.randf() < 0.4 and state == "work":
+						_switch("phone_walk", {"until": s.now() + rng.randf_range(14.0, 26.0)}))
 
 
 func _check_desk_pranks() -> void:
@@ -430,10 +446,25 @@ func _st_poi(kind: String, dur: float, what: String) -> void:
 func _st_chat() -> void:
 	match step:
 		0:
-			var others: Array = s.npc_ids().filter(func(x): return x != c.id)
-			others.append("player")
-			var friend: String = s.relations.best_friend(c.id, others)
-			if rng.randf() < 0.3:
+			# talk to people around (not across the whole building): join a conversation going on
+			# nearby, else the best friend within reach, sometimes anyone close
+			var others: Array = []
+			var group := ""
+			for id in s.characters:
+				var o: Character = s.characters[id]
+				if id == c.id or o.is_director() or o.role == "visitor" or o.is_down():
+					continue
+				var dd := o.global_position.distance_to(c.global_position)
+				if dd < 15.0:
+					others.append(id)
+					var ob: CoworkerBrain = s.brains.get(id)
+					if group == "" and dd < 9.0 and ob and ob.state == "chat" and ob.step == 2 and s.relations.get_aff(c.id, id) > -0.2:
+						group = id
+			if others.is_empty():
+				_switch("wander")
+				return
+			var friend: String = group if group != "" and rng.randf() < 0.7 else s.relations.best_friend(c.id, others)
+			if rng.randf() < 0.25:
 				friend = others[rng.randi() % others.size()]
 			var fc: Character = s.characters.get(friend)
 			if fc == null or fc.is_down():
@@ -472,6 +503,9 @@ func _st_chat() -> void:
 				var fb: CoworkerBrain = s.brains.get(data.friend)
 				if fb and fb.state in ["work", "idle", "chat", "coffee"] and rng.randf() < 0.6:
 					fb.reply_chat(c)
+			elif rng.randf() < 0.08 and Game.time() > c.emote_until:
+				# listening: nodding, laughing at the joke, or facepalming
+				c.do_emote(["nod", "nod", "laugh", "shrug", "facepalm"][rng.randi() % 5], 1.2)
 			if timer <= 0.0:
 				needs.social = 0.0
 				s.relations.change(c.id, data.friend, 0.03)
@@ -590,6 +624,203 @@ func _st_go_zone_generic(zone: String, dur: float, emote: String) -> void:
 				_say_cat("chat", "laugh")
 			if timer <= 0.0 or (state == "lunch" and not s.day.lunch_active):
 				_switch("idle")
+
+
+# ------------------------------------------------------------------ social life (every second)
+const SLACK_STATES := ["chat", "wander", "silly", "party", "phone_walk"]
+var _greeted: Dictionary = {}      # other id -> last greeting time
+var _glance_until := 0.0
+var _rush_cd := -100.0
+var _dance_cd := -100.0
+
+
+func _life() -> void:
+	if c.is_down() or state in ["report", "diversion", "meeting", "react", "investigate", "down", "wrong_meeting"]:
+		return
+	var now: float = s.now()
+	if _glance_until > 0.0 and now > _glance_until:
+		_glance_until = 0.0
+		if state != "chat":
+			c.clear_look()
+	if _boss_lookout(now):
+		return
+	var walking := c.nav_target != Vector3.INF and Vector2(c.velocity.x, c.velocity.z).length() > 0.5
+	# clumsy people trip over nothing
+	if walking and rng.randf() < float(t.get("clumsiness", 0.2)) * 0.006:
+		c.stumble("clumsy", "")
+		return
+	var me := c.global_position
+	var fwd := c.forward()
+	var best_glance: Character = null
+	var best_g := 0.0
+	for id in s.characters:
+		var o: Character = s.characters[id]
+		if o == c:
+			continue
+		var d2 := me.distance_squared_to(o.global_position)
+		if d2 > 49.0:
+			continue
+		var d := sqrt(d2)
+		# corridor dance: face to face, both walking, nobody gives way
+		if walking and d < 1.1 and now - _dance_cd > 30.0 and o.nav_target != Vector3.INF and fwd.dot(o.forward()) < -0.6 \
+				and fwd.dot((o.global_position - me).normalized()) > 0.7 and s.brains.has(id):
+			_corridor_dance(s.brains[id])
+			return
+		if d < 3.2 and now - float(_greeted.get(id, -999.0)) > 90.0 and _can_greet():
+			if _greet(o, d, now):
+				return
+		# what catches the eye: someone on the floor, running, dancing
+		var g := 0.0
+		if o.is_down():
+			g = 3.0
+		elif s.dancing(o):
+			g = 2.0
+		elif Vector2(o.velocity.x, o.velocity.z).length() > 2.6:
+			g = 1.5
+		if g > best_g:
+			best_g = g
+			best_glance = o
+	if best_glance and _glance_until == 0.0 and state in ["work", "idle", "chat", "coffee", "wander", "lunch", "go_zone"] and rng.randf() < 0.5:
+		c.look_at_point(best_glance.eye_position())
+		_glance_until = now + rng.randf_range(1.2, 2.5)
+		if best_glance.is_down() and Game.time() > c.emote_until and rng.randf() < 0.5:
+			c.do_emote("laugh" if s.relations.get_aff(c.id, best_glance.id) < 0.3 else "surprised", 1.5)
+
+
+func _can_greet() -> bool:
+	return c.seated_on == null and Game.time() > c.emote_until and state in ["wander", "go_zone", "coffee", "toilet", "printer", "idle", "lunch", "work"] \
+		and not (state == "work" and step >= 2)
+
+
+## Hello / high five with friends, a nod to the boss, a dirty look at enemies.
+func _greet(o: Character, d: float, now: float) -> bool:
+	if o.is_down() or o.role == "visitor":
+		return false
+	_greeted[o.id] = now
+	var aff: float = s.relations.get_aff(c.id, o.id)
+	if o.is_director():
+		if float(t.get("loyalty", 0.5)) > 0.55 or archetype_is(["snitch", "loyal", "intern"]):
+			c.look_at_point(o.eye_position())
+			c.do_emote("nod", 1.0)
+			_say_cat("greet_boss", "happy")
+			_glance_until = now + 1.5
+			return true
+		return false
+	var ob: CoworkerBrain = s.brains.get(o.id)
+	if aff >= 0.4 and ob and ob._can_greet() and not o.is_player and rng.randf() < 0.7:
+		ob._greeted[c.id] = now
+		s.high_five(c, o)
+		return true
+	if aff > 0.05:
+		c.look_at_point(o.eye_position())
+		c.do_emote("wave" if d > 1.5 else "nod", 1.2)
+		if rng.randf() < 0.35:
+			_say_cat("greet", "happy", {"name": o.nick})
+		_glance_until = now + 1.5
+		return true
+	if aff < -0.3:
+		c.look_at_point(o.eye_position())
+		c.do_emote("fist_shake" if float(t.get("grudge", 0.3)) > 0.55 else "suspicious", 1.4)
+		if rng.randf() < 0.5:
+			_say_cat("glare", "angry", {"name": o.nick})
+		if rng.randf() < 0.3:
+			c.flash_alert("#@!%", Color(1, 0.35, 0.2), 1.5)
+		_glance_until = now + 2.0
+		return true
+	return false
+
+
+func archetype_is(list: Array) -> bool:
+	return c.archetype in list
+
+
+## Both step aside… the same way. Twice. Then they laugh it off.
+func _corridor_dance(ob: CoworkerBrain) -> void:
+	var now: float = s.now()
+	_dance_cd = now
+	ob._dance_cd = now
+	for b in [self, ob]:
+		var bc: Character = b.c
+		var other: Character = ob.c if b == self else c
+		bc.face_dir = (other.global_position - bc.global_position).normalized()
+		bc.do_emote("sidestep", 1.6)
+		var ws := bc.walk_speed
+		bc.walk_speed = 0.05
+		s.get_tree().create_timer(1.6).timeout.connect(func():
+			if is_instance_valid(bc):
+				bc.walk_speed = ws
+				bc.face_dir = Vector3.ZERO)
+	_say_cat("corridor_dance", "embarrassed")
+	s.get_tree().create_timer(0.8).timeout.connect(func():
+		if is_instance_valid(ob) and ob.c:
+			ob._say_cat("corridor_dance", "laugh"))
+	s.game_event("corridor_dance", {"a": c.id, "b": ob.c.id})
+
+
+## Slacking when the boss shows up: "le chef !" — everybody around scatters back to their desk.
+func _boss_lookout(now: float) -> bool:
+	if not state in SLACK_STATES or now - _rush_cd < 40.0 or s.day.lunch_active or s.director == null or c.dept == "" and s.day.meeting_active:
+		return false
+	var boss: Character = s.director
+	if boss.is_down() or me_dist(boss) > 11.0 or Perception.visibility(s.world, c, boss, 170.0, 11.0) < 0.1:
+		return false
+	_say_cat("boss_alert", "panic")
+	s.game_event("boss_alert", {"by": c.id})
+	for id in s.brains:
+		var b: CoworkerBrain = s.brains[id]
+		if b != self and b.state in SLACK_STATES and b.c.global_position.distance_to(c.global_position) < 7.0 and now - b._rush_cd > 40.0:
+			b.rush_to_desk(rng.randf_range(0.2, 0.9))
+	rush_to_desk(0.0)
+	return true
+
+
+func me_dist(o: Character) -> float:
+	return c.global_position.distance_to(o.global_position)
+
+
+func rush_to_desk(delay: float) -> void:
+	_rush_cd = s.now()
+	c.do_emote("double_take", 0.9)
+	c.look_at_point(s.director.eye_position() if s.director else c.eye_position())
+	var go := func():
+		if is_instance_valid(c) and not c.is_down() and state != "report":
+			c.do_emote("", 0.0)
+			_switch("work", {"rush": true})
+	if delay <= 0.0:
+		s.get_tree().create_timer(0.9).timeout.connect(go)
+	else:
+		s.get_tree().create_timer(0.9 + delay).timeout.connect(go)
+
+
+func wake_up_startled() -> void:
+	c.do_emote("startle", 1.4)
+	_say_cat("woke_up", "panic")
+	SoundFx.play_at("boing", c.eye_position(), 45.0, 1.3)
+
+
+## On the phone, pacing around the desk and gesturing.
+func _st_phone_walk() -> void:
+	var d := _desk()
+	if d.is_empty() or s.now() > float(data.get("until", 0.0)) or s.day.meeting_active and c.dept == "":
+		c.do_emote("", 0.0)
+		_switch("work")
+		return
+	match step:
+		0:
+			c.do_emote("phone", 40.0)
+			var off := Vector3(rng.randf_range(-2.5, 2.5), 0, rng.randf_range(-2.0, 2.0))
+			c.go_to(s.world.nav_closest(d.seat + d.facing * -1.2 + off))
+			timer = 8.0
+			step = 1
+		1:
+			if c.arrived(0.6) or timer <= 0.0:
+				timer = rng.randf_range(1.5, 3.5)
+				step = 2
+				if rng.randf() < 0.4:
+					_say_cat("phone_call", "neutral" if rng.randf() < 0.6 else "angry")
+		2:
+			if timer <= 0.0:
+				step = 0
 
 
 const SILLY_WHIMS := ["chicken", "robot", "air_guitar", "disco", "headbang", "helicopter", "sneeze", "flamingo", "victory",

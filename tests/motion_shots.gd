@@ -62,6 +62,9 @@ func _ready() -> void:
 	cam.fov = 50
 	cam.position = Vector3(0, 2.3, 8.0)
 	cam.look_at(Vector3(0, 0.8, 0.3))
+	if "--life" in OS.get_cmdline_user_args():
+		await _life_gif()
+		return
 	if "--gif" in OS.get_cmdline_user_args():
 		# run with --fixed-fps 25: every frame is saved, then assembled into a GIF
 		for k in 110:
@@ -82,6 +85,37 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/motion_%d.png" % [out, k])
 		print("shot ", k)
+	get_tree().quit()
+
+
+## Reactions GIF: jump scare, double take, facepalm, a high five, the corridor dance, fist shake.
+func _life_gif() -> void:
+	for h in walkers + fidgeters:
+		h.visible = false
+	var cast: Array = Data.coworkers.slice(14, 26)
+	var specs := [["startle", -4.2, 0.0, "jump scare"], ["double_take", -2.6, 0.0, "double take"], ["facepalm", -1.0, 0.0, "facepalm"],
+		["high_five", 0.35, 90.0, "tope là"], ["high_five", 1.15, -90.0, ""], ["sidestep", 2.45, 90.0, "pardon…"], ["sidestep", 3.15, -90.0, ""],
+		["fist_shake", 4.5, 0.0, "#@!%"]]
+	var hs: Array[Humanoid] = []
+	for i in specs.size():
+		var h := Humanoid.new()
+		add_child(h)
+		h.build(cast[i].look)
+		h.position = Vector3(specs[i][1], 0, 1.0)
+		h.rotation_degrees.y = 180.0 + float(specs[i][2]) * (1.0 if specs[i][2] != 0.0 else 0.0)
+		if String(specs[i][3]) != "":
+			_label(h, specs[i][3])
+		hs.append(h)
+	for k in 120:
+		var t := float(k) / 25.0
+		for i in specs.size():
+			var cyc: float = 2.4 if specs[i][0] != "sidestep" else 1.6
+			var e: String = specs[i][0]
+			if fmod(t, cyc) < 0.04 or k == 0:
+				hs[i].emote = e
+				hs[i].emote_t = 0.0
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/l_%03d.png" % [out, k])
 	get_tree().quit()
 
 
