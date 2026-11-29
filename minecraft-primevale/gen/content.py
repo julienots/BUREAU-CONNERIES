@@ -97,6 +97,7 @@ WEAPONS = [
 # ------------------------------------------------------------------ armures
 # id, fr suffixe, en, matériau texture, objet craft, protections (casque, plastron, jambières, bottes), durabilité base, bonus fr
 ARMORS = [
+    ('bois', 'en bois', 'Wooden', 'bois', '#minecraft:planks', (1, 3, 2, 1), 6, 'Léger : Vitesse I'),
     ('sanguinite', 'de sanguinite', 'Sanguinite', 'sanguinite', 'lingot_sanguinite', (2, 6, 5, 2), 15, '+2 cœurs, Force la nuit'),
     ('orvane', "d'orvane", 'Orvane', 'orvane', 'eclat_orvane', (3, 7, 6, 3), 30, 'Respiration aquatique et Vitesse'),
     ('brasite', 'de brasite', 'Brasite', 'brasite', 'lingot_brasite', (3, 8, 6, 3), 34, 'Immunité au feu, brûle les attaquants'),

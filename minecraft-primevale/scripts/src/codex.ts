@@ -63,6 +63,7 @@ const MINERAIS: Entry[] = [
 ];
 
 const ARMURES: Entry[] = [
+  { id: "set_bois", nom: "Bois", texte: "Léger : Vitesse I. Fait avec n'importe quelles planches.", indice: "Planches." },
   { id: "set_sanguinite", nom: "Sanguinite", texte: "+2 cœurs, Force la nuit.", indice: "Lingots de sanguinite." },
   { id: "set_orvane", nom: "Orvane", texte: "Respiration aquatique et Vitesse.", indice: "Éclats d'orvane." },
   { id: "set_brasite", nom: "Brasite", texte: "Immunité au feu, brûle les attaquants.", indice: "Lingots de brasite." },

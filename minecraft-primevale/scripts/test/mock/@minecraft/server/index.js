@@ -54,6 +54,16 @@ const dimension = {
       if (perm.type.id === 'minecraft:air') blocks.delete(k); else blocks.set(k, perm);
     }
   },
+  heightRange: { min: -64, max: 320 },
+  getBlocks(vol, filter) {
+    const inc = filter?.includeTypes ?? [];
+    const out = [];
+    for (const [k, v] of blocks) {
+      const [x, y, z] = k.split(',').map(Number);
+      if (x >= vol.from.x && x <= vol.to.x && y >= vol.from.y && y <= vol.to.y && z >= vol.from.z && z <= vol.to.z && inc.includes(v.type.id)) out.push({ x, y, z });
+    }
+    return { getBlockLocationIterator: () => out[Symbol.iterator]() };
+  },
   getPlayers() { return []; }, getEntities() { return []; },
   spawnEntity(id, loc) { spawned.push(id); const e = { id, typeId: id, location: loc, isValid: true, triggerEvent() {}, getComponent() {}, teleport(p) { e.location = p; }, remove() { e.isValid = false; }, rot: { x: 0, y: 0 }, props: {}, setRotation(r) { e.rot = r; }, getRotation() { return e.rot; }, setProperty(k, v) { e.props[k] = v; }, getProperty(k) { return e.props[k]; }, get dimension() { return dimension; } }; return e; },
   getTopmostBlock(v) { return { y: 70, typeId: 'minecraft:grass_block' }; },

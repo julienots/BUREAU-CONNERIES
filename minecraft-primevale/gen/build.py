@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 14, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 15, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -528,7 +528,8 @@ def build_items():
                 'minecraft:wearable': {'slot': slot, 'protection': prot[i]},
                 'minecraft:durability': {'max_durability': dur * dmul},
                 'minecraft:enchantable': {'slot': ench, 'value': 12},
-                'minecraft:repairable': {'repair_items': [{'items': [ident(craft)], 'repair_amount': 'query.max_durability * 0.25'}]},
+                'minecraft:repairable': {'repair_items': [{'items': ['minecraft:oak_planks', 'minecraft:spruce_planks', 'minecraft:birch_planks'] if craft.startswith('#') else [ident(craft)],
+                                                           'repair_amount': 'query.max_durability * 0.25'}]},
                 'minecraft:tags': {'tags': ['minecraft:is_armor', 'minecraft:trimmable_armors']},
             }
             if aid in ('brasite', 'gorvath', 'eclipsium'):
@@ -1088,8 +1089,8 @@ def build_entities():
 def shaped(rid, pattern, key, result, count=1):
     k = {}
     for ch, it in key.items():
-        k[ch] = {'item': ident(it) if not it.startswith('minecraft:') else it}
-    first = list(k.values())[0]['item']
+        k[ch] = {'tag': it[1:]} if it.startswith('#') else {'item': ident(it) if not it.startswith('minecraft:') else it}
+    first = next((v['item'] for v in k.values() if 'item' in v), 'minecraft:oak_planks')
     wjson(f'{BP}/recipes/{rid}.json', {'format_version': '1.20.10', 'minecraft:recipe_shaped': {
         'description': {'identifier': f'pv:{rid}'}, 'tags': ['crafting_table'], 'pattern': pattern, 'key': k,
         'unlock': [{'item': first}], 'result': {'item': ident(result) if not result.startswith('minecraft:') else result, 'count': count}}})
@@ -1431,7 +1432,7 @@ def build_world():
             'minecraft:tags': {'tags': ['pv_primevale', 'animal']}}}})
     wjson(f'{RP}/biomes/primevale.client_biome.json', {'format_version': '1.21.70', 'minecraft:client_biome': {
         'description': {'identifier': 'pv:primevale'}, 'components': {
-            'minecraft:sky_color': {'sky_color': '#e8a04a'},
+            'minecraft:sky_color': {'sky_color': '#e8a04a'}, 'minecraft:biome_music': {'music_definition': 'pv_primevale'},
             'minecraft:fog_appearance': {'fog_identifier': 'pv:fog_jungle'},
             'minecraft:water_appearance': {'surface_color': '#2f9a8a'},
             'minecraft:grass_appearance': {'color': '#6e9b3f'}, 'minecraft:foliage_appearance': {'color': '#4f6b2e'}}}})
@@ -1443,6 +1444,7 @@ def build_world():
     wjson(f'{RP}/biomes/jardin_geant.client_biome.json', {'format_version': '1.21.70', 'minecraft:client_biome': {
         'description': {'identifier': 'pv:jardin_geant'}, 'components': {
             'minecraft:sky_color': {'sky_color': '#9fd8ff'}, 'minecraft:fog_appearance': {'fog_identifier': 'pv:fog_geant'},
+            'minecraft:biome_music': {'music_definition': 'pv_geant'},
             'minecraft:water_appearance': {'surface_color': '#5ab8e8'},
             'minecraft:grass_appearance': {'color': '#5fae3a'}, 'minecraft:foliage_appearance': {'color': '#4f9a2e'}}}})
     fog('fog_geant', '#cfe8c0', 0.5, 1.0)
@@ -1669,6 +1671,36 @@ def build_sky():
             '0.42 * math.sin(v.particle_age / v.particle_lifetime * 180)']}})
 
 
+MUSIC = [  # fichier, titre, où
+    ('ambre_crepuscule', 'Ambre au crépuscule', ('game', 'primevale')),
+    ('fougeres_pluie', 'Fougères sous la pluie', ('game', 'primevale')),
+    ('jardin_geants', 'Le Jardin des Géants', ('game', 'geant')),
+    ('nuit_aurore', "Nuit d'aurore", ('game', 'primevale', 'geant')),
+]
+
+
+def build_music():
+    src = os.path.join(ROOT, 'assets', 'music')
+    if not os.path.isdir(src):
+        print('(musiques absentes : lancer gen/music.py)')
+        return
+    os.makedirs(f'{RP}/sounds/music/pv', exist_ok=True)
+    entry = lambda f, v=0.35: {'name': f'sounds/music/pv/{f}', 'stream': True, 'volume': v, 'load_on_low_memory': True, 'allow_concurrent_streaming': False}
+    for f, *_ in MUSIC:
+        shutil.copy(os.path.join(src, f + '.ogg'), f'{RP}/sounds/music/pv/{f}.ogg')
+    vanilla = json.load(open(os.path.join(HERE, 'vanilla_music_game.json')))
+    game = dict(vanilla)
+    game['sounds'] = list(vanilla['sounds']) + [entry(f) for f, _, w in MUSIC if 'game' in w]
+    defs = {'music.game': game}
+    for where in ('primevale', 'geant'):
+        defs[f'pv.music.{where}'] = {'category': 'music', 'sounds': [entry(f, 0.45) for f, _, w in MUSIC if where in w]}
+    wjson(f'{RP}/sounds/sound_definitions.json', {'format_version': '1.20.20', 'sound_definitions': defs})
+    md = json.load(open(os.path.join(HERE, 'vanilla_music_definitions.json')))
+    md['pv_primevale'] = {'event_name': 'pv.music.primevale', 'min_delay': 20, 'max_delay': 80}
+    md['pv_geant'] = {'event_name': 'pv.music.geant', 'min_delay': 20, 'max_delay': 80}
+    wjson(f'{RP}/sounds/music_definitions.json', md)
+
+
 def write_rp_indexes():
     wjson(f'{RP}/textures/terrain_texture.json', {'resource_pack_name': 'primevale', 'texture_name': 'atlas.terrain',
                                                   'padding': 8, 'num_mip_levels': 4, 'texture_data': TERRAIN})
@@ -1725,6 +1757,7 @@ def main():
     build_world()
     build_glints()
     build_sky()
+    build_music()
     manifests()
     studio_glyphs()
     write_rp_indexes()

@@ -167,6 +167,18 @@ const skyLoops = mc.calls.intervals.filter(([, t]) => t === 20).map(([f]) => f);
 for (let k = 0; k < 60; k++) { mc.calls.currentTick = k * 20; skyLoops.forEach((f) => { try { f(); } catch {} }); for (const [f] of mc.calls.timeouts.splice(0)) f(); }
 const kinds = [...new Set(mc.particles)].filter((x) => x.startsWith("pv:"));
 ok(kinds.includes("pv:etoile") && mc.blocks.size === blocksBefore, `ciel de nuit : particules ${kinds.join(", ")} ; aucun bloc modifié`);
+// 14) minerais dans une zone déjà explorée : un tronçon de pierre sans minerai Primévale en reçoit, une seule fois
+const retro = await import(T + "scripts/retrofit.js");
+const OW = { ...mc.world.getDimension(), id: "minecraft:overworld" };
+const RC = 7000;
+OW.fillBlocks(new mc.BlockVolume({ x: RC * 16, y: -60, z: RC * 16 }, { x: RC * 16 + 15, y: 200, z: RC * 16 + 15 }), mc.BlockPermutation.resolve("minecraft:stone"));
+OW.fillBlocks(new mc.BlockVolume({ x: RC * 16, y: -60, z: RC * 16 }, { x: RC * 16 + 15, y: -1, z: RC * 16 + 15 }), mc.BlockPermutation.resolve("minecraft:deepslate"));
+retro.retrofitChunkForTest(OW, RC, RC);
+const oresIn = () => { const c = {}; for (const [k, v] of mc.blocks) { const [x] = k.split(",").map(Number); if (x >= RC * 16 && x < RC * 16 + 16 && v.type.id.startsWith("pv:")) c[v.type.id] = (c[v.type.id] || 0) + 1; } return c; };
+const first = oresIn();
+retro.retrofitChunkForTest(OW, RC, RC);
+const second = oresIn();
+ok(Object.keys(first).length >= 3 && JSON.stringify(first) === JSON.stringify(second), "filons ajoutés une seule fois : " + Object.entries(first).map(([k, v]) => k.replace("pv:", "") + "=" + v).join(" "));
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

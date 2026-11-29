@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.14.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.15.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -8,14 +8,14 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (921 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (6,3 Mo, dont 5,5 Mo de musique)
 
 ## Installation
 
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.14.0 actif — blocs 52/52, objets 135/135 »** (en vert si tout est chargé, en rouge sinon).
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.15.0 actif — blocs 52/52, objets 135/135 »** (en vert si tout est chargé, en rouge sinon).
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -62,6 +62,7 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 
 | Set | Bonus |
 |---|---|
+| Bois (planches, n'importe quelle essence) | Léger : Vitesse I. Protection faible, pour bien débuter |
 | Sanguinite | +2 cœurs, Force la nuit |
 | Orvane | Respiration aquatique et Vitesse |
 | Brasite | Immunité au feu, brûle les attaquants |
@@ -233,6 +234,25 @@ L'ancien cadre en pierre d'écho fonctionne toujours.
 ![Portails et reflets](docs/portails_reflets.png)
 
 Le pack de ressources propose **7 couleurs de reflet** pour les objets et armures enchantés : ambre (par défaut), rouge, bleu, vert, doré, blanc et violet classique. Pour changer : Paramètres → Ressources globales → Primévale → l'engrenage ⚙ → choisis la couleur. La couleur s'applique à **tous** les objets enchantés, y compris ceux de Minecraft.
+
+### Minerais dans un monde déjà commencé
+
+Normalement, Minecraft ne génère les nouveaux minerais que dans les zones jamais visitées. Primévale corrige ça : autour de toi, chaque tronçon **qui ne contient encore aucun minerai Primévale** en reçoit une seule fois (sanguinite, orvane, astrite, fossiles et parfois éclipsium dans le monde normal ; brasite et cendrium dans le Nether ; néantite dans l'End).
+- Seule la pierre naturelle est remplacée (pierre, granite, diorite, andésite, ardoise des abysses, roche du Nether, pierre de l'End), jamais tes coffres ni tes blocs travaillés.
+- Le traitement est léger : 2 tronçons par seconde au maximum, autour de chaque joueur.
+
+### Musiques chill
+
+4 morceaux originaux, composés par programme pour Primévale (`gen/music.py`) :
+
+| Morceau | Ambiance | Où |
+|---|---|---|
+| Ambre au crépuscule | Piano électrique chaud, rythme lo-fi doux | Monde normal, Primévale |
+| Fougères sous la pluie | Accords mineurs, bruit de pluie | Monde normal, Primévale |
+| Le Jardin des Géants | Notes pincées sautillantes | Monde normal, monde des Géants |
+| Nuit d'aurore | Nappes rêveuses, sans batterie | Partout |
+
+Dans le monde normal, ils s'ajoutent aux musiques de Minecraft (aucune n'est retirée). Primévale et le monde des Géants ont leur propre playlist.
 
 ### Ciel et bruits
 

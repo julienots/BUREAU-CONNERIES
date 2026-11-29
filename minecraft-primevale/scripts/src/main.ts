@@ -17,6 +17,7 @@ import { GEANT_ID } from "./geant.js";
 import { registerDoor, startDoor } from "./porte.js";
 import { registerDiagnostic } from "./diagnostic.js";
 import { startCiel } from "./ciel.js";
+import { startRetrofit } from "./retrofit.js";
 import { registerSacs, startSacs } from "./sacs.js";
 import { startBirds } from "./birds.js";
 
@@ -59,6 +60,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   startGlider();
   startDoor();
   startCiel();
+  startRetrofit();
   startSystems();
   startSpecialEnchants();
   startBirds();

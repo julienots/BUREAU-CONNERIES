@@ -197,6 +197,9 @@ function setBonuses(): void {
     if (!s) continue;
     const inPv = p.dimension.id === DIM_ID;
     switch (s) {
+      case "bois":
+        keep(p, "speed");
+        break;
       case "sanguinite":
         keep(p, "health_boost", 0, 600);
         if (isNight()) keep(p, "strength");

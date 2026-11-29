@@ -152,6 +152,17 @@ for eid, d in snd.items():
         if name not in SND: errors.append(f'{eid}: son {name} inexistant dans Minecraft')
 for e in entities:
     if 'sac' not in e and 'reserve' not in e and e not in snd: warns.append(f'{e}: aucun son')
+sd = alljson.get(f'{RP}/sounds/sound_definitions.json')
+if sd:
+    for ev, d in sd['sound_definitions'].items():
+        for snd in d['sounds']:
+            n = snd['name'] if isinstance(snd, dict) else snd
+            if n.startswith('sounds/music/pv/') and not os.path.exists(f'{RP}/{n}.ogg'): errors.append(f'musique absente {n}')
+    md = alljson[f'{RP}/sounds/music_definitions.json']
+    for b in glob.glob(f'{RP}/biomes/*.json'):
+        m = alljson[b]['minecraft:client_biome']['components'].get('minecraft:biome_music')
+        if m and m['music_definition'] not in md: errors.append(f'{b}: musique {m["music_definition"]} non déclarée')
+        if m and md[m['music_definition']]['event_name'] not in sd['sound_definitions']: errors.append(f'{b}: événement musical manquant')
 print(f'{len(blocks)} blocs, {len(items)} objets, {len(entities)} créatures, {len(glob.glob(BP + "/recipes/*.json"))} recettes, '
       f'{len(glob.glob(BP + "/biomes/*.json"))} biomes, {len(glob.glob(BP + "/structures/pv/*"))} structures')
 for w in warns: print('  avert.', w)
