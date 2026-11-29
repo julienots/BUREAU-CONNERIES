@@ -15,6 +15,10 @@ static func set_quality(q: String) -> void:
 	if q != quality:
 		_cache.clear()
 		quality = q
+	var det: float = {"low": 0.55, "medium": 0.8}.get(q, 1.0)
+	if det != MeshKit.detail:
+		MeshKit.detail = det
+		MeshKit.clear_cache()
 
 
 static func pbr() -> bool:

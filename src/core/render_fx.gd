@@ -313,6 +313,8 @@ static func apply_viewport(vp: Viewport, q: String) -> void:
 	if vp == null:
 		return
 	vp.use_debanding = q != "low"
+	# switch to the simplified meshes sooner on weaker settings (pixels of error tolerated)
+	vp.mesh_lod_threshold = {"low": 6.0, "medium": 3.0, "high": 1.5}.get(q, 1.0)
 	vp.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if at_least(q, "high") else Viewport.ANISOTROPY_4X
 	match q:
 		"ultra":

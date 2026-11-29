@@ -37,6 +37,9 @@ func _sess() -> Node:
 
 
 func _process(delta: float) -> void:
+	if not kind in ["printer", "radio", "microwave", "phone"]:
+		set_process(false)   # nothing animates on its own (about 200 devices)
+		return
 	if _sess() == null or not _sess().is_authority():
 		return
 	match kind:

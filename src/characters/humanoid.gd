@@ -66,6 +66,7 @@ var _fidget_wait := 4.0
 var _seed := 0.0
 var _rng := RandomNumberGenerator.new()
 var _lod_acc := 0.0
+var _face_on := true            # faces are only animated close to the camera
 var _heli := 0.0                # helicopter dance spin (around the pelvis)
 var look: Dictionary = {}
 var face: Dictionary = {}
@@ -266,7 +267,116 @@ func build(appearance: Dictionary) -> void:
 		MeshKit.add(foot, MeshKit.loft([[0.03, 0.05, 0.043, -0.006], [-0.02, 0.049, 0.04, -0.008]], 16, 1, 0.012, 0.005), shoe_up, Vector3.ZERO)
 	for n in JOINTS:
 		_cur[n] = Vector3.ZERO
+	_batch_meshes()
 
+
+## ~70 small meshes per character -> ONE skinned mesh (one surface per material) driven by a
+## Skeleton3D whose bones mirror the joints. Moving a character then updates a single visual
+## instance instead of dozens. The joint Node3Ds stay (hands, head, accessories, face parts).
+static var _weights_pattern := PackedFloat32Array([1.0, 0.0, 0.0, 0.0])
+
+var skel: Skeleton3D
+var _bone: Dictionary = {}       # joint name -> bone index
+
+
+func _batch_meshes() -> void:
+	var skip := {}
+	for n in j.values():
+		skip[n] = true
+	for v in accessories.values():
+		skip[v] = true
+	for k in face:
+		var arr: Array = face[k] if face[k] is Array else [face[k]]
+		for x in arr:
+			skip[x] = true
+	skel = Skeleton3D.new()
+	skel.name = "Skel"
+	add_child(skel)
+	_bone.clear()
+	var rest_global := {}
+	for n in JOINTS:
+		var node: Node3D = j[n]
+		var idx := skel.add_bone(n)
+		_bone[n] = idx
+		var parent: Node = node.get_parent()
+		var pname: String = parent.name if parent != self else ""
+		if pname != "" and _bone.has(_joint_name(parent)):
+			skel.set_bone_parent(idx, _bone[_joint_name(parent)])
+			rest_global[n] = rest_global[_joint_name(parent)] * node.transform
+		else:
+			rest_global[n] = node.transform
+		skel.set_bone_rest(idx, node.transform)
+	skel.reset_bone_poses()
+	var groups := {}     # material id -> [material, cast, SurfaceTool]
+	var doomed: Array = []
+	for n in JOINTS:
+		var stack: Array = [[j[n], rest_global[n]]]
+		while not stack.is_empty():
+			var e: Array = stack.pop_back()
+			var nd: Node3D = e[0]
+			for ch in nd.get_children():
+				if skip.has(ch) or not ch is Node3D or ch.get_script() != null:
+					continue
+				var cx: Transform3D = e[1] * (ch as Node3D).transform
+				if ch is MeshInstance3D:
+					var mi := ch as MeshInstance3D
+					if mi.mesh == null or mi.material_override == null or not mi.visible or mi.get_child_count() > 0:
+						continue
+					var key := mi.material_override.get_instance_id()
+					if not groups.has(key):
+						var st := SurfaceTool.new()
+						groups[key] = [mi.material_override, mi.cast_shadow, st]
+					for si in mi.mesh.get_surface_count():
+						(groups[key][2] as SurfaceTool).append_from(_with_bone(mi.mesh, si, _bone[n]), 0, cx)
+					doomed.append(mi)
+				elif ch.get_class() == "Node3D":
+					stack.append([ch, cx])
+	for k in face:   # each eye / brow / mouth: its little parts in one mesh
+		var arr2: Array = face[k] if face[k] is Array else [face[k]]
+		for x in arr2:
+			if x is Node3D and not x is MeshInstance3D:
+				MeshKit.batch(x, {}, 0.0, true)
+	if doomed.is_empty():
+		return
+	var am := ArrayMesh.new()
+	var cast := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for key in groups:
+		(groups[key][2] as SurfaceTool).commit(am)
+		am.surface_set_material(am.get_surface_count() - 1, groups[key][0])
+		if groups[key][1] != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			cast = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var body := MeshInstance3D.new()
+	body.name = "Body"
+	body.mesh = MeshKit.with_lods(am)
+	body.cast_shadow = cast
+	skel.add_child(body)
+	body.skeleton = NodePath("..")
+	for mi in doomed:
+		mi.get_parent().remove_child(mi)
+		mi.free()
+
+
+func _joint_name(node: Node) -> String:
+	for k in j:
+		if j[k] == node:
+			return k
+	return ""
+
+
+## A copy of one mesh surface where every vertex follows bone `b` (weight 1).
+func _with_bone(m: Mesh, si: int, b: int) -> ArrayMesh:
+	var arrays := m.surface_get_arrays(si)
+	var nv: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var bones := PackedInt32Array()
+	bones.resize(nv * 4)
+	bones.fill(b)
+	while _weights_pattern.size() < nv * 4:
+		_weights_pattern.append_array(_weights_pattern)
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = _weights_pattern.slice(0, nv * 4)
+	var tmp := ArrayMesh.new()
+	tmp.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return tmp
 
 func _spring_for(n: String) -> Array:
 	if n.begins_with("hip") or n.begins_with("knee") or n.begins_with("foot"):
@@ -450,18 +560,30 @@ func set_accessory(id: String, on: bool) -> void:
 # ------------------------------------------------------------------ animation
 func _process(delta: float) -> void:
 	# far away characters animate at a lower rate (55 people on screen)
+	# animation level of detail: full rate up close, less often far away, rarely off screen
 	_lod_acc += delta
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-	if cam and _lod_acc < 0.1:
-		var d := cam.global_position.distance_squared_to(global_position)
-		if (d > 1600.0 and _lod_acc < 0.066) or (d > 625.0 and _lod_acc < 0.033):
+	if cam:
+		var gp := global_position
+		var d2 := cam.global_position.distance_squared_to(gp)
+		var period := 0.0
+		if d2 > 4.0 and not cam.is_position_in_frustum(gp + Vector3(0, 1.0, 0)):
+			period = 0.25
+		elif d2 > 1600.0:
+			period = 0.1
+		elif d2 > 625.0:
+			period = 0.066
+		elif d2 > 196.0:
+			period = 0.033
+		if _lod_acc < period:
 			return
-	delta = minf(_lod_acc, 0.1)
+		_face_on = d2 < 400.0
+	delta = minf(_lod_acc, 0.25)
 	_lod_acc = 0.0
 	_t += delta
 	_update_fidget(delta)
 	var pose := _compute_pose()
-	var steps := clampi(int(ceil(delta / 0.008)), 1, 12)
+	var steps := clampi(int(ceil(delta / 0.025)), 1, 10)
 	var h := delta / steps
 	for n in pose:
 		if n.begins_with("_"):
@@ -475,9 +597,12 @@ func _process(delta: float) -> void:
 		for i in steps:
 			v += ((target - x) * (w * w) - v * (2.0 * z * w)) * h
 			x += v * h
-		_cur[n] = x
 		_vel[n] = v
-		(j[n] as Node3D).rotation = x
+		if not x.is_equal_approx(_cur[n]):   # untouched joints cost nothing to the engine
+			(j[n] as Node3D).rotation = x
+			if skel and n != "pelvis":
+				skel.set_bone_pose_rotation(_bone[n], Quaternion.from_euler(x))
+		_cur[n] = x
 	var pel := j.pelvis as Node3D
 	var py: float = pose.get("_pelvis_y", _pelvis_base)
 	for i in steps:
@@ -499,6 +624,10 @@ func _process(delta: float) -> void:
 		_heli = 0.0 if absf(_heli) < 0.15 else _heli * maxf(0.0, 1.0 - delta * 12.0)
 	if _heli != 0.0:
 		(j.pelvis as Node3D).rotation.y += _heli
+	if skel:
+		var pn := j.pelvis as Node3D
+		skel.set_bone_pose_rotation(0, Quaternion.from_euler(pn.rotation))
+		skel.set_bone_pose_position(0, pn.position)
 	if fall < 0.1 and sit < 0.3:
 		match emote:
 			"victory":
@@ -522,7 +651,8 @@ func _process(delta: float) -> void:
 		rotation.x = a
 		position.y = off.y
 		position.z = off.z
-	_face(delta)
+	if _face_on:
+		_face(delta)
 
 
 func _compute_pose() -> Dictionary:
@@ -1258,10 +1388,18 @@ func _face(delta: float) -> void:
 	for i in 2:
 		var br: Node3D = face.brows[i]
 		var sx := -1.0 if i == 0 else 1.0
-		br.rotation.z = lerpf(br.rotation.z, -brow_rot * sx, 0.3)
-		br.position.y = lerpf(br.position.y, 0.195 + brow_y, 0.3)
-		(face.eyes[i] as Node3D).scale.y = 0.1 if blink or emote == "sleep_desk" or (fall > 0.9 and getting_up == 0.0 and emote == "sleep") else (1.5 if emote == "startle" else 1.15)
-	(face.mouth as Node3D).scale = (face.mouth as Node3D).scale.lerp(mouth_scale, 0.3)
+		var rz := lerpf(br.rotation.z, -brow_rot * sx, 0.3)
+		if absf(rz - br.rotation.z) > 0.0005:
+			br.rotation.z = rz
+		var by := lerpf(br.position.y, 0.195 + brow_y, 0.3)
+		if absf(by - br.position.y) > 0.0001:
+			br.position.y = by
+		var ey := 0.1 if blink or emote == "sleep_desk" or (fall > 0.9 and getting_up == 0.0 and emote == "sleep") else (1.5 if emote == "startle" else 1.15)
+		if (face.eyes[i] as Node3D).scale.y != ey:
+			(face.eyes[i] as Node3D).scale.y = ey
+	var ms: Vector3 = (face.mouth as Node3D).scale.lerp(mouth_scale, 0.3)
+	if not ms.is_equal_approx((face.mouth as Node3D).scale):
+		(face.mouth as Node3D).scale = ms
 
 
 func head_position() -> Vector3:

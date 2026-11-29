@@ -117,9 +117,13 @@ sous-surfacique** de la peau, trame tissée sur les vêtements, ville extérieur
   mais performances et confort tactile restent à valider sur appareil. Signé avec une clé de **debug**
   (pour le Play Store il faudra une clé de release).
 - Les chutes utilisent une bascule physique contrôlée, pas un ragdoll complet.
-- Les personnages loin de la caméra (> 25 m) sont animés moins souvent (30 puis 15 fois par seconde) pour tenir les 55 collègues.
-- **55 collègues à l'écran** : fluide en simulation sur PC (≈140 images/s sans rendu), mais **pas mesuré sur un vrai
-  téléphone**. Si ça rame : Paramètres → Jeu → « Nombre de collègues » (14 = ton équipe seule, comme avant).
+- **Performances (v0.5)**, mesurées avec `tests/perf_probe.tscn` (55 collègues, qualité basse, sans rendu, sur PC) :
+  temps CPU par image **8,7 → 4,0 ms** ; objets affichés **10 018 → 3 100** ; appels de dessin **1 037 → 723** ;
+  triangles de la scène **2,55 M → 1,2 M** (+ niveaux de détail automatiques au loin). Comment : chaque personnage est
+  un seul maillage animé par squelette (au lieu de ~70 morceaux), meubles/murs fusionnés par matériau et par carré de
+  8 m, objets fusionnés, géométrie allégée en qualité basse, animation moins fréquente pour les personnages loin ou
+  hors écran, appareils et portes moins sollicités. **Pas mesuré sur un vrai téléphone.** Si ça rame encore :
+  Paramètres → Graphismes → Qualité « Basse » et Paramètres → Jeu → « Nombre de collègues » (14 = ton équipe seule).
   En ligne, les parties gardent 14 collègues (bande passante du relais).
 - Multijoueur Internet testé avec un broker MQTT **local** (mêmes protocoles) : l'environnement de build ne peut
   pas joindre les relais publics, donc la connexion au relais public n'a pas pu être testée d'ici. Latence ≈ celle

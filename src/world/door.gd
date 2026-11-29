@@ -48,6 +48,9 @@ func interact_point() -> Vector3:
 	return global_position + global_basis.x * width * 0.5 + Vector3(0, 1.0, 0)
 
 
+var _scan_t := 0.0
+
+
 func is_open() -> bool:
 	return amount > 0.3
 
@@ -58,11 +61,16 @@ func _physics_process(delta: float) -> void:
 	if _auto_t > 0.0:
 		target = 1.0
 	elif Game.session and Game.session.is_authority():
-		for c in Game.session.characters.values():
-			if is_instance_valid(c) and c.global_position.distance_to(interact_point() - Vector3(0, 1, 0)) < 1.4 and c.wants_door():
-				_auto_t = 1.2
-				target = 1.0
-				break
+		# who walks up to the door? (checked 10 times a second, not 60)
+		_scan_t -= delta
+		if _scan_t <= 0.0:
+			_scan_t = 0.1
+			var here := interact_point() - Vector3(0, 1, 0)
+			for c in Game.session.characters.values():
+				if is_instance_valid(c) and c.global_position.distance_squared_to(here) < 1.96 and c.wants_door():
+					_auto_t = 1.2
+					target = 1.0
+					break
 	if Game.session and not Game.session.is_authority() and net_amount >= 0.0:
 		target = net_amount
 	var prev := amount

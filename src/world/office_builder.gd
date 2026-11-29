@@ -67,6 +67,7 @@ func _build(with_props: bool) -> void:
 	_skyline()
 	if with_props:
 		_props()
+	_batch_static()
 	_navigation()
 
 
@@ -713,6 +714,29 @@ func _props() -> void:
 	_spawn("trash", Vector3(15.0, 0.02, 3.0), 0, "boss")
 	_spawn("folder", Vector3(-0.9, 0.77, -10.6), 0)
 	_spawn("binder", Vector3(5.2, 1.1, 1.0), 0)
+
+
+## Thousands of static furniture/wall meshes -> one mesh per material per 8 m square.
+## Light panels (switched on/off), clock hands and screens next to devices stay separate.
+func _batch_static() -> void:
+	var skip := {}
+	for zone in w.light_meshes:
+		for m in w.light_meshes[zone]:
+			skip[m] = true
+	var clk: Dictionary = w.get_meta("clock", {})
+	for k in clk:
+		skip[clk[k]] = true
+	for e in w.interactables:
+		if e is Device and (e as Device).screen:
+			skip[(e as Device).screen] = true
+	var removed := MeshKit.batch(root, skip, 8.0)
+	# each movable object: its parts in one mesh (the sabotage-able chair seat stays apart)
+	for pr in w.props:
+		var ps := {}
+		if (pr as Prop).seat_mesh:
+			ps[(pr as Prop).seat_mesh] = true
+		removed += MeshKit.batch(pr, ps, 0.0, true)
+	w.set_meta("batched_meshes", removed)
 
 
 func _find_device(kind: String) -> Device:

@@ -14,6 +14,8 @@ func _ready() -> void:
 		if a.begins_with("--out="):
 			out = a.substr(6)
 	DirAccess.make_dir_recursive_absolute(out)
+	if "--low" in OS.get_cmdline_user_args():
+		Mats.set_quality("low")   # phone geometry detail
 	# plain studio: floor, sun, sky
 	var we := WorldEnvironment.new()
 	we.environment = Environment.new()

@@ -3,12 +3,19 @@ class_name MeshKit
 ## characters do not look like raw cubes. Meshes are cached by parameters and shared.
 
 static var _cache: Dictionary = {}
+## Geometric detail (segments, subdivisions): 1 on PC, lower on phones ("low" quality).
+static var detail := 1.0
+
+
+static func _d(n: int, minimum: int) -> int:
+	return maxi(minimum, roundi(n * detail)) if detail < 1.0 else n
 
 
 ## Box with rounded edges and corners (radius r). Smooth normals, box-projected UVs (1 unit = uv_scale).
 static func rounded_box(size: Vector3, r: float = 0.02, arc_steps: int = 3, uv_scale: float = 1.0) -> ArrayMesh:
 	r = minf(r, minf(size.x, minf(size.y, size.z)) * 0.5 - 0.0005)
 	r = maxf(r, 0.0)
+	arc_steps = _d(arc_steps, 1)
 	var key := "rbox_%s_%.4f_%d_%.3f" % [size, r, arc_steps, uv_scale]
 	if _cache.has(key):
 		return _cache[key]
@@ -92,6 +99,7 @@ static func _box_uv(p: Vector3, n: Vector3) -> Vector2:
 
 
 static func cylinder(radius: float, height: float, segments: int = 16, top_r: float = -1.0) -> CylinderMesh:
+	segments = _d(segments, 6)
 	var key := "cyl_%.3f_%.3f_%d_%.3f" % [radius, height, segments, top_r]
 	if _cache.has(key):
 		return _cache[key]
@@ -106,6 +114,7 @@ static func cylinder(radius: float, height: float, segments: int = 16, top_r: fl
 
 
 static func sphere(radius: float, segs: int = 16, height_scale: float = 1.0) -> SphereMesh:
+	segs = _d(segs, 6)
 	var key := "sph_%.3f_%d_%.3f" % [radius, segs, height_scale]
 	if _cache.has(key):
 		return _cache[key]
@@ -119,6 +128,7 @@ static func sphere(radius: float, segs: int = 16, height_scale: float = 1.0) -> 
 
 
 static func capsule(radius: float, height: float, segs: int = 12) -> CapsuleMesh:
+	segs = _d(segs, 6)
 	var key := "cap_%.3f_%.3f_%d" % [radius, height, segs]
 	if _cache.has(key):
 		return _cache[key]
@@ -132,6 +142,7 @@ static func capsule(radius: float, height: float, segs: int = 12) -> CapsuleMesh
 
 
 static func torus(inner: float, outer: float, segs: int = 16) -> TorusMesh:
+	segs = _d(segs, 6)
 	var key := "tor_%.3f_%.3f_%d" % [inner, outer, segs]
 	if _cache.has(key):
 		return _cache[key]
@@ -171,6 +182,8 @@ static func plane(size: Vector2, subdiv: int = 0) -> PlaneMesh:
 ## (sub steps per span) and both ends get rounded caps of length cap0 / cap1 (0 = flat).
 ## swap_yz turns the sweep axis into +Z (feet, shoes). Vertices are shared all round, so shading is seamless.
 static func loft(rings: Array, segs: int = 16, sub: int = 3, cap0: float = -1.0, cap1: float = -1.0, swap_yz := false) -> ArrayMesh:
+	segs = _d(segs, 6)
+	sub = _d(sub, 1)
 	var key := "loft_%s_%d_%d_%.3f_%.3f_%s" % [str(rings).hash(), segs, sub, cap0, cap1, swap_yz]
 	if _cache.has(key):
 		return _cache[key]
@@ -370,3 +383,101 @@ static func add_box(parent: Node3D, size: Vector3, mat: Material, pos := Vector3
 
 static func clear_cache() -> void:
 	_cache.clear()
+
+
+## Merges static MeshInstance3D nodes under `root` into one mesh per material (and per
+## `cell`-sized square of the floor when cell > 0, so culling still works). Cuts draw calls and
+## per-node transform updates. Never merges: nodes in `skip` (and their subtrees: screens,
+## switched lights, moving parts) and anything with a script (devices, props, doors…) or under
+## one. Plain Node3D pivots are walked through. Returns meshes removed.
+## multi = true: everything under `root` becomes ONE MeshInstance3D with one surface per
+## material (fewest nodes; used for character joints).
+static func batch(root: Node3D, skip: Dictionary, cell := 0.0, multi := false) -> int:
+	var groups := {}
+	var stack: Array = [[root, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var e: Array = stack.pop_back()
+		var n: Node3D = e[0]
+		var xf: Transform3D = e[1]
+		for ch in n.get_children():
+			if skip.has(ch) or not ch is Node3D or ch.get_script() != null:
+				continue
+			var cx: Transform3D = xf * (ch as Node3D).transform
+			if ch is MeshInstance3D:
+				var mi := ch as MeshInstance3D
+				if mi.get_child_count() > 0 or mi.mesh == null or mi.material_override == null or not mi.visible:
+					continue
+				var c := ""
+				if cell > 0.0:
+					var center: Vector3 = cx * mi.mesh.get_aabb().get_center()
+					c = "%d_%d" % [floori(center.x / cell), floori(center.z / cell)]
+				var key := "%d|%d|%d|%s" % [mi.material_override.get_instance_id(), mi.cast_shadow, mi.layers, c]
+				if not groups.has(key):
+					groups[key] = []
+				groups[key].append([mi, cx])
+			elif ch.get_class() == "Node3D":
+				stack.append([ch, cx])
+	var removed := 0
+	if multi:
+		var total := 0
+		for key in groups:
+			total += (groups[key] as Array).size()
+		if total < 2:
+			return 0
+		var am := ArrayMesh.new()
+		var cast := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for key in groups:
+			var st2 := SurfaceTool.new()
+			for it in groups[key]:
+				var m2: Mesh = (it[0] as MeshInstance3D).mesh
+				for si in m2.get_surface_count():
+					st2.append_from(m2, si, it[1])
+			st2.commit(am)
+			am.surface_set_material(am.get_surface_count() - 1, (groups[key][0][0] as MeshInstance3D).material_override)
+			if (groups[key][0][0] as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				cast = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var one := MeshInstance3D.new()
+		one.name = "Batch"
+		one.mesh = am
+		one.cast_shadow = cast
+		root.add_child(one)
+		for key in groups:
+			for it in groups[key]:
+				var mi0: MeshInstance3D = it[0]
+				mi0.get_parent().remove_child(mi0)
+				mi0.free()
+				removed += 1
+		return removed
+	for key in groups:
+		var items: Array = groups[key]
+		if items.size() < 2:
+			continue
+		var st := SurfaceTool.new()
+		for it in items:
+			var m: Mesh = (it[0] as MeshInstance3D).mesh
+			for si in m.get_surface_count():
+				st.append_from(m, si, it[1])
+		var first: MeshInstance3D = items[0][0]
+		var merged := MeshInstance3D.new()
+		merged.name = "Batch"
+		merged.mesh = with_lods(st.commit()) if cell > 0.0 else st.commit()
+		merged.material_override = first.material_override
+		merged.cast_shadow = first.cast_shadow
+		merged.layers = first.layers
+		root.add_child(merged)
+		for it in items:
+			var mi: MeshInstance3D = it[0]
+			mi.get_parent().remove_child(mi)
+			mi.free()
+			removed += 1
+	return removed
+
+
+## Same mesh with automatic levels of detail (simplified versions the renderer picks for
+## far away objects; meshoptimizer, native). Keeps materials and skinning.
+static func with_lods(am: ArrayMesh) -> Mesh:
+	var im := ImporterMesh.new()
+	for i in am.get_surface_count():
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, am.surface_get_arrays(i), [], {}, am.surface_get_material(i))
+	im.generate_lods(25.0, 60.0, [])
+	return im.get_mesh()

@@ -146,6 +146,8 @@ func _run() -> void:
 	s.boss_brain._switch("office")
 	var marcel_d := s.world.desk_of("marcel")
 	s.brains["marcel"]._switch("go_zone", {"zone": "break", "dur": 120.0})
+	if s.characters["marcel"].seated_on:   # teleporting someone seated leaves them on the chair
+		s.characters["marcel"].stand_up()
 	s.characters["marcel"].global_position = s.world.nav_closest(Vector3(16, 0, -10))
 	await tp(marcel_d.seat + marcel_d.facing * -0.3)
 	s.director.global_position = s.world.nav_closest(marcel_d.seat + marcel_d.facing * -3.5)
