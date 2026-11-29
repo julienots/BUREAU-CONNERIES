@@ -503,9 +503,45 @@ func _unstick(delta: float) -> void:
 		velocity = Vector3.ZERO
 
 
+## Walking style from personality and build (cosmetic, same on every peer).
+func pick_gait() -> String:
+	if role == "director" or role == "visitor":
+		return "stiff" if role == "visitor" else "normal"
+	if is_player:
+		return "normal"
+	if float(appearance.get("build", 1.0)) >= 1.24:
+		return "waddle"
+	match archetype:
+		"intern", "naive":
+			return "bouncy"
+		"opportunist", "gossip":
+			return "swagger"
+		"lazy":
+			return "waddle"
+		"serious", "snitch":
+			return "stiff"
+		"coward":
+			return "sneaky"
+	return "normal"
+
+
+var _gait_set := false
+var _prev_yaw := 0.0
+var _prev_hspeed := 0.0
+
+
 func _anim(delta: float, moved: float) -> void:
 	var hspeed := moved / maxf(delta, 0.0001)
-	var stride := lerpf(0.68, 1.05, clampf((hspeed - 2.0) / 1.5, 0, 1))
+	if not _gait_set:
+		_gait_set = true
+		humanoid.gait = pick_gait()
+		_prev_yaw = rotation.y
+	var dt := maxf(delta, 0.0001)
+	humanoid.turn_rate = lerpf(humanoid.turn_rate, angle_difference(_prev_yaw, rotation.y) / dt, clampf(delta * 8.0, 0.0, 1.0))
+	humanoid.accel = lerpf(humanoid.accel, clampf((hspeed - _prev_hspeed) / dt, -12.0, 12.0), clampf(delta * 6.0, 0.0, 1.0))
+	_prev_yaw = rotation.y
+	_prev_hspeed = hspeed
+	var stride := lerpf(0.68 * float(Humanoid.GAITS.get(humanoid.gait, Humanoid.GAITS.normal).stride), 1.05, clampf((hspeed - 2.0) / 1.5, 0, 1))
 	var prev := humanoid.phase
 	humanoid.phase += moved / stride * PI
 	if floor(prev / PI) != floor(humanoid.phase / PI) and hspeed > 0.3:

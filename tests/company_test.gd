@@ -101,11 +101,11 @@ func _run() -> void:
 	h.emote_t = 1.0
 	for i in 10:
 		h._process(0.05)
-	check("helicopter spins the whole body", absf(h.rotation.y) > 0.2, str(h.rotation.y))
+	check("helicopter spins the whole body", absf(h._heli) > 0.2, str(h._heli))
 	h.emote = ""
 	for i in 40:
 		h._process(0.05)
-	check("spin settles back when the dance ends", absf(h.rotation.y) < 0.01, str(h.rotation.y))
+	check("spin settles back when the dance ends", absf(h._heli) < 0.01 and h.rotation.y == 0.0, str(h._heli))
 	h.queue_free()
 	# --- the player's action: offered, cycles, makes people laugh, pays when the boss doesn't see
 	s.boss_brain.set_physics_process(false)

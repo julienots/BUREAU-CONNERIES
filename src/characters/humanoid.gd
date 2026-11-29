@@ -29,7 +29,44 @@ const SILLY := {
 ## Silly dances that only move the upper body (can be done sitting at the desk).
 const SILLY_SEATED := ["air_guitar", "headbang", "jazz_hands", "robot", "yawn_xxl", "sneeze"]
 
+## Walking styles (personality). stride: step length factor, bounce: vertical bob, arm: arm swing,
+## sway: side-to-side hip roll, twist: hip/shoulder counter-rotation, lean: + chest out / - hunched,
+## knee: knee lift, elbow: extra elbow bend, splay: toes out.
+const GAITS := {
+	"normal": {"stride": 1.0, "bounce": 1.0, "arm": 1.0, "sway": 1.0, "twist": 1.0, "lean": 0.0, "knee": 1.0, "elbow": 0.15, "splay": 0.05},
+	"bouncy": {"stride": 1.05, "bounce": 3.0, "arm": 1.5, "sway": 0.6, "twist": 0.8, "lean": 0.04, "knee": 1.6, "elbow": 0.5, "splay": 0.0},
+	"swagger": {"stride": 1.1, "bounce": 1.3, "arm": 1.7, "sway": 1.6, "twist": 2.4, "lean": 0.1, "knee": 1.0, "elbow": 0.1, "splay": 0.12},
+	"waddle": {"stride": 0.62, "bounce": 0.5, "arm": 0.45, "sway": 4.5, "twist": 0.3, "lean": 0.06, "knee": 0.45, "elbow": 0.0, "splay": 0.4},
+	"stiff": {"stride": 0.92, "bounce": 0.3, "arm": 0.3, "sway": 0.25, "twist": 0.15, "lean": 0.03, "knee": 0.6, "elbow": 0.0, "splay": 0.0},
+	"sneaky": {"stride": 0.75, "bounce": 0.5, "arm": 0.25, "sway": 0.8, "twist": 0.5, "lean": -0.28, "knee": 1.5, "elbow": 1.7, "splay": 0.0},
+}
+## Small idle habits, played now and then when standing (or sitting) still. id -> [min s, max s, seated ok]
+const FIDGETS := {
+	"scratch_head": [1.8, 3.0, true], "check_watch": [1.5, 2.2, true], "look_around": [2.5, 4.0, true],
+	"tap_foot": [2.0, 3.5, false], "pick_nose": [2.0, 3.0, true], "scratch_butt": [1.8, 2.8, false],
+	"crack_back": [1.6, 2.4, false], "pull_belt": [1.2, 1.8, false], "sniff_armpit": [2.0, 2.8, true],
+	"arms_crossed": [3.0, 6.0, false], "hands_head": [3.0, 6.0, true], "yawn": [2.0, 2.8, true],
+}
+## Spring per joint group: [angular frequency, damping ratio]. Under-damped arms and head give
+## follow-through and a little cartoon wobble; legs stay stiff so the feet do not slide.
+const SPRINGS := {"leg": [26.0, 1.0], "core": [16.0, 0.8], "head": [12.0, 0.55], "arm": [13.0, 0.6], "fore": [11.0, 0.45]}
+
 var j: Dictionary = {}          # joint name -> Node3D
+var gait := "normal"
+var turn_rate := 0.0            # rad/s, + = turning left (set by Character)
+var accel := 0.0                # m/s², forward speed change (set by Character)
+var _vel: Dictionary = {}       # joint -> angular velocity of the spring
+var _spring: Dictionary = {}    # joint -> [omega, zeta]
+var _py_vel := 0.0
+var _bank := 0.0
+var _fidget := ""
+var _fidget_t := 0.0
+var _fidget_len := 0.0
+var _fidget_wait := 4.0
+var _seed := 0.0
+var _rng := RandomNumberGenerator.new()
+var _lod_acc := 0.0
+var _heli := 0.0                # helicopter dance spin (around the pelvis)
 var look: Dictionary = {}
 var face: Dictionary = {}
 var accessories: Dictionary = {}
@@ -231,7 +268,25 @@ func build(appearance: Dictionary) -> void:
 		_cur[n] = Vector3.ZERO
 
 
+func _spring_for(n: String) -> Array:
+	if n.begins_with("hip") or n.begins_with("knee") or n.begins_with("foot"):
+		return SPRINGS.leg
+	if n in ["neck", "head"]:
+		return SPRINGS.head
+	if n.begins_with("shoulder"):
+		return SPRINGS.arm
+	if n.begins_with("elbow") or n.begins_with("hand"):
+		return SPRINGS.fore
+	return SPRINGS.core
+
+
 func _joint(n: String, parent: Node3D, pos: Vector3) -> Node3D:
+	_spring[n] = _spring_for(n)
+	_vel[n] = Vector3.ZERO
+	if _seed == 0.0:
+		_rng.seed = hash(str(appearance_key()))
+		_seed = _rng.randf() * 100.0
+		_fidget_wait = _rng.randf_range(2.0, 9.0)
 	var node := Node3D.new()
 	node.name = n
 	node.position = pos
@@ -381,6 +436,10 @@ func _build_hair(head: Node3D, hair_c: Material, r: float, style: String) -> voi
 			shell.call(32.0, 10.0, -38.0)
 
 
+func appearance_key() -> String:
+	return "%s|%s|%s|%s" % [look.get("skin", ""), look.get("shirt", ""), look.get("hair", ""), get_instance_id()]
+
+
 func set_accessory(id: String, on: bool) -> void:
 	if accessories.has(id):
 		accessories[id].visible = on
@@ -390,27 +449,56 @@ func set_accessory(id: String, on: bool) -> void:
 
 # ------------------------------------------------------------------ animation
 func _process(delta: float) -> void:
+	# far away characters animate at a lower rate (55 people on screen)
+	_lod_acc += delta
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam and _lod_acc < 0.1:
+		var d := cam.global_position.distance_squared_to(global_position)
+		if (d > 1600.0 and _lod_acc < 0.066) or (d > 625.0 and _lod_acc < 0.033):
+			return
+	delta = minf(_lod_acc, 0.1)
+	_lod_acc = 0.0
 	_t += delta
+	_update_fidget(delta)
 	var pose := _compute_pose()
-	var k := clampf(delta * 14.0, 0.0, 1.0)
+	var steps := clampi(int(ceil(delta / 0.008)), 1, 12)
+	var h := delta / steps
 	for n in pose:
 		if n.begins_with("_"):
 			continue
 		var target: Vector3 = pose[n]
-		_cur[n] = (_cur[n] as Vector3).lerp(target, k)
-		(j[n] as Node3D).rotation = _cur[n]
+		var sp: Array = _spring.get(n, SPRINGS.core)
+		var w: float = sp[0]
+		var z: float = sp[1]
+		var x: Vector3 = _cur[n]
+		var v: Vector3 = _vel.get(n, Vector3.ZERO)
+		for i in steps:
+			v += ((target - x) * (w * w) - v * (2.0 * z * w)) * h
+			x += v * h
+		_cur[n] = x
+		_vel[n] = v
+		(j[n] as Node3D).rotation = x
+	var pel := j.pelvis as Node3D
 	var py: float = pose.get("_pelvis_y", _pelvis_base)
-	(j.pelvis as Node3D).position.y = lerpf((j.pelvis as Node3D).position.y, py, k)
-	(j.pelvis as Node3D).position.z = lerpf((j.pelvis as Node3D).position.z, float(pose.get("_pelvis_z", 0.0)), k)
+	for i in steps:
+		_py_vel += ((py - pel.position.y) * 400.0 - _py_vel * (2.0 * (0.45 if gait == "bouncy" else 0.75) * 20.0)) * h
+		pel.position.y += _py_vel * h
+	pel.position.z = lerpf(pel.position.z, float(pose.get("_pelvis_z", 0.0)), clampf(delta * 14.0, 0.0, 1.0))
+	# lean into turns (whole body, pivoting on the feet)
+	var bank_t := clampf(turn_rate * 0.045 * clampf(speed / 1.8, 0.0, 1.0), -0.22, 0.22) if fall < 0.05 and sit < 0.3 else 0.0
+	_bank = lerpf(_bank, bank_t, clampf(delta * 6.0, 0.0, 1.0))
+	rotation.z = _bank
 	# falling: whole body pivots around the feet
 	rotation.x = fall * PI * 0.5 * fall_dir + spin
 	position.y = fall * 0.12 + absf(sin(spin * 0.5)) * 0.6
 	position.z = 0.0
 	# whole-body silliness: helicopter spin, victory jumps
 	if emote == "helicopter" and fall < 0.1:
-		rotation.y = wrapf(rotation.y + delta * minf(emote_t * 6.0, 14.0), -PI, PI)
-	elif rotation.y != 0.0:
-		rotation.y = 0.0 if absf(rotation.y) < 0.15 else rotation.y * maxf(0.0, 1.0 - delta * 12.0)
+		_heli = wrapf(_heli + delta * minf(emote_t * 6.0, 14.0), -PI, PI)
+	elif _heli != 0.0:
+		_heli = 0.0 if absf(_heli) < 0.15 else _heli * maxf(0.0, 1.0 - delta * 12.0)
+	if _heli != 0.0:
+		(j.pelvis as Node3D).rotation.y += _heli
 	if fall < 0.1 and sit < 0.3:
 		match emote:
 			"victory":
@@ -442,24 +530,79 @@ func _compute_pose() -> Dictionary:
 	var amp := lerpf(0.42, 0.78, run) * walk
 	var s := sin(phase)
 	var c := cos(phase)
+	var g: Dictionary = GAITS.get(gait, GAITS.normal)
+	var gw := walk * (1.0 - run * 0.6)        # personality fades a bit when running
 	# --- locomotion
-	p.hip_l = Vector3(amp * s, 0, 0)
-	p.hip_r = Vector3(-amp * s, 0, 0)
-	p.knee_l = Vector3(-(0.08 + lerpf(0.7, 1.3, run) * maxf(0.0, c)) * walk, 0, 0)
-	p.knee_r = Vector3(-(0.08 + lerpf(0.7, 1.3, run) * maxf(0.0, -c)) * walk, 0, 0)
-	p.foot_l = Vector3(-(p.hip_l.x + p.knee_l.x) * 0.5, 0, 0)
-	p.foot_r = Vector3(-(p.hip_r.x + p.knee_r.x) * 0.5, 0, 0)
-	p.shoulder_l = Vector3(-amp * 0.8 * s, 0, -0.08)
-	p.shoulder_r = Vector3(amp * 0.8 * s, 0, 0.08)
-	p.elbow_l = Vector3(0.15 + run * 1.1 + walk * 0.15, 0, 0)
-	p.elbow_r = Vector3(0.15 + run * 1.1 + walk * 0.15, 0, 0)
-	p.spine = Vector3(-0.05 * walk - 0.18 * run, 0.12 * amp * s, 0)
-	p.chest = Vector3(0, -0.1 * amp * s, 0)
-	p._pelvis_y = _pelvis_base - 0.035 * absf(s) * walk - 0.04 * run
+	var knee_lift := lerpf(0.7 * float(g.knee), 1.3, run)
+	var splay := float(g.splay) * (1.0 - sit)
+	p.hip_l = Vector3(amp * s, splay, 0)
+	p.hip_r = Vector3(-amp * s, -splay, 0)
+	p.knee_l = Vector3(-(0.08 + knee_lift * maxf(0.0, c)) * walk, 0, 0)
+	p.knee_r = Vector3(-(0.08 + knee_lift * maxf(0.0, -c)) * walk, 0, 0)
+	# feet: keep the sole flat, then push off with the toes when the leg is behind
+	p.foot_l = Vector3(-(p.hip_l.x + p.knee_l.x) * 0.5 + 0.35 * walk * maxf(0.0, -s) * maxf(0.0, -c), 0, 0)
+	p.foot_r = Vector3(-(p.hip_r.x + p.knee_r.x) * 0.5 + 0.35 * walk * maxf(0.0, s) * maxf(0.0, c), 0, 0)
+	var arm := amp * 0.8 * lerpf(float(g.arm), 1.4, run)
+	p.shoulder_l = Vector3(-arm * s, 0, -0.08)
+	p.shoulder_r = Vector3(arm * s, 0, 0.08)
+	# elbows bend more on the forward swing (follow-through)
+	var eb := 0.15 + run * 1.1 + gw * float(g.elbow) + walk * 0.12
+	p.elbow_l = Vector3(eb + 0.3 * walk * maxf(0.0, -s), 0, 0)
+	p.elbow_r = Vector3(eb + 0.3 * walk * maxf(0.0, s), 0, 0)
+	# hips twist with the leading leg, shoulders counter-rotate, the hips rock side to side
+	var tw := float(g.twist) * gw
+	p.pelvis = Vector3(0, -0.1 * tw * amp * s, 0.035 * float(g.sway) * gw * s)
+	p.spine = Vector3(-0.05 * walk - 0.22 * run + float(g.lean) * gw, 0.12 * amp * s * (0.6 + tw * 0.4), -p.pelvis.z * 0.45)
+	p.chest = Vector3(0, -0.1 * amp * s * (0.6 + tw * 0.6), 0)
+	if gait == "swagger":
+		p.shoulder_l.z -= 0.12 * gw * (1.0 + s)
+		p.shoulder_r.z += 0.12 * gw * (1.0 - s)
+	elif gait == "sneaky":
+		p.shoulder_l = Vector3(0.55 - arm * s * 0.3, 0, -0.15)
+		p.shoulder_r = Vector3(0.55 + arm * s * 0.3, 0, 0.15)
+	# leaning into acceleration / braking
+	p.spine.x -= clampf(accel * 0.06, -0.2, 0.25)
+	# vertical bob: lowest with the legs apart, highest when they pass each other
+	p._pelvis_y = _pelvis_base - 0.035 * float(g.bounce) * absf(s) * walk - 0.04 * run
+	if gait == "bouncy" and walk > 0.1:
+		p._pelvis_y += 0.05 * gw * (1.0 - absf(s))
+	# cartoon running styles
+	if run > 0.3:
+		var r := (run - 0.3) / 0.7
+		match gait:
+			"sneaky":   # panic run: arms flailing over the head
+				p.shoulder_l = p.shoulder_l.lerp(Vector3(2.7 + sin(_t * 17.0) * 0.5, 0, -0.5), r)
+				p.shoulder_r = p.shoulder_r.lerp(Vector3(2.7 + cos(_t * 17.0) * 0.5, 0, 0.5), r)
+				p.elbow_l = p.elbow_l.lerp(Vector3(0.3, 0, 0), r)
+				p.elbow_r = p.elbow_r.lerp(Vector3(0.3, 0, 0), r)
+			"waddle":   # penguin: arms out, flapping
+				p.shoulder_l = p.shoulder_l.lerp(Vector3(0.2, 0, -0.9 - absf(s) * 0.4), r)
+				p.shoulder_r = p.shoulder_r.lerp(Vector3(0.2, 0, 0.9 + absf(s) * 0.4), r)
+				p.elbow_l = p.elbow_l.lerp(Vector3(0.1, 0, 0), r)
+				p.elbow_r = p.elbow_r.lerp(Vector3(0.1, 0, 0), r)
+			"bouncy":   # high knees
+				p.hip_l.x += 0.35 * r * maxf(0.0, s)
+				p.hip_r.x += 0.35 * r * maxf(0.0, -s)
+	# head stays level and looks ahead while the body twists and rocks
+	p.neck = Vector3(0, -(p.spine.y + p.chest.y + p.pelvis.y) * 0.75, -(p.pelvis.z + p.spine.z) * 0.6)
 	# idle breathing + posture
-	var breathe := sin(_t * 1.8) * 0.02
+	var breathe := sin(_t * 1.8 + _seed) * 0.02
 	p.chest.x += breathe - posture * 0.04
-	p.neck = Vector3(posture * -0.05, 0, 0)
+	p.neck.x += posture * -0.05
+	# standing still: slow weight shift from one leg to the other
+	var still := (1.0 - clampf(speed / 0.4, 0.0, 1.0)) * (1.0 - sit) * (1.0 - crouch)
+	if still > 0.0 and gait != "stiff":
+		var ws := sin(_t * 0.42 + _seed)
+		p.pelvis.z += ws * 0.035 * still
+		p.spine.z -= ws * 0.03 * still
+		p.hip_l.z -= ws * 0.03 * still
+		p.hip_r.z -= ws * 0.03 * still
+		p.knee_l.x -= maxf(0.0, ws) * 0.18 * still
+		p.knee_r.x -= maxf(0.0, -ws) * 0.18 * still
+		p.hip_l.x += maxf(0.0, ws) * 0.09 * still
+		p.hip_r.x += maxf(0.0, -ws) * 0.09 * still
+		if gait == "bouncy":
+			p._pelvis_y = float(p._pelvis_y) + absf(sin(_t * 2.6)) * 0.015 * still
 	if posture > 0.5 and walk > 0.1 and not carrying:
 		# director: hands behind the back while walking
 		p.shoulder_l = Vector3(-0.35, 0, -0.25)
@@ -520,9 +663,18 @@ func _compute_pose() -> Dictionary:
 		p.spine.x -= 0.25
 		p.neck.x += 0.3
 	if talking > 0.0 and emote == "" and not typing and not carrying and sit < 0.5:
-		p.shoulder_r.x += 0.4 + sin(_t * 5.0) * 0.25
+		# talking with the hands (both, out of sync) and nodding
+		p.shoulder_r.x += 0.4 + sin(_t * 5.0 + _seed) * 0.25
 		p.elbow_r.x += 0.6 + sin(_t * 4.0) * 0.3
 		p.shoulder_r.z += 0.2
+		p.shoulder_l.x += 0.25 + sin(_t * 3.3 + 1.0) * 0.2
+		p.elbow_l.x += 0.5 + sin(_t * 2.7) * 0.25
+		p.shoulder_l.z -= 0.15
+		p.neck.x += sin(_t * 3.1) * 0.06
+		p.neck.z += sin(_t * 1.7) * 0.05
+	# --- idle habits
+	if _fidget != "" and emote == "":
+		_apply_fidget(p)
 	# --- look at
 	if look_target != Vector3.INF and fall < 0.1:
 		var to := global_transform.affine_inverse() * look_target
@@ -553,15 +705,123 @@ func _compute_pose() -> Dictionary:
 		p.neck = p.neck.lerp(Vector3(0.3 * -fall_dir, sin(_t * 2) * 0.3, 0), f)
 	if getting_up > 0.0:
 		# kneel-and-push transition
-		var g := sin(getting_up * PI)
-		p.hip_l.x += 1.4 * g
-		p.knee_l.x -= 1.8 * g
-		p.hip_r.x += 0.4 * g
-		p.knee_r.x -= 1.2 * g
-		p.spine.x -= 0.6 * g
-		p.shoulder_l.x += 0.8 * g
-		p.shoulder_r.x += 0.8 * g
+		var gu := sin(getting_up * PI)
+		p.hip_l.x += 1.4 * gu
+		p.knee_l.x -= 1.8 * gu
+		p.hip_r.x += 0.4 * gu
+		p.knee_r.x -= 1.2 * gu
+		p.spine.x -= 0.6 * gu
+		p.shoulder_l.x += 0.8 * gu
+		p.shoulder_r.x += 0.8 * gu
 	return p
+
+
+func _can_fidget() -> bool:
+	return emote == "" and speed < 0.2 and not typing and not carrying and not busy and crouch < 0.05 and fall < 0.05 \
+		and talking <= 0.0 and roll <= 0.0 and stumble <= 0.0 and getting_up <= 0.0 and (sit < 0.05 or sit > 0.95)
+
+
+func _update_fidget(delta: float) -> void:
+	if _fidget != "":
+		_fidget_t += delta
+		if _fidget_t > _fidget_len or not _can_fidget():
+			_fidget = ""
+			_fidget_wait = _rng.randf_range(4.0, 12.0)
+		return
+	if not _can_fidget():
+		_fidget_wait = maxf(_fidget_wait, 1.5)
+		return
+	_fidget_wait -= delta
+	if _fidget_wait > 0.0:
+		return
+	var options: Array = []
+	for k in FIDGETS:
+		if sit < 0.5 or FIDGETS[k][2]:
+			options.append(k)
+	if posture > 0.5:   # the boss is too proud for most of these
+		options = options.filter(func(k): return k in ["check_watch", "look_around", "arms_crossed", "pull_belt", "scratch_head"])
+	_fidget = options[_rng.randi() % options.size()]
+	_fidget_t = 0.0
+	_fidget_len = _rng.randf_range(float(FIDGETS[_fidget][0]), float(FIDGETS[_fidget][1]))
+
+
+## Idle habits. The envelope k eases in and out so they blend with the rest of the pose.
+func _apply_fidget(p: Dictionary) -> void:
+	var t := _fidget_t
+	var k := clampf(minf(t / 0.35, (_fidget_len - t) / 0.35), 0.0, 1.0)
+	var standing := sit < 0.5
+	match _fidget:
+		"scratch_head":
+			p.shoulder_r = p.shoulder_r.lerp(Vector3(2.2, 0, 0.7), k)
+			p.elbow_r = p.elbow_r.lerp(Vector3(2.2 + sin(_t * 18.0) * 0.15, 0, -0.6), k)
+			p.neck.z += 0.15 * k
+			p.neck.x -= 0.15 * k
+		"check_watch":
+			p.shoulder_l = p.shoulder_l.lerp(Vector3(1.0, 0, -0.1), k)
+			p.elbow_l = p.elbow_l.lerp(Vector3(1.6, 0, 0.9), k)
+			p.neck.x -= 0.5 * k
+			p.neck.y += 0.25 * k
+		"look_around":
+			p.neck.y += sin(t * 1.6) * 0.9 * k
+			p.head.x += sin(t * 2.3) * 0.12 * k
+			p.chest.y += sin(t * 1.6) * 0.15 * k
+		"tap_foot":
+			p.foot_r.x += (-0.35 + absf(sin(_t * 9.0)) * 0.35) * k
+			p.hip_r.x += 0.12 * k
+			p.shoulder_l = p.shoulder_l.lerp(Vector3(0.9, 0, -0.1), k)
+			p.shoulder_r = p.shoulder_r.lerp(Vector3(0.9, 0, 0.1), k)
+			p.elbow_l = p.elbow_l.lerp(Vector3(2.0, 0, 0.9), k)
+			p.elbow_r = p.elbow_r.lerp(Vector3(2.0, 0, -0.9), k)
+		"pick_nose":
+			p.shoulder_r = p.shoulder_r.lerp(Vector3(1.95, 0, -0.05), k)
+			p.elbow_r = p.elbow_r.lerp(Vector3(2.7 + sin(_t * 14.0) * 0.06, 0, -0.35), k)
+			p.neck.x -= 0.15 * k
+			p.neck.y += sin(_t * 0.9) * 0.3 * k   # making sure nobody is looking
+		"scratch_butt":
+			p.shoulder_r = p.shoulder_r.lerp(Vector3(-0.55, 0, 0.35), k)
+			p.elbow_r = p.elbow_r.lerp(Vector3(0.6 + sin(_t * 16.0) * 0.25, 0, -0.2), k)
+			p.spine.y -= 0.2 * k
+			p.pelvis.z += sin(_t * 8.0) * 0.03 * k
+		"crack_back":
+			p.shoulder_l = p.shoulder_l.lerp(Vector3(-0.4, 0, -0.55), k)
+			p.shoulder_r = p.shoulder_r.lerp(Vector3(-0.4, 0, 0.55), k)
+			p.elbow_l = p.elbow_l.lerp(Vector3(1.3, 0, 0), k)
+			p.elbow_r = p.elbow_r.lerp(Vector3(1.3, 0, 0), k)
+			p.spine.x += 0.35 * k
+			p.neck.x += 0.45 * k
+		"pull_belt":
+			p.shoulder_l = p.shoulder_l.lerp(Vector3(0.3, 0, -0.25), k)
+			p.shoulder_r = p.shoulder_r.lerp(Vector3(0.3, 0, 0.25), k)
+			p.elbow_l = p.elbow_l.lerp(Vector3(1.1, 0, 0.6), k)
+			p.elbow_r = p.elbow_r.lerp(Vector3(1.1, 0, -0.6), k)
+			if standing:
+				p._pelvis_y = float(p._pelvis_y) + maxf(0.0, sin(t * 7.0)) * 0.05 * k
+		"sniff_armpit":
+			p.shoulder_l = p.shoulder_l.lerp(Vector3(0.6, 0, -1.9), k)
+			p.elbow_l = p.elbow_l.lerp(Vector3(1.6, 0, 0.0), k)
+			p.chest.z -= 0.12 * k
+			p.neck.y += 0.95 * k
+			p.neck.z += 0.2 * k
+			p.neck.x -= 0.6 * k
+		"arms_crossed":
+			p.shoulder_l = p.shoulder_l.lerp(Vector3(0.85, 0, -0.1), k)
+			p.shoulder_r = p.shoulder_r.lerp(Vector3(0.95, 0, 0.1), k)
+			p.elbow_l = p.elbow_l.lerp(Vector3(2.0, 0, 0.95), k)
+			p.elbow_r = p.elbow_r.lerp(Vector3(2.0, 0, -0.95), k)
+			p.spine.x += 0.06 * k
+		"hands_head":
+			p.shoulder_l = p.shoulder_l.lerp(Vector3(2.6, 0, -0.75), k)
+			p.shoulder_r = p.shoulder_r.lerp(Vector3(2.6, 0, 0.75), k)
+			p.elbow_l = p.elbow_l.lerp(Vector3(2.4, 0, 0.0), k)
+			p.elbow_r = p.elbow_r.lerp(Vector3(2.4, 0, 0.0), k)
+			p.spine.x += 0.2 * k
+			p.neck.x += 0.15 * k
+		"yawn":
+			var y := sin(clampf(t / _fidget_len, 0.0, 1.0) * PI)
+			p.shoulder_r = p.shoulder_r.lerp(Vector3(1.5, 0, 0.3), y * k)
+			p.elbow_r = p.elbow_r.lerp(Vector3(2.2, 0, -0.5), y * k)
+			p.neck.x += 0.4 * y * k
+			p.spine.x += 0.12 * y * k
 
 
 func _apply_emote(p: Dictionary) -> void:
@@ -744,7 +1004,7 @@ func _apply_silly(p: Dictionary, t: float, et: float) -> void:
 			if et < 1.2:
 				var w := et / 1.2                     # wind-up: head tips back, breath in
 				p.spine.x += 0.45 * w
-				p.neck.x = -0.6 * w + sin(t * 30.0) * 0.03 * w
+				p.neck.x = 0.6 * w + sin(t * 30.0) * 0.03 * w
 				p.shoulder_r = Vector3(1.6 * w, 0, 0.2)
 				p.elbow_r = Vector3(2.0 * w, 0, -0.4)
 				p.shoulder_l = Vector3(0.3, 0, -0.5 * w)
@@ -752,7 +1012,7 @@ func _apply_silly(p: Dictionary, t: float, et: float) -> void:
 				var k := clampf((et - 1.2) / 0.15, 0.0, 1.0)   # ATCHOUM: whiplash forward
 				var rec := clampf((et - 1.8) / 1.0, 0.0, 1.0)
 				p.spine.x += lerpf(0.45, -0.75, k) * (1.0 - rec)
-				p.neck.x = lerpf(-0.6, 0.6, k) * (1.0 - rec)
+				p.neck.x = lerpf(0.6, -0.7, k) * (1.0 - rec)
 				p.shoulder_l = Vector3(0.8, 0, -1.3 * (1.0 - rec))
 				p.shoulder_r = Vector3(0.8, 0, 1.3 * (1.0 - rec))
 				p.elbow_l = Vector3(0.2, 0, 0)
@@ -777,7 +1037,7 @@ func _apply_silly(p: Dictionary, t: float, et: float) -> void:
 			p.shoulder_r = Vector3(1.2 if pump > 0.0 else 2.8, 0, 0.3)
 			p.elbow_l = Vector3(0.2 if pump > 0.0 else 2.0, 0, 0)
 			p.elbow_r = Vector3(2.0 if pump > 0.0 else 0.2, 0, 0)
-			p.neck.x = -0.35
+			p.neck.x = 0.35
 			if standing:
 				var air := absf(sin(t * 7.0))
 				p.hip_l = Vector3(0.6 * air, 0, -0.1)
@@ -832,7 +1092,7 @@ func _apply_silly(p: Dictionary, t: float, et: float) -> void:
 			p.elbow_l = Vector3(2.3 - maxf(0.0, beat) * 0.6, 0, 0.9)
 			p.elbow_r = Vector3(2.3 - maxf(0.0, -beat) * 0.6, 0, -0.9)
 			p.spine.x += 0.2
-			p.neck.x = -0.45
+			p.neck.x = 0.4
 			if standing:
 				p.hip_l = Vector3(0.4, 0, -0.45)
 				p.hip_r = Vector3(0.4, 0, 0.45)
@@ -846,7 +1106,7 @@ func _apply_silly(p: Dictionary, t: float, et: float) -> void:
 			p.elbow_l = Vector3(0.6 * k, 0, 0)
 			p.elbow_r = Vector3(0.6 * k, 0, 0)
 			p.spine.x += 0.3 * k
-			p.neck.x = -0.55 * k
+			p.neck.x = 0.55 * k
 
 
 func _face(delta: float) -> void:
@@ -887,6 +1147,16 @@ func _face(delta: float) -> void:
 		"robot", "helicopter", "disco", "jazz_hands", "noodle", "flamingo":
 			mouth_scale = Vector3(1.3, 1.6, 1.0)
 			brow_y = 0.01
+	if emote == "":
+		match _fidget:
+			"sniff_armpit":
+				brow_rot = -0.35
+				mouth_scale = Vector3(0.7, 0.6, 1.0)
+			"yawn":
+				mouth_scale = Vector3(1.0, 1.0 + sin(clampf(_fidget_t / maxf(_fidget_len, 0.1), 0.0, 1.0) * PI) * 2.6, 1.0)
+			"pick_nose", "scratch_butt":
+				brow_y = 0.012
+				mouth_scale = Vector3(0.6, 1.3, 1.0)
 	if talking > 0.0 and emote == "":
 		mouth_scale.y = 1.0 + absf(sin(_t * 14.0)) * 1.4
 	for i in 2:

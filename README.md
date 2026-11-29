@@ -35,6 +35,9 @@ Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 | **Grosse entreprise** : bureau 3D procédural de 11 zones et **72 postes** — l'open space de ton équipe + une **aile Sud** (Plateau Sud : Comptabilité, Service commercial, Informatique, 48 postes, panneaux de service suspendus) et une **cantine** (mange-debout, machine à café, micro-ondes, distributeur, fontaine), reliées par trois grands passages vitrés ; ~400 objets interactifs | ✅ | `company_test` (desks, chemins vers la salle de pause depuis chaque poste) |
 | **55 collègues** : ton équipe (14) + **41 employés des autres services** (`data/staff.json`, généré par `tools/gen_staff.py`) qui ont leurs propres horaires : pas de réunion Synergie, déjeuner à la cantine, pause café au fond de l'aile Sud ; ils voient, rapportent et rigolent comme les autres. Le chef fait aussi sa ronde dans l'aile Sud | ✅ | `company_test`, journée simulée |
 | **Animations débiles** (14 danses procédurales) : danse du poulet, robot, solo de guitare imaginaire, disco, headbang, hélicoptère (tout le corps tourne), éternuement de l'apocalypse, flamant rose, danse de la victoire (sauts), gros caprice, jazz hands, danse de la nouille, gorille, bâillement XXL — visages assortis | ✅ | `company_test` (chaque danse animée sans casser le squelette) |
+| **Mouvements fluides et naturels** : chaque articulation suit un ressort amorti (les bras et la tête suivent avec un léger retard et un petit rebond, les jambes restent fermes pour que les pieds ne glissent pas) ; marche avec bassin qui tourne et se balance, épaules en contre-rotation, tête stable, poussée des orteils, coudes qui fléchissent en avant ; le corps penche dans les virages et à l'accélération ; au repos, transfert du poids d'une jambe à l'autre ; on parle avec les deux mains | ✅ | `tests/motion_shots.tscn` (captures + GIF), tous les tests |
+| **Démarches selon le caractère** : normale, sautillante (stagiaire, naïf), frimeuse (opportuniste, commère), dandinante en pingouin (flemmard, costauds), raide (sérieux, balance), en douce, voûté, les mains devant (trouillard). En courant : le trouillard court en panique les bras en l'air, le pingouin bat des ailes, le sautillant lève les genoux | ✅ | captures |
+| **Petites manies au repos** (12) : se gratter la tête, regarder sa montre, regarder autour, taper du pied, **se curer le nez** (en vérifiant que personne ne regarde), **se gratter les fesses**, **renifler son aisselle**, se craquer le dos, remonter sa ceinture, bras croisés, mains derrière la tête, bâiller — debout ou assis, le chef garde les plus dignes | ✅ | captures |
 | **« Faire le con »** : action toujours dispo (bouton jaune quand tu ne vises rien) qui enchaîne les danses (assis : celles du haut du corps). Les collègues qui voient rigolent, sont gênés ou **s'y mettent aussi** (c'est contagieux) ; 5 danseurs ensemble = **FLASH MOB** (+30 €). Petite prime si on rit et que le chef ne voit pas ; s'il voit : confiance −2. Les collègues ont aussi leurs **lubies** (ils dansent tout seuls, au poste ou debout) mais se dégonflent si le chef regarde | ✅ | `company_test` (rires, contagion, flash mob, chef qui voit) |
 | Physique Jolt : chaises roulantes, piles de cartons qui s'écroulent, papiers glissants, tasses qui cassent, sons selon matériau et force | ✅ | test e2e (tour stable au repos, s'effondre si on la pousse, bruit « crash ») |
 | Personnages 3D animés (procédural : marche calée sur la distance, assis, frappe, porter, accroupi, regard, 15 émotions, trébucher, chute, relevé) | ✅ | rendus + simulation (personne ne traverse le sol) |
@@ -68,6 +71,7 @@ Manette : stick gauche/droit, A agir, X secondaire, B lâcher.
 ![Aile Sud](docs/shots/company_south_wing.jpg)
 ![Danses débiles](docs/shots/company_silly_lineup.jpg)
 ![Flash mob](docs/shots/company_phone_dance.jpg)
+![Démarches et manies](docs/shots/mouvements.gif)
 
 ## Rendu réaliste (Paramètres → Graphismes → Qualité)
 
@@ -109,6 +113,7 @@ sous-surfacique** de la peau, trame tissée sur les vêtements, ville extérieur
   mais performances et confort tactile restent à valider sur appareil. Signé avec une clé de **debug**
   (pour le Play Store il faudra une clé de release).
 - Les chutes utilisent une bascule physique contrôlée, pas un ragdoll complet.
+- Les personnages loin de la caméra (> 25 m) sont animés moins souvent (30 puis 15 fois par seconde) pour tenir les 55 collègues.
 - **55 collègues à l'écran** : fluide en simulation sur PC (≈140 images/s sans rendu), mais **pas mesuré sur un vrai
   téléphone**. Si ça rame : Paramètres → Jeu → « Nombre de collègues » (14 = ton équipe seule, comme avant).
   En ligne, les parties gardent 14 collègues (bande passante du relais).
