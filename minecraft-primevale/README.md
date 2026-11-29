@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.9.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.10.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -8,14 +8,14 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (713 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (888 Ko)
 
 ## Installation
 
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.9.0 actif »**.
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.10.0 actif »**.
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -197,6 +197,12 @@ Tiens l'objet à enchanter et touche l'autel. Le menu affiche l'objet, la puissa
 - **Météorites** (monde normal) : certaines nuits, une météorite tombe près de toi, avec traînée de feu, tonnerre et cratère. Le cratère contient de l'astrite, du magma, de l'obsidienne, parfois de l'éclipsium, et des **fragments de météore**. 4 fragments + 1 lingot d'or donnent 1 débris de netherite.
 - **Salamandre de braise** (Nether) : neutre. Ses écailles, avec une crème de magma et une fiole, donnent l'**Élixir de braise** (8 minutes de résistance au feu et de vitesse).
 - **L'End** : un minerai de **néantite**, un **Spectre du Néant** volant et hostile, et la **Perle de rappel** qui te ramène à ton lit.
+
+### Portails et couleur du reflet d'enchantement
+
+![Portails et reflets](docs/portails_reflets.png)
+
+Le pack de ressources propose **7 couleurs de reflet** pour les objets et armures enchantés : ambre (par défaut), rouge, bleu, vert, doré, blanc et violet classique. Pour changer : Paramètres → Ressources globales → Primévale → l'engrenage ⚙ → choisis la couleur. La couleur s'applique à **tous** les objets enchantés, y compris ceux de Minecraft.
 
 ### Ciel et bruits
 

@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 9, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 10, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -1475,10 +1475,52 @@ def manifests():
                    'uuid': rp_uuid, 'version': VERSION, 'min_engine_version': MIN_ENGINE},
         'modules': [{'type': 'resources', 'uuid': U('rp-res'), 'version': VERSION}],
         'dependencies': [{'uuid': bp_uuid, 'version': VERSION}],
+        'subpacks': [{'folder_name': f, 'name': n, 'memory_tier': 0} for f, n, _ in GLINTS],
         'metadata': {'authors': ['Super Essence Studio'], 'product_type': 'addon'}})
     icon = emblem(128)
     wpng(f'{BP}/pack_icon.png', icon)
     wpng(f'{RP}/pack_icon.png', icon)
+
+
+GLINTS = [  # dossier, nom affiché, couleur (r, g, b)
+    ('ambre', 'Reflet ambré (Primévale)', (255, 170, 60)),
+    ('rouge', 'Reflet rouge', (255, 70, 60)),
+    ('bleu', 'Reflet bleu', (70, 150, 255)),
+    ('vert', 'Reflet vert', (80, 240, 110)),
+    ('or', 'Reflet doré', (255, 225, 90)),
+    ('blanc', 'Reflet blanc', (235, 235, 255)),
+    ('violet', 'Reflet violet (classique)', (170, 90, 255)),
+]
+
+
+def glint_texture(color, seed):
+    """Motif de reflet dessiné par nous : bandes diagonales douces et étincelles."""
+    from PIL import Image
+    import math
+    S = 128
+    img = Image.new('RGB', (S, S))
+    px = img.load()
+    r = P.rng(seed)
+    sparks = [(r.randrange(S), r.randrange(S)) for _ in range(40)]
+    for y in range(S):
+        for x in range(S):
+            t = (x + y) / S * math.pi * 2
+            v = 0.35 + 0.3 * math.sin(t * 2) + 0.2 * math.sin(t * 5 + 1.3) + 0.15 * math.sin((x - y) / S * math.pi * 6)
+            v = max(0.0, min(1.0, v))
+            px[x, y] = tuple(int(c * v) for c in color)
+    for (sx, sy) in sparks:
+        for d in range(-2, 3):
+            for (xx, yy) in ((sx + d, sy), (sx, sy + d)):
+                px[xx % S, yy % S] = tuple(min(255, int(c * 1.0 + 60)) for c in color)
+    return img
+
+
+def build_glints():
+    for folder, name, col in GLINTS:
+        g = glint_texture(col, folder)
+        wpng(f'{RP}/subpacks/{folder}/textures/misc/enchanted_item_glint.png', g)
+        wpng(f'{RP}/subpacks/{folder}/textures/misc/enchanted_actor_glint.png', g)
+        lang(f'pv.subpack.{folder}', name)
 
 
 def write_rp_indexes():
@@ -1533,6 +1575,7 @@ def main():
     build_recipes()
     build_structures()
     build_world()
+    build_glints()
     manifests()
     studio_glyphs()
     write_rp_indexes()
