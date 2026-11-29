@@ -1,6 +1,9 @@
 // Primévale — Le Monde d'avant · Super Essence Studio
 // Point d'entrée : enregistrement de la dimension, des composants et des boucles.
-import { system, world, StartupEvent, CommandPermissionLevel, CustomCommandStatus, Player } from "@minecraft/server";
+import { system, world, StartupEvent, CommandPermissionLevel, CustomCommandStatus, Player, BlockTypes, ItemTypes } from "@minecraft/server";
+import { NB_BLOCS, NB_OBJETS, VERSION } from "./version.js";
+
+declare const console: { warn(...a: unknown[]): void };
 import { registerBlocks } from "./blocks.js";
 import { registerItems, startGlider } from "./items.js";
 import { DIM_ID, startGeneration } from "./dimension.js";
@@ -41,6 +44,9 @@ system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
 });
 
 world.afterEvents.worldLoad.subscribe(() => {
+  const nb = BlockTypes.getAll().filter((b) => b.id.startsWith("pv:")).length;
+  const ni = ItemTypes.getAll().filter((i) => i.id.startsWith("pv:")).length;
+  console.warn(`[Primévale ${VERSION}] blocs chargés ${nb}/${NB_BLOCS}, objets ${ni}/${NB_OBJETS}`);
   startGeneration();
   startPortals();
   startLife();
