@@ -107,6 +107,14 @@ for p in glob.glob(f'{BP}/entities/*.json'):
     for code in lang:
         if f'entity.{eid}.name' not in lang[code]: errors.append(f'{eid}: nom manquant ({code})')
 
+for p in glob.glob(f'{BP}/feature_rules/*.json'):
+    rid = alljson[p]['minecraft:feature_rules']['description']['identifier']
+    if rid.split(':')[1] != os.path.basename(p)[:-5]: errors.append(f'règle {os.path.basename(p)} : identifiant {rid} différent du nom de fichier')
+for p in glob.glob(f'{BP}/blocks/*.json'):
+    if 'minecraft:geometry' not in alljson[p]['minecraft:block']['components']: errors.append(f'{os.path.basename(p)} : forme (minecraft:geometry) manquante')
+for p in glob.glob(f'{BP}/biomes/*.json'):
+    c = alljson[p]['minecraft:biome']['components']
+    if 'minecraft:replace_biomes' in c and 'minecraft:multinoise_generation_rules' in c: errors.append(f'{os.path.basename(p)} : multinoise interdit sur un biome personnalisé')
 for p in glob.glob(f'{BP}/recipes/*.json'):
     s = json.dumps(alljson[p])
     for x in set(re.findall(r'"(pv:[a-z_]+)"', s)):

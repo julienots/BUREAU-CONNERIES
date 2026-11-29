@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.12.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.13.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -15,7 +15,7 @@
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.12.0 actif — blocs 52/52, objets 135/135 »** (en vert si tout est chargé, en rouge sinon).
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.13.0 actif — blocs 52/52, objets 135/135 »** (en vert si tout est chargé, en rouge sinon).
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -355,7 +355,8 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Références | Validé | 0 erreur : textures, géométries, animations, butins, recettes, noms FR/EN, composants personnalisés |
 | Formats | Validé | Composants comparés aux schémas officiels 1.26.60 |
 | Graphismes | Vérifié sur rendus | Planches d'icônes, de blocs et de créatures (`docs/`) |
-| En jeu (Minecraft) | **Non testé** | Pas de Minecraft dans l'environnement de build. Voir la liste ci-dessous |
+| **Serveur officiel 1.26.62** | **Testé** | Le serveur Bedrock de Mojang charge l'add-on sans aucune erreur de contenu : « blocs chargés 52/52 », minerais, biomes, 2 dimensions, script. Blocs posés et créatures invoquées par la console. Le test se relance avec `tools/test_serveur.sh` |
+| Pack de ressources (textures, sons) | Non testé en jeu | Le serveur ne charge pas le pack de ressources : textures et sons sont vérifiés par `gen/validate.py`, pas en jeu |
 | Identité | Partiel | Intro avec le logo en image (glyphes de police) : le mot apparaît, puis le point et « STUDIO », sur fond noir, puis le titre Primévale. Ce logo est une **reconstruction provisoire** d'après la description officielle (voir `assets/studio/LISEZMOI.md`). Il suffit de le remplacer par les fichiers d'origine puis de relancer le build |
 
 ### À tester sur appareil

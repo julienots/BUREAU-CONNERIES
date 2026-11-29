@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 12, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 13, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -94,8 +94,8 @@ def block(bid, fr, en, textures, *, sound='stone', hardness=1.5, tool='pickaxe',
     else:
         mi = {k: {'texture': v, 'render_method': render} for k, v in textures.items()}
     comps['minecraft:material_instances'] = mi
-    if geometry:
-        comps['minecraft:geometry'] = geometry
+    # format 1.26 : la forme est obligatoire, même pour un cube plein
+    comps['minecraft:geometry'] = geometry or 'minecraft:geometry.full_block'
     if light:
         comps['minecraft:light_emission'] = light
     if transparent:
@@ -388,12 +388,12 @@ def build_blocks():
     for liq, texn in [('eau', 'pv_cuve_eau'), ('seve', 'pv_seve'), ('goudron', 'pv_goudron')]:
         perms.append({'condition': f"q.block_state('pv:liquide') == '{liq}'",
                       'components': {'minecraft:material_instances': {
-                          '*': {'texture': t_side, 'render_method': 'opaque'}, 'interieur': {'texture': t_in, 'render_method': 'opaque'},
+                          '*': {'texture': t_side, 'render_method': 'blend'}, 'interieur': {'texture': t_in, 'render_method': 'blend'},
                           'liquide': {'texture': texn, 'render_method': 'blend'}}}})
     wpng(f'{RP}/textures/blocks/cuve_eau.png', P.liquid('eau', 'cuve_eau', 1))
     TERRAIN['pv_cuve_eau'] = {'textures': 'textures/blocks/cuve_eau'}
     block('cuve', 'Cuve de pierre (10 points)', 'Stone Vat (10 points)',
-          {'*': t_side, 'interieur': t_in, 'liquide': 'pv_cuve_eau'}, hardness=2.0, sound='stone', category='items',
+          {'*': t_side, 'interieur': t_in, 'liquide': 'pv_cuve_eau'}, hardness=2.0, sound='stone', category='items', render='blend',
           loot=self_loot('cuve', 'minecraft:is_pickaxe'), map_color='#5f6064',
           geometry={'identifier': 'geometry.pv.cuve', 'bone_visibility': {f'n{i}': f"q.block_state('pv:niveau') == {i}" for i in range(1, 11)}},
           states={'pv:niveau': {'values': {'min': 0, 'max': 10}}, 'pv:liquide': ['vide', 'eau', 'seve', 'goudron']}, permutations=perms,
@@ -1356,7 +1356,7 @@ def build_world():
         wjson(f'{BP}/features/ore_{fid}.json', {'format_version': '1.13.0', 'minecraft:ore_feature': {
             'description': {'identifier': f'pv:ore_{fid}'}, 'count': size, 'replace_rules': rr}})
         wjson(f'{BP}/feature_rules/ore_{fid}.json', {'format_version': '1.13.0', 'minecraft:feature_rules': {
-            'description': {'identifier': f'pv:ore_{fid}_rule', 'places_feature': f'pv:ore_{fid}'},
+            'description': {'identifier': f'pv:ore_{fid}', 'places_feature': f'pv:ore_{fid}'},
             'conditions': {'placement_pass': 'underground_pass', 'minecraft:biome_filter': [{'test': 'has_biome_tag', 'value': tag}]},
             'distribution': {'iterations': iters, 'coordinate_eval_order': 'zyx',
                              'x': {'distribution': 'uniform', 'extent': [0, 16]},
@@ -1374,9 +1374,9 @@ def build_world():
         wjson(f'{BP}/features/{fid}.json', {'format_version': '1.13.0', 'minecraft:weighted_random_feature': {
             'description': {'identifier': f'pv:{fid}'}, 'features': [[f, 1] for f in feats]}})
         wjson(f'{BP}/feature_rules/{fid}.json', {'format_version': '1.13.0', 'minecraft:feature_rules': {
-            'description': {'identifier': f'pv:{fid}_rule', 'places_feature': f'pv:{fid}'},
+            'description': {'identifier': f'pv:{fid}', 'places_feature': f'pv:{fid}'},
             'conditions': {'placement_pass': 'surface_pass', 'minecraft:biome_filter': [{'test': 'has_biome_tag', 'value': tag}]},
-            'distribution': {'iterations': iters, 'scatter_chance': {'numerator': 1, 'denominator': chance},
+            'distribution': {'iterations': iters, **({'scatter_chance': {'numerator': 1, 'denominator': chance}} if chance > 1 else {}),
                              'x': {'distribution': 'uniform', 'extent': [0, 15]}, 'y': 'query.heightmap(variable.worldx, variable.worldz)',
                              'z': {'distribution': 'uniform', 'extent': [0, 15]}}}})
     surface_struct('arbres_lanterne', ['arbre_lanterne_1', 'arbre_lanterne_2'], 'pv_lanterne', 1, 3)
@@ -1388,7 +1388,7 @@ def build_world():
             'description': {'identifier': f'pv:{fid}'}, 'places_block': blk, 'enforce_placement_rules': True,
             'enforce_survivability_rules': True, 'may_attach_to': {'bottom': attach}}})
         wjson(f'{BP}/feature_rules/{fid}.json', {'format_version': '1.13.0', 'minecraft:feature_rules': {
-            'description': {'identifier': f'pv:{fid}_rule', 'places_feature': f'pv:{fid}'},
+            'description': {'identifier': f'pv:{fid}', 'places_feature': f'pv:{fid}'},
             'conditions': {'placement_pass': 'surface_pass', 'minecraft:biome_filter': [{'test': 'has_biome_tag', 'value': tag}]},
             'distribution': {'iterations': iters, 'x': {'distribution': 'uniform', 'extent': [0, 15]},
                              'y': 'query.heightmap(variable.worldx, variable.worldz)', 'z': {'distribution': 'uniform', 'extent': [0, 15]}}}})
@@ -1406,15 +1406,13 @@ def build_world():
                                                       'sea_floor_material': 'minecraft:gravel' if not b.get('nether') else 'minecraft:netherrack',
                                                       'foundation_material': b['found'], 'mid_material': b['mid'], 'top_material': b['top'],
                                                       'sea_material': 'minecraft:water' if not b.get('nether') else 'minecraft:lava'}},
-            'minecraft:replace_biomes': {'replacements': [{'dimension': b['dim'], 'targets': b['targets'], 'amount': b['amount'],
+            'minecraft:replace_biomes': {'replacements': [{'dimension': b['dim'], 'targets': [f'minecraft:{t}' for t in b['targets']], 'amount': b['amount'],
                                                            'noise_frequency_scale': b['freq']}]},
             'minecraft:tags': {'tags': b['tags']},
         }
         if not b.get('nether'):
             comps['minecraft:overworld_height'] = {'noise_type': 'lowlands' if bid != 'foret_lanterne' else 'default'}
-        else:
-            comps['minecraft:multinoise_generation_rules'] = {'target_temperature': 0.0, 'target_humidity': 0.0,
-                                                              'target_altitude': 0.0, 'target_weirdness': 0.0, 'weight': 0.0}
+
         wjson(f'{BP}/biomes/{bid}.biome.json', {'format_version': '1.26.0', 'minecraft:biome': {
             'description': {'identifier': f'pv:{bid}'}, 'components': comps}})
         wjson(f'{RP}/biomes/{bid}.client_biome.json', {'format_version': '1.21.70', 'minecraft:client_biome': {
