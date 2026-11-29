@@ -20,7 +20,7 @@ for (const cb of mc.calls.startup) cb({
 });
 ok(reg.dims.includes("pv:primevale") && reg.dims.includes("pv:geant"), "dimensions déclarées : " + reg.dims.join(", "));
 ok(["pv:minerai", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume", "pv:garde", "pv:tourelle", "pv:collecteur", "pv:piege", "pv:autel"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
-ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir", "pv:rosee"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
+ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir", "pv:rosee", "pv:miel", "pv:engrais", "pv:planeur"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
 ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
 // 2) chargement du monde : toutes les boucles démarrent sans erreur
 for (const cb of mc.calls.subs["world.worldLoad"] || []) cb({});
@@ -138,7 +138,7 @@ for (const [k, v] of mc.blocks) {
   counts[v.type.id] = (counts[v.type.id] || 0) + 1;
   if (v.type.id !== "pv:socle") maxY = Math.max(maxY, y);
 }
-const giant = ["pv:tige_geante", "minecraft:mushroom_stem", "minecraft:oak_log", "pv:pollen", "pv:rosee"].map((id) => `${id.split(":")[1]}=${counts[id] || 0}`).join(" ");
+const giant = ["minecraft:raw_iron_block", "minecraft:raw_copper_block", "minecraft:raw_gold_block", "pv:tige_geante", "minecraft:mushroom_stem", "minecraft:oak_log", "pv:pollen", "pv:rosee"].map((id) => `${id.split(":")[1]}=${counts[id] || 0}`).join(" ");
 ok((counts["pv:tige_geante"] || 0) > 200 && maxY > 85, `monde des Géants : ${giant}, plus haut bloc y=${maxY}`);
 if (process.env.DUMP) { const out = []; for (const [k, v] of mc.blocks) { const [x, y, z] = k.split(",").map(Number); if (x >= 320 && x < 400 && z >= 320 && z < 400 && v.type.id !== "pv:socle" && y > 55) out.push([x, y, z, v.type.id]); } (await import("fs")).writeFileSync(process.env.DUMP, JSON.stringify(out)); }
 const GX = 5000;

@@ -2,7 +2,7 @@
 // Point d'entrée : enregistrement de la dimension, des composants et des boucles.
 import { system, world, StartupEvent, CommandPermissionLevel, CustomCommandStatus, Player } from "@minecraft/server";
 import { registerBlocks } from "./blocks.js";
-import { registerItems } from "./items.js";
+import { registerItems, startGlider } from "./items.js";
 import { DIM_ID, startGeneration } from "./dimension.js";
 import { startPortals } from "./portal.js";
 import { startLife } from "./life.js";
@@ -45,6 +45,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   startIntro();
   startEnchants();
   startSacs();
+  startGlider();
   startSystems();
   startSpecialEnchants();
   startBirds();

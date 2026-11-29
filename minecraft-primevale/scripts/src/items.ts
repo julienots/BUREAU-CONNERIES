@@ -1,6 +1,6 @@
 // Objets à comportement : briquet, codex, seaux, fiole, cors de boss, œufs, armes brûlantes.
 import {
-  BlockPermutation, Direction, EntityComponentTypes, ItemComponentTypes, ItemStack, Player, StartupEvent, system, Vector3, world,
+  BlockPermutation, Direction, EntityComponentTypes, EquipmentSlot, ItemComponentTypes, ItemStack, Player, StartupEvent, system, Vector3, world,
 } from "@minecraft/server";
 import { isFrame, tryIgnite } from "./portal.js";
 import { openCodex, discover } from "./codex.js";
@@ -136,6 +136,42 @@ export function registerItems(ev: StartupEvent): void {
     },
   });
 
+  r.registerCustomComponent("pv:miel", {
+    onConsume(e) {
+      e.source.addEffect("regeneration", 200, { amplifier: 1 });
+      e.source.addEffect("absorption", 2400, { amplifier: 1 });
+      e.source.addEffect("haste", 1200, { amplifier: 0 });
+    },
+  });
+
+  r.registerCustomComponent("pv:engrais", {
+    onUseOn(e) {
+      const p = e.source;
+      if (!(p instanceof Player)) return;
+      const c = e.block;
+      system.run(() => {
+        const dim = c.dimension;
+        let n = 0;
+        for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) for (let dy = -1; dy <= 1; dy++) {
+          const b = safe(() => dim.getBlock({ x: c.x + dx, y: c.y + dy, z: c.z + dz }));
+          if (!b) continue;
+          const grown = growMax(b);
+          if (grown) n++;
+          else if (b.typeId === "minecraft:grass_block" && b.above()?.isAir && Math.random() < 0.25) {
+            const flowers = ["minecraft:short_grass", "minecraft:short_grass", "minecraft:dandelion", "minecraft:poppy", "minecraft:cornflower"];
+            safe(() => b.above()?.setType(flowers[Math.floor(Math.random() * flowers.length)]));
+          } else continue;
+          safe(() => dim.spawnParticle("minecraft:crop_growth_emitter", { x: b.x + 0.5, y: b.y + 0.6, z: b.z + 0.5 }));
+        }
+        p.playSound("item.bone_meal.use");
+        p.onScreenDisplay.setActionBar(`${C.green}Engrais géant : ${n} culture${n > 1 ? "s" : ""} mûre${n > 1 ? "s" : ""} d'un coup !`);
+        consumeHeld(p, 1);
+      });
+    },
+  });
+
+  r.registerCustomComponent("pv:planeur", {});
+
   r.registerCustomComponent("pv:brulant", {
     onHitEntity(e) {
       safe(() => e.hitEntity.setOnFire(4, true));
@@ -208,4 +244,35 @@ export function hammer(p: Player, center: Vector3, tool: ItemStack | undefined, 
     const r = Math.max(2.9, size * 0.8 + depth);
     processDrops(p, { x: center.x + 0.5 + fwd.x * (depth - 1) / 2, y: center.y + 0.5, z: center.z + 0.5 + fwd.z * (depth - 1) / 2 }, tool, r);
   }
+}
+
+// cultures : état de croissance -> valeur maximale
+const GROW: Record<string, [string, number]> = {
+  "minecraft:wheat": ["growth", 7], "minecraft:carrots": ["growth", 7], "minecraft:potatoes": ["growth", 7],
+  "minecraft:beetroot": ["growth", 7], "minecraft:melon_stem": ["growth", 7], "minecraft:pumpkin_stem": ["growth", 7],
+  "minecraft:sweet_berry_bush": ["growth", 3], "minecraft:nether_wart": ["age", 3], "minecraft:torchflower_crop": ["growth", 7],
+};
+function growMax(b: import("@minecraft/server").Block): boolean {
+  const g = GROW[b.typeId];
+  if (!g) return false;
+  const cur = Number(b.permutation.getState(g[0] as never) ?? g[1]);
+  if (cur >= g[1]) return false;
+  return !!safe(() => (b.setPermutation(b.permutation.withState(g[0] as never, g[1] as never)), true));
+}
+
+// planeur : tenu en main pendant une chute, il ralentit la descente et pousse vers l'avant
+export function startGlider(): void {
+  system.runInterval(() => {
+    for (const p of world.getAllPlayers()) {
+      const it = p.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Mainhand);
+      if (it?.typeId !== "pv:planeur" || p.isOnGround || p.isInWater || p.isFlying) continue;
+      const v = p.getVelocity();
+      if (v.y > -0.15) continue;
+      p.addEffect("slow_falling", 8, { showParticles: false });
+      const d = p.getViewDirection();
+      const hs = Math.sqrt(v.x * v.x + v.z * v.z);
+      if (hs < 0.9) safe(() => p.applyKnockback({ x: d.x * 0.55, z: d.z * 0.55 }, -0.02));
+      if (system.currentTick % 40 === 0) damageHeld(p, 1);
+    }
+  }, 2);
 }

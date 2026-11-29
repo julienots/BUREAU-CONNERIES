@@ -77,6 +77,7 @@ const GUIDE: Entry[] = [
   { id: "sacs", nom: "Sacs à dos", texte: "Pose le sac au sol (9, 18 ou 27 cases), touche-le pour l'ouvrir, accroupi + touche pour le reprendre AVEC son contenu. Vide-le avant de l'améliorer à l'établi.", indice: "Cuir et ficelle." },
   { id: "portail", nom: "Le portail", texte: "Cadre fermé de pierre d'écho (8 pierres de l'abîme taillées + 1 orvane = 4). Intérieur 2 x 3 minimum. Allume-le avec le briquet d'ambre (astrite + fer).", indice: "Construis un cadre de pierre d'écho." },
   { id: "geant", nom: "Le monde des Géants", texte: "Une dimension parallèle où tout est immense : herbe de 20 blocs, fleurs de 40, champignons, arbres colossaux, cailloux et gouttes de rosée. Cadre en briques de lierre (8 pierres moussues + 1 poudre d'os = 8), allumé au briquet d'ambre.", indice: "Construis un cadre en briques de lierre." },
+  { id: "pv:miel_titan", nom: "Trésors des Géants", texte: "Pépites géantes : boules de fer, cuivre ou or brut (parfois un cœur de diamant). Miel titanesque (abeille) : 12 de faim, régénération, absorption II. Engrais géant (pollen + 2 poudres d'os = 4) : mûrit toutes les cultures à 3 blocs. Planeur de coccinelle (3 élytres, 2 bâtons, 1 ficelle) : tiens-le en tombant pour planer.", indice: "Monde des Géants." },
   { id: "primevale", nom: "Primévale", texte: "Un monde figé avant les premiers hommes : 6 biomes, volcans, récifs, toundra. Repasse le portail pour rentrer.", indice: "Traverse le portail." },
   { id: "cuve", nom: "La cuve de 10 points", texte: "Seau = 2 points, fiole/bouteille = 1 point. Eau, sève ou goudron, sans mélange. La pluie la remplit. L'eau arrose les cultures autour (rayon 4).", indice: "Pierre taillée en U (7)." },
   { id: "station", nom: "Station d'ambre", texte: "Tiens un fragment de fossile, garde 1 ambre sur toi : un œuf naît. Pose l'œuf : le bébé naît (déjà dressé chez les espèces qui se dressent).", indice: "3 ambres, 5 lingots d'ossidrite, 1 établi." },
@@ -114,7 +115,7 @@ const ALIAS: Record<string, string> = {
   "pv:lingot_brasite": "pv:minerai_brasite", "pv:cendrium": "pv:minerai_cendrium", "pv:ambre": "pv:minerai_ambre",
   "pv:ossidrite_brute": "pv:minerai_ossidrite", "pv:minerai_eclipsium_primitif": "pv:minerai_eclipsium",
   "pv:fragment_eclipsium": "pv:minerai_eclipsium", "pv:corbeau": "pv:hirondelle", "pv:mouette": "pv:hirondelle",
-  "pv:bourse_reserve": "reserve", "pv:brique_lierre": "geant", "pv:pollen_dore": "geant", "pv:goutte_rosee": "geant", "pv:autel_arcanes": "autel", "pv:lanterne_garde": "systemes", "pv:tourelle_ambre": "systemes",
+  "pv:bourse_reserve": "reserve", "pv:engrais_geant": "pv:miel_titan", "pv:planeur": "pv:miel_titan", "pv:elytre_coccinelle": "pv:miel_titan", "pv:brique_lierre": "geant", "pv:pollen_dore": "geant", "pv:goutte_rosee": "geant", "pv:autel_arcanes": "autel", "pv:lanterne_garde": "systemes", "pv:tourelle_ambre": "systemes",
   "pv:collecteur": "systemes", "pv:piege_pics": "systemes", "pv:neantite": "pv:minerai_neantite", "pv:perle_rappel": "pv:minerai_neantite", "pv:sac_cuir": "sacs", "pv:sac_renforce": "sacs", "pv:sac_primeval": "sacs", "pv:lingot_eclipsium": "pv:minerai_eclipsium", "pv:enclume_runique": "enchantement", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
 };
 

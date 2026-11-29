@@ -91,6 +91,14 @@ export function giantObjects(sx: number, sz: number): Box[] {
     const st = ["minecraft:stone", "minecraft:andesite", "minecraft:cobblestone", "minecraft:diorite"][Math.floor(R() * 4)];
     sphere(x, g, z, rad, st, undefined, 0.7);
   }
+  // pépite géante : boule de minerai brut (fer, cuivre, or), parfois un cœur de diamant
+  if (R() < 0.12) {
+    const x = bx + 4 + Math.floor(R() * 8), z = bz + 4 + Math.floor(R() * 8), g = ground(x, z), rad = 2 + Math.floor(R() * 3);
+    const v = R();
+    const ore = v < 0.5 ? "minecraft:raw_iron_block" : v < 0.8 ? "minecraft:raw_copper_block" : "minecraft:raw_gold_block";
+    sphere(x, g + 1, z, rad, ore, undefined, 0.8);
+    if (R() < 0.25) out.push([x, g + 1, z, x, g + 1, z, "minecraft:diamond_ore"]);
+  }
   // goutte de rosée
   if (R() < 0.18) {
     const x = bx + 3 + Math.floor(R() * 10), z = bz + 3 + Math.floor(R() * 10), g = ground(x, z), rad = 2 + Math.floor(R() * 2);

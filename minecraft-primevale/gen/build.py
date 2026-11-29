@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 8, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 9, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -595,6 +595,16 @@ def build_items():
     item('goutte_rosee', 'Goutte de rosée géante', 'Giant Dewdrop', tex_item('goutte_rosee', P.item('gem', 'eau')), {
         'minecraft:food': {'nutrition': 2, 'saturation_modifier': 0.5, 'can_always_eat': True},
         'minecraft:use_animation': 'drink', 'minecraft:use_modifiers': {'use_duration': 1.2, 'movement_modifier': 0.35}, 'pv:rosee': {}}, stack=16)
+    # trésors du monde des Géants
+    item('miel_titan', 'Miel titanesque', 'Titan Honey', tex_item('miel_titan', P.item('bottle', 'fer', 'bois', 'astrite')), {
+        'minecraft:food': {'nutrition': 12, 'saturation_modifier': 1.4, 'can_always_eat': True, 'using_converts_to': 'minecraft:glass_bottle'},
+        'minecraft:use_animation': 'drink', 'minecraft:use_modifiers': {'use_duration': 1.6, 'movement_modifier': 0.35},
+        'minecraft:rarity': 'rare', 'pv:miel': {}}, category='equipment', group='minecraft:itemGroup.name.miscFood', stack=16)
+    item('engrais_geant', 'Engrais géant', 'Giant Fertilizer', tex_item('engrais_geant', P.item('raw', 'astrite')),
+         {'pv:engrais': {}, 'minecraft:rarity': 'uncommon'}, stack=64)
+    item('planeur', 'Planeur de coccinelle', 'Ladybug Glider', tex_item('planeur', P.item('feather', 'sanguinite', 'bois')),
+         {'pv:planeur': {}, 'minecraft:hand_equipped': True, 'minecraft:rarity': 'rare', 'minecraft:durability': {'max_durability': 400}},
+         category='equipment', stack=1)
     # nourriture
     for iid, fr, en, mask, mat, nut, sat in K.FOODS:
         item(iid, fr, en, tex_item(iid, P.item(mask, mat)), {
@@ -1079,6 +1089,8 @@ def build_recipes():
     shaped('perle_rappel', [' N ', 'NEN', ' N '], {'N': 'neantite', 'E': 'minecraft:ender_pearl'}, 'perle_rappel', 2)
     shapeless('debris_meteore', ['fragment_meteore', 'fragment_meteore', 'fragment_meteore', 'fragment_meteore', 'minecraft:gold_ingot'], 'minecraft:netherite_scrap')
     shaped('brique_lierre', ['MMM', 'MOM', 'MMM'], {'M': 'minecraft:mossy_cobblestone', 'O': 'minecraft:bone_meal'}, 'brique_lierre', 8)
+    shapeless('engrais_geant', ['pollen_dore', 'minecraft:bone_meal', 'minecraft:bone_meal'], 'engrais_geant', 4)
+    shaped('planeur', ['EEE', 'SFS'], {'E': 'elytre_coccinelle', 'S': 'minecraft:stick', 'F': 'minecraft:string'}, 'planeur')
     shapeless('pollen_lumiere', ['pollen_dore', 'pollen_dore', 'minecraft:glass_bottle'], 'minecraft:glowstone_dust', 4)
     shapeless('elixir_braise', ['minecraft:glass_bottle', 'ecaille_salamandre', 'minecraft:magma_cream'], 'elixir_braise')
     shaped('briquet_ambre', ['A ', ' I'], {'A': 'astrite', 'I': 'minecraft:iron_ingot'}, 'briquet_ambre')

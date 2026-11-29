@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.8.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.9.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -8,14 +8,14 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (708 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (713 Ko)
 
 ## Installation
 
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.8.0 actif »**.
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.9.0 actif »**.
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -125,6 +125,15 @@ C'est un monde parallèle où **tout est immense** et où tu as l'air minuscule.
 | Araignée colossale | Hostile, surtout la nuit |
 
 - **Ressources** : pollen doré (il donne de la poudre lumineuse) et gouttes de rosée (à boire : régénération et respiration aquatique).
+
+**Pourquoi y aller : des trésors qu'on ne trouve que là-bas**
+
+| Trésor | Où | Utilité |
+|---|---|---|
+| **Pépites géantes** | Boules de 2 à 4 blocs de rayon posées au sol | Blocs de **fer brut**, de **cuivre brut** ou d'**or brut** (9 minerais chacun), parfois avec un **cœur de diamant**. C'est une mine à ciel ouvert |
+| **Miel titanesque** | Laissé par l'abeille titanesque | La meilleure nourriture de l'add-on : 12 points de faim, Régénération II, Absorption II (2 min), Célérité |
+| **Engrais géant** | 1 pollen doré + 2 poudres d'os = 4 | Fait mûrir d'un coup toutes les cultures à 3 blocs (blé, carottes, pommes de terre, betteraves, baies, verrues du Nether…). Fait pousser herbe et fleurs |
+| **Planeur de coccinelle** | 3 élytres de coccinelle, 2 bâtons et 1 ficelle | Tiens-le en main en tombant : tu planes et tu avances. Idéal depuis une fleur ou un arbre géant |
 
 Bedrock ne permet pas de rapetisser le joueur sans modifier le fichier du joueur de Minecraft, ce qui casserait d'autres add-ons. L'effet « tu es petit » vient donc de l'échelle du décor et des créatures.
 

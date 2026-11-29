@@ -288,7 +288,7 @@ MOBS.update({
         colors={'base': '#1a1a1a', 'belly': '#222222', 'head': '#141414', 'leg': '#0e0e0e', 'accent': '#d02a1e', 'horn': '#111111', 'eye': '#ffffff', 'pattern': '#111111'},
         pattern='spots', profile='mount', health=50, speed=0.24, size=(2.8, 2.0), home='geant',
         food=['minecraft:sugar', 'pv:pollen_dore'], tame=['pv:pollen_dore'], seat=2.3,
-        loot=[('pollen_dore', 1, 2)], egg=('#d02a1e', '#111111')),
+        loot=[('pollen_dore', 1, 2), ('elytre_coccinelle', 1, 2)], egg=('#d02a1e', '#111111')),
     'escargot_geant': dict(fr='Escargot géant', en='Giant Snail', rig=lambda: M.snail('escargot_geant', 2.4),
         colors={'base': '#a89a7a', 'belly': '#c8bc9a', 'head': '#a89a7a', 'leg': '#8a7a5a', 'accent': '#8a5a34', 'horn': '#6b5a3a', 'glow': '#c46d12', 'eye': '#111111'},
         profile='giant', health=80, speed=0.12, damage=4, size=(2.6, 3.0), home='geant',
@@ -301,7 +301,7 @@ MOBS.update({
     'abeille_titan': dict(fr='Abeille titanesque', en='Titan Bee', rig=lambda: M.flyer('abeille_titan', 2.2, beak=False, wing=12),
         colors={'base': '#f2c040', 'belly': '#1a1a1a', 'head': '#1a1a1a', 'leg': '#1a1a1a', 'accent': '#1a1a1a', 'wing': '#e8f4ff', 'eye': '#111111', 'pattern': '#1a1a1a'},
         pattern='stripes', profile='flyer_neutral', health=30, speed=0.3, damage=6, size=(2.0, 1.6), home='geant',
-        loot=[('minecraft:honeycomb', 1, 3), ('pollen_dore', 1, 2)], egg=('#f2c040', '#1a1a1a')),
+        loot=[('miel_titan', 1, 2), ('minecraft:honeycomb', 1, 3), ('pollen_dore', 1, 2)], egg=('#f2c040', '#1a1a1a')),
     'chouette': dict(fr='Chouette des bois', en='Wood Owl', rig=lambda: M.flyer('chouette', 0.8, beak=False, wing=9),
         colors={'base': '#8a6a4a', 'belly': '#e0c8a0', 'head': '#7a5a3a', 'leg': '#c8a040', 'accent': '#5a4030', 'wing': '#6b5038', 'eye': '#f2c040', 'pattern': '#5a4030'},
         pattern='spots', profile='ambient_flyer', health=8, speed=0.3, size=(0.6, 0.7), home='overworld',
@@ -318,6 +318,7 @@ SOUNDS.update({
 MATERIALS += [
     ('pollen_dore', 'Pollen doré', 'Golden Pollen', 'raw', 'astrite'),
     ('goutte_rosee', 'Goutte de rosée géante', 'Giant Dewdrop', 'gem', 'eau'),
+    ('elytre_coccinelle', 'Élytre de coccinelle', 'Ladybug Elytron', 'scale', 'sanguinite'),
 ]
 
 EGGS = ['cornebrume', 'colossaure', 'griffe_vive', 'pteronce', 'laineux', 'pique_dos', 'moussard']
