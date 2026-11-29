@@ -83,4 +83,6 @@ export const Direction = E({ Up: 'Up', Down: 'Down', North: 'North', South: 'Sou
 export const CommandPermissionLevel = E({});
 export const CustomCommandStatus = E({});
 export const EntityDamageCause = E({});
+export const EntityInitializationCause = E({ Spawned: 'Spawned', Born: 'Born', Event: 'Event', Loaded: 'Loaded' });
+export class EnchantmentTypes { static getAll() { return []; } }
 export const ItemLockMode = E({ slot: 'slot', inventory: 'inventory' });

@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 6, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 7, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -141,7 +141,7 @@ def self_loot(bid, tool=None):
 
 def ore_textures():
     bases = {'stone': P.stone('stone_base'), 'deepslate': P.deepslate('ds_base'),
-             'netherrack': P.netherrack('nr_base'), 'roche': P.stone('roche_base', 'roche_p')}
+             'netherrack': P.netherrack('nr_base'), 'roche': P.stone('roche_base', 'roche_p'), 'endstone': P.endstone('es_base')}
     return bases
 
 
@@ -151,7 +151,7 @@ def build_blocks():
     for oid, fr, en, mat, base, drop, dim in K.ORES:
         img = P.ore(bases[base], mat, oid, clusters=6 if base != 'netherrack' else 7)
         t = tex_block(oid, img)
-        gem = drop in ('eclat_orvane', 'astrite', 'cendrium', 'ambre', 'fragment_eclipsium')
+        gem = drop in ('eclat_orvane', 'astrite', 'cendrium', 'ambre', 'fragment_eclipsium', 'neantite')
         mx = 1 if gem else 2
         ultra = mat == 'eclipsium'
         if ultra:
@@ -164,10 +164,10 @@ def build_blocks():
             loot = f'loot_tables/pv/blocks/{oid}.json'
         else:
             loot = loot_block(oid, [(drop, 1, mx, 'minecraft:is_pickaxe')])
-        hard = {'stone': 3.0, 'deepslate': 4.5, 'netherrack': 2.0, 'roche': 3.5}[base] * (6 if ultra else 1)
+        hard = {'stone': 3.0, 'deepslate': 4.5, 'netherrack': 2.0, 'roche': 3.5, 'endstone': 4.0}[base] * (6 if ultra else 1)
         block(oid, fr, en, t, hardness=hard, loot=loot, sound='deepslate' if base == 'deepslate' else 'nether_gold_ore' if base == 'netherrack' else 'stone',
-              map_color={'stone': '#707070', 'deepslate': '#454545', 'netherrack': '#6f1f1f', 'roche': '#6b5644'}[base],
-              light=13 if ultra else 3 if mat in ('astrite', 'ambre', 'brasite') else 0, group='minecraft:itemGroup.name.ore',
+              map_color={'stone': '#707070', 'deepslate': '#454545', 'netherrack': '#6f1f1f', 'roche': '#6b5644', 'endstone': '#dcd8a0'}[base],
+              light=13 if ultra else 5 if mat == 'neantite' else 3 if mat in ('astrite', 'ambre', 'brasite') else 0, group='minecraft:itemGroup.name.ore',
               extra={'pv:minerai': {'xp': 25 if ultra else 3 if gem else 1, 'eclipse': ultra},
                      'minecraft:destructible_by_explosion': {'explosion_resistance': 1200} if ultra else {'explosion_resistance': hard * 3}})
     # fossiles
@@ -196,6 +196,52 @@ def build_blocks():
           geometry='minecraft:geometry.cross', category='nature', map_color='#f2a33a', sound='amethyst_cluster',
           loot=loot_block('cristal_ambre', [('ambre', 1, 2, 'minecraft:is_pickaxe')]),
           extra={'minecraft:collision_box': False, 'minecraft:selection_box': {'origin': [-6, 0, -6], 'size': [12, 14, 12]}})
+    # --- systèmes anti-mobs
+    lan = P.new(); lp = lan.load(); g = P.pal('or'); a = P.pal('ambre')
+    for y in range(16):
+        for x in range(16):
+            if 4 <= x <= 11 and 3 <= y <= 13:
+                edge = x in (4, 11) or y in (3, 13)
+                lp[x, y] = g[1] if edge else (a[3] if (x + y) % 3 == 0 else a[2])
+            if 6 <= x <= 9 and y < 3:
+                lp[x, y] = g[0]
+    t = tex_block('lanterne_garde', lan)
+    block('lanterne_garde', 'Lanterne de garde', 'Ward Lantern', t, hardness=3.0, render='alpha_test', light=15, transparent=True,
+          geometry='geometry.pv.lanterne', category='items', loot=self_loot('lanterne_garde'), map_color='#f2a33a', sound='lantern',
+          extra={'minecraft:collision_box': {'origin': [-4, 0, -4], 'size': [8, 13, 8]},
+                 'minecraft:selection_box': {'origin': [-4, 0, -4], 'size': [8, 13, 8]}, 'pv:garde': {'rayon': 32}})
+    t_side = tex_block('tourelle_cote', P.bricks('fer', 'tour_s', accent='ambre'))
+    t_top = tex_block('tourelle_dessus', P.storage_block('ambre', 'tour_t', 'gem'))
+    block('tourelle_ambre', "Tourelle d'ambre", 'Amber Turret', {'*': t_side, 'up': t_top}, hardness=4.0, category='items',
+          loot=self_loot('tourelle_ambre', 'minecraft:is_pickaxe'), light=6, map_color='#c46d12',
+          extra={'minecraft:tick': {'interval_range': [20, 20], 'looping': True}, 'pv:tourelle': {'portee': 16}})
+    t_side = tex_block('collecteur_cote', P.bricks('orvane', 'col_s', accent='fer'))
+    t_top = tex_block('collecteur_dessus', P.storage_block('orvane', 'col_t', 'gem'))
+    block('collecteur', 'Collecteur', 'Collector', {'*': t_side, 'up': t_top}, hardness=3.0, category='items',
+          loot=self_loot('collecteur', 'minecraft:is_pickaxe'), map_color='#2fb5a3',
+          extra={'minecraft:tick': {'interval_range': [10, 10], 'looping': True}, 'pv:collecteur': {'portee': 8}})
+    pk = P.new(); kp = pk.load(); fe = P.pal('fer')
+    for y in range(16):
+        for x in range(16):
+            kp[x, y] = P.pal('pierre')[1] if y > 11 else (0, 0, 0, 0)
+    for cx in (2, 7, 12):
+        for y in range(2, 12):
+            w = (y - 2) // 4
+            for x in range(cx - w, cx + w + 1):
+                if 0 <= x < 16:
+                    kp[x, y] = fe[3] if x == cx - w else fe[2]
+    t = tex_block('piege_pics', pk)
+    block('piege_pics', 'Piège à pics', 'Spike Trap', t, hardness=2.5, render='alpha_test', transparent=True, category='items',
+          geometry='minecraft:geometry.cross', loot=self_loot('piege_pics', 'minecraft:is_pickaxe'), map_color='#7a7a7a', sound='metal',
+          extra={'minecraft:collision_box': False, 'minecraft:selection_box': {'origin': [-8, 0, -8], 'size': [16, 6, 16]},
+                 'minecraft:tick': {'interval_range': [10, 10], 'looping': True}, 'pv:piege': {'degats': 4}})
+    # --- Autel des Arcanes (table d'enchantement)
+    t_side = tex_block('autel_cote', P.bricks('netherite', 'aut_s', accent='or'))
+    t_top = tex_block('autel_dessus', P.storage_block('neantite', 'aut_t', 'gem'))
+    t_gem = tex_block('autel_gemme', P.storage_block('ambre', 'aut_g', 'gem'))
+    block('autel_arcanes', 'Autel des Arcanes', 'Arcane Altar', {'*': t_side, 'dessus': t_top, 'gemme': t_gem}, hardness=8.0,
+          category='items', geometry='geometry.pv.autel', loot=self_loot('autel_arcanes', 'minecraft:is_pickaxe'), light=9,
+          transparent=True, map_color='#3a2a6a', extra={'pv:autel': {}})
     # --- enclume runique
     t_top = tex_block('enclume_dessus', P.storage_block('ossidrite', 'enc_top', 'metal'))
     t_side = tex_block('enclume_cote', P.bricks('netherite', 'enc_side', accent='orvane'))
@@ -354,6 +400,19 @@ def block_geometries():
             'uv': {'up': {'uv': [2, 2], 'uv_size': [12, 12], 'material_instance': 'liquide'},
                    'down': {'uv': [2, 2], 'uv_size': [12, 12], 'material_instance': 'liquide'}}}]})
     geo['minecraft:geometry'].append({'description': {'identifier': 'geometry.pv.cuve', 'texture_width': 16, 'texture_height': 16}, 'bones': cb})
+    def cube(o, sz, mat='*'):
+        return {'origin': o, 'size': sz, 'uv': {f: {'uv': [0, 0], 'uv_size': [16, 16], 'material_instance': mat}
+                                                for f in ('north', 'south', 'east', 'west', 'up', 'down')}}
+    geo['minecraft:geometry'].append({'description': {'identifier': 'geometry.pv.lanterne', 'texture_width': 16, 'texture_height': 16},
+        'bones': [{'name': 'l', 'pivot': [0, 0, 0], 'cubes': [
+            {'origin': [-4, 0, -4], 'size': [8, 11, 8], 'uv': {f: {'uv': [4, 3], 'uv_size': [8, 11]} for f in ('north', 'south', 'east', 'west')} |
+             {'up': {'uv': [4, 3], 'uv_size': [8, 8]}, 'down': {'uv': [4, 3], 'uv_size': [8, 8]}}},
+            {'origin': [-2, 11, -2], 'size': [4, 2, 4], 'uv': {f: {'uv': [6, 0], 'uv_size': [4, 2]} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}]}]})
+    geo['minecraft:geometry'].append({'description': {'identifier': 'geometry.pv.autel', 'texture_width': 16, 'texture_height': 16},
+        'bones': [{'name': 'a', 'pivot': [0, 0, 0], 'cubes': [
+            cube([-8, 0, -8], [16, 3, 16]), cube([-5, 3, -5], [10, 7, 10]), cube([-7, 10, -7], [14, 2, 14], 'dessus'),
+            cube([-8, 10, -8], [2, 3, 2], 'gemme'), cube([6, 10, -8], [2, 3, 2], 'gemme'),
+            cube([-8, 10, 6], [2, 3, 2], 'gemme'), cube([6, 10, 6], [2, 3, 2], 'gemme')]}]})
     wjson(f'{RP}/models/blocks/pv_blocs.geo.json', geo)
 
 
@@ -486,6 +545,11 @@ def build_items():
     for rid, fr, en, accent, mx, ing in K.RUNES:
         item(f'rune_{rid}', f'Rune : {fr}', f'Rune: {en}', tex_item(f'rune_{rid}', P.item('rune', 'pierre', 'bois', accent)),
              {'minecraft:glint': True, 'minecraft:rarity': 'rare'}, stack=16)
+    item('perle_rappel', 'Perle de rappel', 'Recall Pearl', tex_item('perle_rappel', P.item('gem', 'neantite')),
+         {'pv:rappel': {}, 'minecraft:glint': True, 'minecraft:rarity': 'rare', 'minecraft:use_modifiers': {'use_duration': 0.1}}, stack=16)
+    item('elixir_braise', 'Élixir de braise', 'Ember Elixir', tex_item('elixir_braise', P.item('bottle', 'fer', 'bois', 'brasite')), {
+        'minecraft:food': {'nutrition': 0, 'saturation_modifier': 0, 'can_always_eat': True, 'using_converts_to': 'minecraft:glass_bottle'},
+        'minecraft:use_animation': 'drink', 'minecraft:use_modifiers': {'use_duration': 1.6, 'movement_modifier': 0.35}, 'pv:elixir': {}}, stack=16)
     # nourriture
     for iid, fr, en, mask, mat, nut, sat in K.FOODS:
         item(iid, fr, en, tex_item(iid, P.item(mask, mat)), {
@@ -835,6 +899,26 @@ def build_entities():
         entity_rp(eid, m)
     build_birds()
     build_sacs()
+    # grimoire flottant de l'Autel des Arcanes
+    rig = M.Rig('grimoire')
+    rig.bone('livre', [0, 4, 0], cubes=[M.C([-3, 3, -4], [6, 1, 8], 'base'), M.C([-2.5, 4, -3.5], [5, 1, 7], 'accent'),
+                                        M.C([-3, 5, -4], [6, 0.5, 8], 'base'), M.C([-0.5, 3, -4], [1, 3, 8], 'glow')])
+    wjson(f'{BP}/entities/grimoire.json', {'format_version': '1.21.60', 'minecraft:entity': {
+        'description': {'identifier': 'pv:grimoire', 'is_spawnable': False, 'is_summonable': True},
+        'components': {'minecraft:type_family': {'family': ['pv_grimoire', 'inanimate']}, 'minecraft:collision_box': {'width': 0.01, 'height': 0.01},
+                       'minecraft:physics': {'has_gravity': False, 'has_collision': False}, 'minecraft:health': {'value': 1, 'max': 1},
+                       'minecraft:damage_sensor': {'triggers': [{'cause': 'all', 'deals_damage': 'no'}]}, 'minecraft:persistent': {},
+                       'minecraft:pushable_by_entity': {}}, 'events': {}}})
+    W, H = M.layout(rig)
+    wpng(f'{RP}/textures/entity/grimoire.png', M.paint(rig, {'base': '#6b1f2a', 'accent': '#efe2c8', 'glow': '#f2a33a', 'head': '#6b1f2a'}, 'grim', W, H))
+    wjson(f'{RP}/models/entity/grimoire.geo.json', M.geometry(rig, W, H, 'geometry.pv.grimoire'))
+    wjson(f'{RP}/animations/grimoire.animation.json', {'format_version': '1.8.0', 'animations': {'animation.pv_grimoire.idle': {'loop': True, 'bones': {
+        'livre': {'rotation': [0, 'query.life_time * 45', 'math.sin(query.life_time * 90) * 6'], 'position': [0, 'math.sin(query.life_time * 120) * 1.2', 0]}}}}})
+    wjson(f'{RP}/entity/grimoire.entity.json', {'format_version': '1.10.0', 'minecraft:client_entity': {'description': {
+        'identifier': 'pv:grimoire', 'materials': {'default': 'entity_alphatest'}, 'textures': {'default': 'textures/entity/grimoire'},
+        'geometry': {'default': 'geometry.pv.grimoire'}, 'animations': {'idle': 'animation.pv_grimoire.idle'}, 'scripts': {'animate': ['idle']},
+        'render_controllers': ['controller.render.default']}}})
+    lang('entity.pv:grimoire.name', 'Grimoire', 'Grimoire')
     build_sounds()
     # apparitions naturelles dans le monde normal et le Nether
     spawns = [
@@ -842,6 +926,8 @@ def build_entities():
         ('cerf_lanterne', 'animal', ['minecraft:grass_block'], 'pv_lanterne', 10, 1, 3, None),
         ('rodeur_cendres', 'monster', ['pv:cendre', 'minecraft:sand', 'minecraft:grass_block'], 'pv_cendrelande', 30, 1, 3, (0, 7)),
         ('braisier', 'monster', ['minecraft:blackstone', 'minecraft:netherrack', 'pv:minerai_brasite'], 'pv_forge', 25, 1, 2, None),
+        ('salamandre', 'animal', ['minecraft:netherrack', 'minecraft:blackstone', 'minecraft:basalt', 'minecraft:soul_soil'], ['nether'], 6, 1, 2, None),
+        ('spectre_neant', 'monster', ['minecraft:end_stone'], ['the_end'], 4, 1, 1, None),
         ('herisson', 'animal', ['minecraft:grass_block', 'minecraft:podzol'], ['forest', 'plains', 'pv_lanterne'], 8, 1, 2, None),
         ('lynx_pins', 'animal', ['minecraft:grass_block', 'minecraft:podzol', 'minecraft:snow'], ['taiga', 'cold'], 6, 1, 2, None),
         ('crapaud_lune', 'animal', ['minecraft:grass_block', 'minecraft:mud', 'minecraft:mangrove_roots'], ['swamp', 'mangrove_swamp'], 10, 2, 4, None),
@@ -926,7 +1012,20 @@ def build_recipes():
     shaped('baton_fougere', ['P', 'P'], {'P': 'planches_fougere'}, 'minecraft:stick', 4)
     shaped('etabli_fougere', ['PP', 'PP'], {'P': 'planches_fougere'}, 'minecraft:crafting_table')
     shaped('coffre_fougere', ['PPP', 'P P', 'PPP'], {'P': 'planches_fougere'}, 'minecraft:chest')
-    shaped('pierre_echo', ['DDD', 'DOD', 'DDD'], {'D': 'minecraft:cobbled_deepslate', 'O': 'eclat_orvane'}, 'pierre_echo', 4)
+    shaped('pierre_echo', ['DDD', 'DOD', 'DDD'], {'D': 'minecraft:cobbled_deepslate', 'O': 'eclat_orvane'}, 'pierre_echo', 8)
+    shaped('pierre_echo_pierre', ['DDD', 'DOD', 'DDD'], {'D': 'minecraft:cobblestone', 'O': 'eclat_orvane'}, 'pierre_echo', 8)
+    shaped('pierre_echo_amethyste', ['DDD', 'DOD', 'DDD'], {'D': 'minecraft:cobblestone', 'O': 'minecraft:amethyst_shard'}, 'pierre_echo', 8)
+    shaped('pierre_echo_lapis', ['DDD', 'DOD', 'DDD'], {'D': 'minecraft:cobblestone', 'O': 'minecraft:lapis_lazuli'}, 'pierre_echo', 8)
+    shapeless('briquet_ambre_simple', ['minecraft:flint_and_steel', 'minecraft:gold_ingot'], 'briquet_ambre')
+    shaped('lanterne_garde', [' O ', 'OLO', ' O '], {'O': 'eclat_orvane', 'L': 'minecraft:lantern'}, 'lanterne_garde')
+    shaped('lanterne_garde_or', [' G ', 'GLG', ' G '], {'G': 'minecraft:gold_ingot', 'L': 'minecraft:lantern'}, 'lanterne_garde')
+    shaped('tourelle_ambre', ['III', 'DAD', 'SSS'], {'I': 'minecraft:iron_ingot', 'D': 'minecraft:dispenser', 'A': 'astrite', 'S': 'minecraft:stone_bricks'}, 'tourelle_ambre')
+    shaped('collecteur', [' H ', 'OPO'], {'H': 'minecraft:hopper', 'O': 'eclat_orvane', 'P': 'minecraft:ender_pearl'}, 'collecteur')
+    shaped('piege_pics', ['F F', 'III'], {'F': 'minecraft:flint', 'I': 'minecraft:iron_ingot'}, 'piege_pics', 4)
+    shaped('autel_arcanes', [' B ', 'DED', 'OOO'], {'B': 'minecraft:book', 'D': 'minecraft:diamond', 'E': 'minecraft:enchanting_table', 'O': 'minecraft:obsidian'}, 'autel_arcanes')
+    shaped('perle_rappel', [' N ', 'NEN', ' N '], {'N': 'neantite', 'E': 'minecraft:ender_pearl'}, 'perle_rappel', 2)
+    shapeless('debris_meteore', ['fragment_meteore', 'fragment_meteore', 'fragment_meteore', 'fragment_meteore', 'minecraft:gold_ingot'], 'minecraft:netherite_scrap')
+    shapeless('elixir_braise', ['minecraft:glass_bottle', 'ecaille_salamandre', 'minecraft:magma_cream'], 'elixir_braise')
     shaped('briquet_ambre', ['A ', ' I'], {'A': 'astrite', 'I': 'minecraft:iron_ingot'}, 'briquet_ambre')
     shaped('codex', ['O', 'B'], {'O': 'eclat_orvane', 'B': 'minecraft:book'}, 'codex')
     shapeless('codex_depart', ['minecraft:book', 'minecraft:stick'], 'codex')

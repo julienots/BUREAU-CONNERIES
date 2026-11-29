@@ -19,8 +19,8 @@ for (const cb of mc.calls.startup) cb({
   customCommandRegistry: { registerCommand: (d) => reg.cmds.push(d.name) },
 });
 ok(reg.dims.includes("pv:primevale"), "dimension pv:primevale déclarée");
-ok(["pv:minerai", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
-ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
+ok(["pv:minerai", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume", "pv:garde", "pv:tourelle", "pv:collecteur", "pv:piege", "pv:autel"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
+ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
 ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
 // 2) chargement du monde : toutes les boucles démarrent sans erreur
 for (const cb of mc.calls.subs["world.worldLoad"] || []) cb({});
@@ -119,6 +119,11 @@ for (let x = 40 * 16; x < 41 * 16; x++) for (let z = -12 * 16; z < -11 * 16; z++
 let spheres = 0; for (let cx = 0; cx < 8; cx++) spheres += terrain.cavesFor(cx, 0).length;
 let lava = 0; for (let x = 40 * 16; x < 41 * 16; x++) for (let z = -12 * 16; z < -11 * 16; z++) for (let y = 1; y <= 6; y++) if (mc.blocks.get(`${x},${y},${z}`)?.type.id === 'minecraft:lava') lava++;
 ok(spheres > 0 && air > 50, `grottes : ${spheres} sphères sur 8 tronçons, ${air} blocs d'air sous terre et ${lava} de lave au fond du tronçon testé`);
+// 10) enchantements spéciaux : réservés à l'autel, compatibles selon l'outil
+const axe = new mc.ItemStack("minecraft:iron_axe"); axe.tags = ["minecraft:is_axe"];
+ok(ench.compatible(axe, "abattage") && !ench.compatible(axe, "filon"), "Abattage sur hache, pas Filon");
+ench.setEnchant(axe, "abattage", 1);
+ok(ench.enchantsOf(axe).abattage === 1, "hache gravée : " + axe.getLore().join(" ").replace(/\u00A7./g, ""));
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

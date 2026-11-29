@@ -8,7 +8,7 @@ import { C, inventory, isCreative, safe, takeFromInventory } from "./util.js";
 import { discover } from "./codex.js";
 
 type Cible = "arme" | "outil" | "casque" | "plastron" | "bottes";
-interface Rune { nom: string; max: number; cible: Cible; desc: string }
+interface Rune { nom: string; max: number; cible: Cible; desc: string; special?: boolean; tag?: string }
 
 export const RUNES: Record<string, Rune> = {
   vampirisme: { nom: "Vampirisme", max: 3, cible: "arme", desc: "Chaque coup peut te rendre de la vie." },
@@ -20,6 +20,12 @@ export const RUNES: Record<string, Rune> = {
   vigueur: { nom: "Vigueur", max: 2, cible: "plastron", desc: "Cœurs supplémentaires." },
   plume: { nom: "Plume", max: 1, cible: "bottes", desc: "Aucun dégât de chute." },
   vision: { nom: "Vision", max: 1, cible: "casque", desc: "Vision nocturne permanente." },
+  // enchantements spéciaux : uniquement à l'Autel des Arcanes
+  abattage: { nom: "Abattage", max: 1, cible: "outil", tag: "minecraft:is_axe", special: true, desc: "Abat l'arbre entier d'un coup." },
+  filon: { nom: "Filon", max: 1, cible: "outil", tag: "minecraft:is_pickaxe", special: true, desc: "Mine tout le filon de minerai." },
+  replantation: { nom: "Replantation", max: 1, cible: "outil", tag: "minecraft:is_hoe", special: true, desc: "Replante les cultures récoltées." },
+  celerite: { nom: "Célérité", max: 2, cible: "bottes", special: true, desc: "Vitesse permanente." },
+  egide: { nom: "Égide", max: 3, cible: "plastron", special: true, desc: "10 % par niveau d'annuler un coup." },
 };
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
 const PREFIX = "§r§d✦ ";
@@ -52,7 +58,7 @@ export function enchantsOf(it: ItemStack | undefined): Record<string, number> {
   return out;
 }
 
-export function setEnchant(it: ItemStack, id: string, lvl: number): void {
+export function setEnchantLore(it: ItemStack, id: string, lvl: number): void {
   const lore = it.getLore().filter((l) => !(l.startsWith(PREFIX) && l.includes(RUNES[id].nom + " ")));
   const ench = enchantsOf(it);
   ench[id] = lvl;
@@ -71,7 +77,7 @@ export function interactAnvil(p: Player, b: Block): void {
     return;
   }
   const cibles = cibleOf(it);
-  const have = Object.keys(RUNES).filter((k) => cibles.includes(RUNES[k].cible));
+  const have = Object.keys(RUNES).filter((k) => !RUNES[k].special && cibles.includes(RUNES[k].cible));
   const owned = have.filter((k) => isCreative(p) || hasRune(p, k));
   const cur = enchantsOf(it);
   if (!owned.length) {
@@ -103,7 +109,7 @@ export function interactAnvil(p: Player, b: Block): void {
     }
     if (!takeFromInventory(p, `pv:rune_${k}`)) return;
     if (!isCreative(p)) p.addLevels(-cost);
-    setEnchant(fresh, k, lvl + 1);
+    setEnchantLore(fresh, k, lvl + 1);
     inv.setItem(slot, fresh);
     p.playSound("random.anvil_use", { pitch: 1.2 });
     safe(() => b.dimension.spawnParticle("minecraft:totem_particle", { x: b.x + 0.5, y: b.y + 1.2, z: b.z + 0.5 }));
@@ -214,6 +220,90 @@ export function startEnchants(): void {
       const chest = enchantsOf(eq.getEquipment(EquipmentSlot.Chest));
       if (head.vision) keep(p, "night_vision", 0, 420, 240);
       if (chest.vigueur) keep(p, "health_boost", chest.vigueur - 1, 600, 100);
+    }
+  }, 20);
+}
+
+export const setEnchant = setEnchantLore;
+
+export function compatible(it: ItemStack, id: string): boolean {
+  const r = RUNES[id];
+  return cibleOf(it).includes(r.cible) && (!r.tag || it.hasTag(r.tag));
+}
+
+// ------------------------------------------------------------------ effets des enchantements spéciaux
+const LOGS = /_log$|_stem$|pv:tronc_/;
+const ORES = /_ore$|pv:minerai_|ancient_debris|pv:fossile/;
+const CROPS: Record<string, [string, number]> = {
+  "minecraft:wheat": ["minecraft:wheat_seeds", 7], "minecraft:carrots": ["minecraft:carrot", 7],
+  "minecraft:potatoes": ["minecraft:potato", 7], "minecraft:beetroot": ["minecraft:beetroot_seeds", 7],
+};
+
+function breakConnected(p: Player, start: Vector3, match: (id: string) => boolean, max: number): number {
+  const dim = p.dimension;
+  const seen = new Set<string>();
+  const queue: Vector3[] = [start];
+  let n = 0;
+  while (queue.length && n < max) {
+    const v = queue.shift()!;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      const w = { x: v.x + dx, y: v.y + dy, z: v.z + dz };
+      const k = `${w.x},${w.y},${w.z}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const b = safe(() => dim.getBlock(w));
+      if (!b || !match(b.typeId)) continue;
+      if (safe(() => p.runCommand(`setblock ${w.x} ${w.y} ${w.z} air destroy`))) {
+        n++;
+        queue.push(w);
+        if (n >= max) break;
+      }
+    }
+  }
+  return n;
+}
+
+export function startSpecialEnchants(): void {
+  world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+    const tool = ev.itemStack;
+    if (!tool) return;
+    const e = enchantsOf(tool);
+    const id = ev.block.typeId;
+    const at = { x: ev.block.x, y: ev.block.y, z: ev.block.z };
+    const p = ev.player;
+    if (e.abattage && tool.hasTag("minecraft:is_axe") && LOGS.test(id) && !p.isSneaking) {
+      system.run(() => breakConnected(p, at, (t) => t === id, 96));
+    } else if (e.filon && tool.hasTag("minecraft:is_pickaxe") && ORES.test(id) && !p.isSneaking) {
+      system.run(() => breakConnected(p, at, (t) => t === id || t === id.replace("deepslate_", "") || t === "minecraft:deepslate_" + id.split(":")[1], 32));
+    } else if (e.replantation && CROPS[id]) {
+      const age = Number(ev.block.permutation.getState("growth" as never) ?? 0);
+      if (age >= CROPS[id][1]) {
+        const dim = p.dimension;
+        system.runTimeout(() => {
+          const b = safe(() => dim.getBlock(at));
+          if (b?.isAir) safe(() => b.setType(id));
+        }, 2);
+      }
+    }
+  });
+  world.beforeEvents.entityHurt.subscribe((ev) => {
+    const p = ev.hurtEntity;
+    if (!(p instanceof Player)) return;
+    const chest = p.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Chest);
+    const lvl = enchantsOf(chest).egide ?? 0;
+    if (lvl && Math.random() < 0.1 * lvl) {
+      ev.cancel = true;
+      system.run(() => {
+        safe(() => p.dimension.spawnParticle("minecraft:totem_particle", { x: p.location.x, y: p.location.y + 1, z: p.location.z }));
+        p.playSound("item.shield.block");
+      });
+    }
+  });
+  system.runInterval(() => {
+    for (const p of world.getAllPlayers()) {
+      const boots = p.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Feet);
+      const c = enchantsOf(boots).celerite;
+      if (c) keep(p, "speed", c - 1, 220, 60);
     }
   }, 20);
 }

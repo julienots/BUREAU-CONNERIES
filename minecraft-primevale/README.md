@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.6.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.7.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -8,14 +8,14 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (596 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (639 Ko)
 
 ## Installation
 
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.6.0 actif »**.
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.7.0 actif »**.
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -29,7 +29,7 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 
 | Catégorie | Nombre | Détail |
 |---|---|---|
-| Créatures | 25 | 19 créatures, 3 espèces d'oiseaux qui volent en groupe, 2 boss, toutes avec leurs bruits |
+| Créatures | 27 | 19 créatures, 3 espèces d'oiseaux qui volent en groupe, 2 boss, toutes avec leurs bruits |
 | Rangement | 4 | Réserve personnelle de 9 cases payantes et 3 sacs à dos (9, 18 et 27 cases) |
 | Blocs | 40 | Minerais, blocs de stockage, terrain, bois, plantes, portail, cuve, station, enclume runique, liquides |
 | Objets | 122 | Matériaux, 25 outils, 10 marteaux, 3 armes primitives, 32 pièces d'armure, 10 runes, nourriture, œufs, objets spéciaux |
@@ -55,6 +55,7 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 | Cendrium | Nether | Cendrium |
 | Ambre primordial | Primévale | Ambre |
 | Ossidrite | Primévale | Ossidrite brute → lingot |
+| Néantite | L'End, dans la pierre de l'End | Néantite : 4 néantites + 1 perle de l'Ender = 2 **Perles de rappel** (te ramènent à ton lit) |
 | **Éclipsium** (minerai ultime) | Tout au fond du monde normal (y −63 à −56, très rare) et cœur de Primévale (y 2 à 10) | Fragments. Il faut une pioche ou un marteau de niveau netherite. Il brille, et gronde comme l'orage quand on le casse. 4 fragments, 4 lingots d'ossidrite et 1 ambre donnent 1 lingot |
 
 ### Armures (bonus quand on porte les 4 pièces)
@@ -127,6 +128,45 @@ Bedrock ne permet pas d'agrandir le vrai inventaire du joueur. La réserve s'en 
 - **Reprendre** : accroupis-toi et touche le sac. Il revient dans l'inventaire **avec tout son contenu**, y compris les noms, les enchantements et l'usure des objets.
 - **Améliorer** : vide le sac avant de l'améliorer à l'établi, sinon son contenu est perdu.
 
+### Autel des Arcanes (table d'enchantement avancée)
+
+**Recette** : 1 livre en haut, puis 1 diamant, 1 table d'enchantement et 1 diamant au milieu, et 3 obsidiennes en bas. Un grimoire flotte et tourne au-dessus de l'autel.
+
+**Puissance** : place jusqu'à 15 bibliothèques autour de l'autel, à 2 blocs de distance, sur 1 ou 2 hauteurs (comme la table vanilla). Plus il y a de bibliothèques, plus les niveaux disponibles sont élevés.
+
+Tiens l'objet à enchanter et touche l'autel. Le menu affiche l'objet, la puissance, tes niveaux, ton lapis, ton ambre et les enchantements déjà présents :
+
+| Menu | Ce qu'il fait | Coût |
+|---|---|---|
+| Classiques | Tu **choisis** l'enchantement vanilla et son niveau, sans hasard. Seuls les enchantements compatibles avec l'objet sont proposés | Niveaux d'XP + 1 lapis par niveau |
+| Runiques | Les 9 enchantements runiques, sans avoir besoin de la rune | Niveaux d'XP + 2 ambres |
+| Spéciaux | Abattage, Filon, Replantation, Célérité, Égide (il faut 10 bibliothèques au moins) | Niveaux d'XP + matériaux rares |
+| Réparer | Remet l'objet à neuf | 5 niveaux + 2 ambres |
+| Désenchanter | Retire tous les enchantements | Rend 2 niveaux par niveau d'enchantement retiré |
+
+| Enchantement spécial | Sur | Effet | Matériau |
+|---|---|---|---|
+| Abattage | Hache | Abat tout l'arbre (accroupi : un seul bloc) | Sanguinite |
+| Filon | Pioche | Mine tout le filon de minerai (accroupi : un seul bloc) | Orvane |
+| Replantation | Houe | Replante automatiquement la culture récoltée | Émeraudes |
+| Célérité I-II | Bottes | Vitesse permanente | Plumes de Ptéronce |
+| Égide I-III | Plastron | 10 % de chance par niveau d'annuler un coup | Ossidrite |
+
+### Défenses anti-mobs et systèmes
+
+| Bloc | Effet | Recette |
+|---|---|---|
+| **Lanterne de garde** | Aucun monstre n'apparaît naturellement à 32 blocs | 1 lanterne entourée de 4 orvanes (ou de 4 lingots d'or) |
+| **Tourelle d'ambre** | Tire des flèches sur les monstres à 16 blocs, gratuitement | 3 fers, puis distributeur, astrite et distributeur, puis 3 briques de pierre |
+| **Piège à pics** | Blesse les mobs qui marchent dessus. Accroupi, tu ne crains rien | 2 silex et 3 fers (donne 4 pièges) |
+| **Collecteur** | Aspire les objets à 8 blocs et les range dans le coffre placé **sous** lui | Entonnoir, 2 orvanes, 1 perle de l'Ender |
+
+### Nouveautés dans le monde normal, le Nether et l'End
+
+- **Météorites** (monde normal) : certaines nuits, une météorite tombe près de toi, avec traînée de feu, tonnerre et cratère. Le cratère contient de l'astrite, du magma, de l'obsidienne, parfois de l'éclipsium, et des **fragments de météore**. 4 fragments + 1 lingot d'or donnent 1 débris de netherite.
+- **Salamandre de braise** (Nether) : neutre. Ses écailles, avec une crème de magma et une fiole, donnent l'**Élixir de braise** (8 minutes de résistance au feu et de vitesse).
+- **L'End** : un minerai de **néantite**, un **Spectre du Néant** volant et hostile, et la **Perle de rappel** qui te ramène à ton lit.
+
 ### Ciel et bruits
 
 - **Oiseaux** : des vols de 5 à 9 oiseaux passent haut dans le ciel, en formation en V. On voit des hirondelles le jour, des corbeaux surtout la nuit, et des mouettes au-dessus de l'eau. Il y en a aussi dans Primévale.
@@ -163,9 +203,9 @@ Primévale est une **dimension à part entière** (`pv:primevale`), comme le Net
 
 ### Le portail
 
-1. **Pierre d'écho** : 8 pierres des abysses taillées autour d'1 éclat d'orvane, à l'établi. La recette en donne 4.
+1. **Pierre d'écho** : 8 pierres autour d'1 cristal, à l'établi. La recette en donne **8**. Le cristal peut être un éclat d'orvane, un éclat d'améthyste ou du lapis-lazuli. Les pierres peuvent être de la pierre taillée (*cobblestone*) ou de la pierre des abysses taillée.
 2. Construis un **cadre fermé** vertical. L'intérieur doit faire au moins 2 de large et 3 de haut (comme un portail du Nether).
-3. **Briquet d'ambre** : 1 astrite et 1 lingot de fer. Utilise-le sur le cadre.
+3. **Briquet d'ambre** : 1 astrite et 1 lingot de fer, **ou** 1 briquet classique et 1 lingot d'or (sans établi en forme). Utilise-le sur le cadre.
 4. Reste 2 secondes dans le portail. Un portail de retour est construit à l'arrivée.
 5. Pour rentrer, repasse dans un portail. Tu reviens à l'endroit d'où tu es parti.
 
@@ -242,6 +282,7 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Stabilité | Testé hors jeu | Le script démarre avec une imitation de l'API : enregistrements, 7 boucles, aucune exception |
 | Génération | Testée hors jeu | 3 tronçons (toundra, jungle, volcan) conformes au générateur. Biomes répartis entre 5 et 36 %. 50 tronçons calculés en 52 ms |
 | Portail | Testé hors jeu | Allumage 6/6, extinction quand on casse le cadre, refus d'un cadre ouvert |
+| Autel, défenses, End | Testés hors jeu | Enchantements spéciaux réservés au bon outil, inscription dans la description de l'objet. Blocs et objets conformes aux schémas officiels 1.26 |
 | Dimension | Testée hors jeu | Galeries creusées (400 blocs d'air sous terre dans un tronçon testé), lave au fond, montagnes jusqu'à ~200 blocs, rivières. Coupe de terrain dans `docs/coupe.png` |
 | Marteaux 4×4 et 5×5 | Testés hors jeu | 4×4 : 15 blocs autour. 5×5×3 : 74 blocs autour |
 | Sacs, réserve, oiseaux | Testés hors jeu | Un objet sauvegardé puis restauré garde son nom et ses enchantements. Réserve de 9 cases à 10 fer. Un vol de 5 à 9 oiseaux apparaît au-dessus du joueur. Chaque son existe bien dans Minecraft |

@@ -118,6 +118,7 @@ for p in glob.glob(f'{BP}/features/*.json'):
         elif x not in defined and not x.startswith('pv:ore_') and not os.path.exists(f"{BP}/features/{x.split(':')[1]}.json"):
             errors.append(f'feature {os.path.basename(p)}: {x} inconnu')
 for x in set(re.findall(r'"(pv:(?:arbre|pin|autel|nid|squelette|cone)[a-z_0-9]*[a-z0-9])"', script)):
+    if x in defined: continue
     if not os.path.exists(f"{BP}/structures/pv/{x.split(':')[1]}.mcstructure"): errors.append(f'script : structure {x} absente')
 for x in set(re.findall(r'"(pv:[a-z_]+)"', script)):
     pass

@@ -4,7 +4,7 @@ import {
 
 export const C = {
   gold: "§6", yellow: "§e", gray: "§7", dark: "§8", red: "§c", green: "§a",
-  aqua: "§b", white: "§f", bold: "§l", italic: "§o", reset: "§r",
+  aqua: "§b", light: "§d", white: "§f", bold: "§l", italic: "§o", reset: "§r",
 };
 
 export function isCreative(p: Player): boolean {

@@ -34,6 +34,8 @@ const FAUNE: Entry[] = [
   { id: "pv:scarabee", nom: "Scarabée des dunes", texte: "Chasseur nocturne à carapace bleue. Lâche parfois de l'astrite.", indice: "Déserts et badlands, la nuit." },
   { id: "pv:hirondelle", nom: "Oiseaux du ciel", texte: "Hirondelles, corbeaux et mouettes volent haut, en groupes en V. Les corbeaux sortent surtout la nuit, les mouettes au-dessus de l'eau.", indice: "Lève les yeux." },
   { id: "pv:rampe_ombre", nom: "Rampe-ombre", texte: "Rôde dans les grottes de Primévale et garde les ruines. Ses yeux d'ambre le trahissent dans le noir.", indice: "Sous terre, dans Primévale." },
+  { id: "pv:salamandre", nom: "Salamandre de braise", texte: "Nage presque dans la lave. Ses écailles servent à l'Élixir de braise (8 min de résistance au feu).", indice: "Nether." },
+  { id: "pv:spectre_neant", nom: "Spectre du Néant", texte: "Hante l'End et crache du feu. Lâche de la néantite.", indice: "L'End." },
   { id: "pv:matriarche", nom: "La Matriarche de glace", texte: "Boss de la toundra. Lâche le Cœur de givre.", indice: "Souffle dans le Cor de givre en toundra." },
   { id: "pv:gorvath", nom: "Gorvath, Tyran de cendre", texte: "Boss du grand volcan. Ses crocs forgent l'armure du Tyran.", indice: "Souffle dans le Cor de cendre en champs volcaniques." },
 ];
@@ -48,6 +50,8 @@ const MINERAIS: Entry[] = [
   { id: "pv:minerai_ossidrite", nom: "Ossidrite", texte: "Métal fossile, le plus solide de tous.", indice: "Profondeurs de Primévale." },
   { id: "pv:minerai_eclipsium", nom: "Éclipsium", texte: "Le métal ultime. Brille dans le noir, gronde comme l'orage quand on le brise. Pioche netherite, ossidrite ou éclipsium obligatoire. 4 fragments + 4 lingots d'ossidrite + 1 ambre = 1 lingot.", indice: "Tout au fond du monde normal (y -63 à -56), et au cœur de Primévale (y 2 à 10)." },
   { id: "pv:cristal_ambre", nom: "Cristaux d'ambre", texte: "Poussent dans les grottes profondes de Primévale et les éclairent. Donnent de l'ambre.", indice: "Grottes de Primévale, sous la hauteur 45." },
+  { id: "pv:minerai_neantite", nom: "Néantite", texte: "Gemme violette de l'End. 4 néantites + 1 perle de l'Ender = 2 Perles de rappel (retour à ton lit).", indice: "Dans la pierre de l'End." },
+  { id: "pv:fragment_meteore", nom: "Météorites", texte: "La nuit, des météorites tombent près de toi : cratère, astrite, parfois de l'éclipsium. 4 fragments + 1 or = 1 débris de netherite.", indice: "Regarde le ciel la nuit." },
   { id: "pv:fossile", nom: "Fossiles", texte: "Fragments à porter à la Station d'ambre.", indice: "Sous terre partout, et dans Primévale." },
 ];
 
@@ -75,6 +79,8 @@ const GUIDE: Entry[] = [
 ];
 
 const RUNES_ENTRIES: Entry[] = [
+  { id: "autel", nom: "Autel des Arcanes", texte: "Table d'enchantement avancée : choisis l'enchantement exact et son niveau. Jusqu'à 15 bibliothèques autour (2 blocs de distance) augmentent la puissance. Enchantements runiques sans rune, enchantements spéciaux (Abattage, Filon, Replantation, Célérité, Égide, 10 bibliothèques minimum), réparation et désenchantement.", indice: "Livre, 2 diamants, table d'enchantement, 3 obsidiennes." },
+  { id: "systemes", nom: "Défenses", texte: "Lanterne de garde : aucun monstre n'apparaît à 32 blocs. Tourelle d'ambre : tire sur les monstres à 16 blocs. Piège à pics : blesse les mobs (accroupi, tu ne crains rien). Collecteur : aspire les objets à 8 blocs dans le coffre placé dessous.", indice: "Orvane, lanterne, distributeur, entonnoir." },
   { id: "enchantement", nom: "L'enclume runique", texte: "Tiens l'objet, garde la rune sur toi, clique l'enclume. Coût : 3 niveaux d'XP par niveau. Marche aussi sur les objets vanilla.", indice: "2 astrites, 1 orvane, 1 enclume." },
   { id: "pv:rune_vampirisme", nom: "Vampirisme (I-III)", texte: "Armes : rend de la vie à chaque coup (35 %).", indice: "Rune vierge + œil d'araignée fermenté." },
   { id: "pv:rune_foudre", nom: "Foudre (I-II)", texte: "Armes : 10 % de foudre par niveau.", indice: "Rune vierge + paratonnerre." },
@@ -101,7 +107,8 @@ const ALIAS: Record<string, string> = {
   "pv:lingot_brasite": "pv:minerai_brasite", "pv:cendrium": "pv:minerai_cendrium", "pv:ambre": "pv:minerai_ambre",
   "pv:ossidrite_brute": "pv:minerai_ossidrite", "pv:minerai_eclipsium_primitif": "pv:minerai_eclipsium",
   "pv:fragment_eclipsium": "pv:minerai_eclipsium", "pv:corbeau": "pv:hirondelle", "pv:mouette": "pv:hirondelle",
-  "pv:bourse_reserve": "reserve", "pv:sac_cuir": "sacs", "pv:sac_renforce": "sacs", "pv:sac_primeval": "sacs", "pv:lingot_eclipsium": "pv:minerai_eclipsium", "pv:enclume_runique": "enchantement", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
+  "pv:bourse_reserve": "reserve", "pv:autel_arcanes": "autel", "pv:lanterne_garde": "systemes", "pv:tourelle_ambre": "systemes",
+  "pv:collecteur": "systemes", "pv:piege_pics": "systemes", "pv:neantite": "pv:minerai_neantite", "pv:perle_rappel": "pv:minerai_neantite", "pv:sac_cuir": "sacs", "pv:sac_renforce": "sacs", "pv:sac_primeval": "sacs", "pv:lingot_eclipsium": "pv:minerai_eclipsium", "pv:enclume_runique": "enchantement", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
 };
 
 const seenCache = new Map<string, Set<string>>();

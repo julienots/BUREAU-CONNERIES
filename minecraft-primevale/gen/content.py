@@ -16,6 +16,7 @@ ORES = [
     ('minerai_ambre', "Gisement d'ambre primordial", 'Primordial Amber Deposit', 'ambre', 'roche', 'ambre', 'primevale'),
     ('minerai_ossidrite', "Minerai d'ossidrite", 'Ossidrite Ore', 'ossidrite', 'roche', 'ossidrite_brute', 'primevale'),
     ('minerai_eclipsium', "Minerai d'éclipsium", 'Eclipsium Ore', 'eclipsium', 'deepslate', 'fragment_eclipsium', 'overworld'),
+    ('minerai_neantite', 'Minerai de néantite', 'Voidite Ore', 'neantite', 'endstone', 'neantite', 'end'),
     ('minerai_eclipsium_primitif', "Cœur d'éclipsium", 'Eclipsium Core', 'eclipsium', 'roche', 'fragment_eclipsium', 'primevale'),
 ]
 
@@ -29,6 +30,7 @@ ORE_GEN = [
     ('fossile', [('pv:fossile', ['minecraft:stone', 'minecraft:deepslate', 'minecraft:tuff'])], 3, 2, -50, 40, 'overworld'),
     ('brasite', [('pv:minerai_brasite', ['minecraft:netherrack', 'minecraft:blackstone', 'minecraft:basalt'])], 6, 8, 10, 118, 'nether'),
     ('eclipsium', [('pv:minerai_eclipsium', ['minecraft:deepslate', 'minecraft:tuff'])], 1, 1, -63, -56, 'overworld'),
+    ('neantite', [('pv:minerai_neantite', ['minecraft:end_stone'])], 4, 5, 10, 90, 'the_end'),
     ('cendrium', [('pv:minerai_cendrium', ['minecraft:netherrack', 'minecraft:soul_soil', 'minecraft:basalt'])], 4, 4, 10, 100, 'nether'),
 ]
 
@@ -52,6 +54,9 @@ MATERIALS = [
     ('coeur_givre', 'Cœur de givre', 'Frost Heart', 'gem', 'givre'),
     ('plume_pteronce', 'Plume de Ptéronce', 'Pteronce Feather', 'feather', 'plume'),
     ('corne', 'Corne', 'Horn', 'horn', 'os'),
+    ('neantite', 'Néantite', 'Voidite', 'gem', 'neantite'),
+    ('ecaille_salamandre', 'Écaille de salamandre', 'Salamander Scale', 'scale', 'brasite'),
+    ('fragment_meteore', 'Fragment de météore', 'Meteor Fragment', 'raw', 'netherite'),
     ('fragment_eclipsium', "Fragment d'éclipsium", 'Eclipsium Shard', 'gem', 'eclipsium'),
     ('lingot_eclipsium', "Lingot d'éclipsium", 'Eclipsium Ingot', 'ingot', 'eclipsium'),
 ]
@@ -261,6 +266,17 @@ MOBS['rampe_ombre'] = dict(fr="Rampe-ombre", en='Shadowcrawler', rig=_q('rampe_o
     pattern='stripes', profile='hostile', health=26, speed=0.3, damage=5, size=(0.9, 0.6), home='primevale',
     loot=[('ambre', 0, 2), ('minecraft:bone', 0, 2)], egg=('#1e1a24', '#ffc36b'))
 SOUNDS['rampe_ombre'] = ('mob.endermen.idle', 'mob.warden.hurt', 'mob.warden.death', 1.3, 1.5)
+
+MOBS['salamandre'] = dict(fr='Salamandre de braise', en='Ember Salamander', rig=_q('salamandre', 7, 4, 16, 3, lw=2, head=(6, 3, 6), tail=10, extras=[M.spikes]),
+    colors={'base': '#b0421a', 'belly': '#ffc36b', 'head': '#a03a16', 'leg': '#6b2410', 'accent': '#1a1110', 'horn': '#ffd27a', 'eye': '#fff0c0', 'pattern': '#1a1110'},
+    pattern='spots', profile='neutral', health=24, speed=0.25, damage=5, size=(0.8, 0.5), home='nether',
+    food=['minecraft:magma_cream'], loot=[('ecaille_salamandre', 1, 2), ('minecraft:magma_cream', 0, 1)], egg=('#b0421a', '#1a1110'))
+MOBS['spectre_neant'] = dict(fr='Spectre du Néant', en='Void Wraith', rig=lambda: M.flyer('spectre_neant', 1.3, beak=False, wing=16),
+    colors={'base': '#1a1030', 'belly': '#3a2a6a', 'head': '#120a24', 'leg': '#1a1030', 'accent': '#7a5ac8', 'horn': '#d8c8ff', 'wing': '#2a1a4a', 'eye': '#d8c8ff'},
+    profile='flyer_hostile', health=30, speed=0.3, damage=6, size=(1.0, 0.8), home='end',
+    loot=[('neantite', 0, 2), ('minecraft:ender_pearl', 0, 1)], egg=('#1a1030', '#7a5ac8'))
+SOUNDS['salamandre'] = ('mob.hoglin.ambient', 'mob.hoglin.hurt', 'mob.hoglin.death', 1.4, 1.6)
+SOUNDS['spectre_neant'] = ('mob.endermen.idle', 'mob.phantom.hurt', 'mob.phantom.death', 0.6, 0.8)
 
 EGGS = ['cornebrume', 'colossaure', 'griffe_vive', 'pteronce', 'laineux', 'pique_dos', 'moussard']
 

@@ -52,6 +52,7 @@ MAT = {
     'eau':        ['#1d3f8a', '#2f62c4', '#4a86e8', '#9cc2ff'],
     'givre':      ['#3a5a7a', '#7aa6cc', '#b8dcf2', '#f2fbff'],
     'plume':      ['#3a2a22', '#6b4a3a', '#a8826a', '#e0c8b0'],
+    'neantite':   ['#1a1030', '#3a2a6a', '#7a5ac8', '#d8c8ff'],
     'eclipsium':  ['#120a10', '#4a0f24', '#b8203f', '#ffd27a'],
     'or':         ['#7a5a0a', '#d9a41e', '#f8d64a', '#fffac0'],
     'diamant':    ['#1a6b6b', '#3fc8c0', '#8ef2ea', '#e8fffc'],
@@ -110,6 +111,11 @@ def deepslate(seed):
         for x in range(16):
             px[x, y] = p[max(0, min(3, row + r.choice([0, 0, 1, -1])))]
     return img
+
+
+def endstone(seed):
+    p = [hexc('#c8c48a'), hexc('#dcd8a0'), hexc('#e8e4b0'), hexc('#b0ac78')]
+    return noise_fill(new(), p, seed, [3, 5, 3, 2])
 
 
 def netherrack(seed):
