@@ -54,7 +54,7 @@ const dimension = {
     }
   },
   getPlayers() { return []; }, getEntities() { return []; },
-  spawnEntity(id, loc) { spawned.push(id); const e = { id, typeId: id, location: loc, isValid: true, triggerEvent() {}, getComponent() {}, teleport(p) { e.location = p; }, remove() { e.isValid = false; } }; return e; },
+  spawnEntity(id, loc) { spawned.push(id); const e = { id, typeId: id, location: loc, isValid: true, triggerEvent() {}, getComponent() {}, teleport(p) { e.location = p; }, remove() { e.isValid = false; }, rot: { x: 0, y: 0 }, props: {}, setRotation(r) { e.rot = r; }, getRotation() { return e.rot; }, setProperty(k, v) { e.props[k] = v; }, getProperty(k) { return e.props[k]; }, get dimension() { return dimension; } }; return e; },
   getTopmostBlock(v) { return { y: 70, typeId: 'minecraft:grass_block' }; },
   playSound() {}, spawnParticle() {},
 };

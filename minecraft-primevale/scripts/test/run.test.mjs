@@ -20,7 +20,7 @@ for (const cb of mc.calls.startup) cb({
 });
 ok(reg.dims.includes("pv:primevale") && reg.dims.includes("pv:geant"), "dimensions déclarées : " + reg.dims.join(", "));
 ok(["pv:minerai", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume", "pv:garde", "pv:tourelle", "pv:collecteur", "pv:piege", "pv:autel"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
-ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir", "pv:rosee", "pv:miel", "pv:engrais", "pv:planeur"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
+ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir", "pv:rosee", "pv:miel", "pv:engrais", "pv:planeur", "pv:porte"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
 ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
 // 2) chargement du monde : toutes les boucles démarrent sans erreur
 for (const cb of mc.calls.subs["world.worldLoad"] || []) cb({});
@@ -146,6 +146,17 @@ for (let dx = 0; dx <= 3; dx++) for (let dy = 0; dy <= 4; dy++)
   if (dx === 0 || dx === 3 || dy === 0 || dy === 4) D.getBlock({ x: GX + dx, y: 100 + dy, z: GX }).setType("pv:brique_lierre");
 portal.tryIgnite(player, D.getBlock({ x: GX + 1, y: 100, z: GX }), { x: 0, y: 1, z: 0 });
 ok(D.getBlock({ x: GX + 1, y: 102, z: GX }).typeId === "pv:portail_geant", "portail des Géants allumé dans un cadre en briques de lierre");
+// 12) Porte des Âges : l'ouverture se remplit du voile (3 x 5), la fermeture le retire
+const porte = await import(T + "scripts/porte.js");
+const door = porte.spawnDoor(D, { x: 6000.5, y: 120, z: 6000.5 }, 0, false);
+porte.openDoor(door, true);
+let veilN = 0;
+for (let dx = -1; dx <= 1; dx++) for (let dy = 0; dy < 5; dy++) if (D.getBlock({ x: 6000 + dx, y: 120 + dy, z: 6000 }).typeId === "pv:portail") veilN++;
+ok(veilN === 15 && door.getProperty("pv:etat") === "ouverte", `porte ouverte : voile ${veilN}/15`);
+porte.closeDoor(door);
+let left2 = 0;
+for (let dx = -1; dx <= 1; dx++) for (let dy = 0; dy < 5; dy++) if (D.getBlock({ x: 6000 + dx, y: 120 + dy, z: 6000 }).typeId === "pv:portail") left2++;
+ok(left2 === 0 && door.getProperty("pv:etat") === "fermee", "porte refermée : voile retiré");
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 10, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 11, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -955,7 +955,81 @@ def build_sounds():
     wjson(f'{RP}/sounds.json', {'entity_sounds': {'entities': ents}})
 
 
+def build_door():
+    """Porte des Âges : grande porte à deux battants qui s'ouvre sur le portail de Primévale."""
+    r = M.Rig('porte_ages')
+    C = M.C
+    r.bone('cadre', [0, 0, 0], cubes=[
+        C([-40, 0, -8], [80, 4, 16], 'base'),                       # marche
+        C([-40, 4, -6], [16, 100, 12], 'base'), C([24, 4, -6], [16, 100, 12], 'base'),   # colonnes
+        C([-42, 96, -8], [20, 8, 16], 'accent'), C([22, 96, -8], [20, 8, 16], 'accent'),  # chapiteaux
+        C([-40, 104, -8], [80, 12, 16], 'base'),                    # linteau
+        C([-26, 116, -6], [52, 8, 12], 'accent'),                   # fronton
+        C([-12, 124, -4], [24, 6, 8], 'base'),
+        C([-42, 0, -10], [20, 6, 20], 'base'), C([22, 0, -10], [20, 6, 20], 'base'),      # socles
+    ])
+    r.bone('runes', [0, 60, 0], parent='cadre', cubes=[
+        C([-36, 16, -7], [8, 74, 1], 'glow'), C([28, 16, -7], [8, 74, 1], 'glow'),
+        C([-34, 108, -9], [68, 2, 1], 'glow')])
+    r.bone('gemme', [0, 111, -9], parent='cadre', cubes=[C([-5, 106, -11], [10, 10, 3], 'glow')])
+    for name, x0, sx in (('battant_g', -24, 1), ('battant_d', 24, -1)):
+        xs = x0 if sx > 0 else x0 - 24
+        r.bone(name, [x0, 4, 0], cubes=[
+            C([xs, 4, -2], [24, 80, 4], 'wood'),
+            C([xs, 18, -3], [24, 3, 1], 'accent'), C([xs, 62, -3], [24, 3, 1], 'accent'),
+            C([xs + (16 if sx > 0 else 5), 38, -4], [3, 8, 2], 'horn'),
+            C([xs + 4, 28, -3], [16, 28, 1], 'glow2'),
+        ])
+    W, H = M.layout(r)
+    colors = {'base': '#3a3634', 'accent': '#c9a73a', 'glow': '#f2a33a', 'glow2': '#c46d12', 'horn': '#8a8a8a', 'wood': '#3a2614', 'head': '#3a3634', 'eye': '#3a3634'}
+    wpng(f'{RP}/textures/entity/porte_ages.png', M.paint(r, colors, 'porte', W, H, 'scales'))
+    geo = M.geometry(r, W, H, 'geometry.pv.porte_ages')
+    geo['minecraft:geometry'][0]['description'].update({'visible_bounds_width': 8, 'visible_bounds_height': 10, 'visible_bounds_offset': [0, 4, 0]})
+    wjson(f'{RP}/models/entity/porte_ages.geo.json', geo)
+    ease = lambda a: {'0.0': [0, 0, 0], '0.35': [0, a * 0.04, 0], '0.6': [0, 0, 0], '2.6': [0, a, 0]}
+    back = lambda a: {'0.0': [0, a, 0], '1.8': [0, 0, 0]}
+    wjson(f'{RP}/animations/porte_ages.animation.json', {'format_version': '1.8.0', 'animations': {
+        'animation.pv_porte.idle': {'loop': True, 'bones': {
+            'gemme': {'scale': '1 + math.sin(query.life_time * 120) * 0.08'},
+            'runes': {'scale': [1, 1, '1 + math.sin(query.life_time * 90) * 0.5']}}},
+        'animation.pv_porte.ferme': {'loop': True, 'bones': {'battant_g': {'rotation': [0, 0, 0]}, 'battant_d': {'rotation': [0, 0, 0]}}},
+        'animation.pv_porte.ouvrir': {'animation_length': 2.6, 'hold_on_last_frame': True, 'bones': {
+            'battant_g': {'rotation': ease(-105)}, 'battant_d': {'rotation': ease(105)}}},
+        'animation.pv_porte.fermer': {'animation_length': 1.8, 'hold_on_last_frame': True, 'bones': {
+            'battant_g': {'rotation': back(-105)}, 'battant_d': {'rotation': back(105)}}}}})
+    wjson(f'{RP}/animation_controllers/porte_ages.ac.json', {'format_version': '1.10.0', 'animation_controllers': {
+        'controller.animation.pv_porte': {'initial_state': 'fermee', 'states': {
+            'fermee': {'animations': ['ferme'], 'transitions': [{'ouverture': "q.property('pv:etat') == 'ouverte'"}]},
+            'ouverture': {'animations': ['ouvrir'], 'transitions': [{'fermeture': "q.property('pv:etat') == 'fermee'"}]},
+            'fermeture': {'animations': ['fermer'], 'transitions': [{'ouverture': "q.property('pv:etat') == 'ouverte'"}]}}}}})
+    wjson(f'{RP}/entity/porte_ages.entity.json', {'format_version': '1.10.0', 'minecraft:client_entity': {'description': {
+        'identifier': 'pv:porte_ages', 'materials': {'default': 'entity_alphatest'}, 'textures': {'default': 'textures/entity/porte_ages'},
+        'geometry': {'default': 'geometry.pv.porte_ages'},
+        'animations': {'idle': 'animation.pv_porte.idle', 'ferme': 'animation.pv_porte.ferme', 'ouvrir': 'animation.pv_porte.ouvrir',
+                       'fermer': 'animation.pv_porte.fermer', 'etat': 'controller.animation.pv_porte'},
+        'scripts': {'animate': ['idle', 'etat']}, 'render_controllers': ['controller.render.default']}}})
+    wjson(f'{BP}/entities/porte_ages.json', {'format_version': '1.21.60', 'minecraft:entity': {
+        'description': {'identifier': 'pv:porte_ages', 'is_spawnable': False, 'is_summonable': True,
+                        'properties': {'pv:etat': {'type': 'enum', 'values': ['fermee', 'ouverte'], 'default': 'fermee', 'client_sync': True}}},
+        'components': {
+            'minecraft:type_family': {'family': ['porte_ages', 'inanimate']},
+            'minecraft:collision_box': {'width': 0.1, 'height': 0.1},
+            'minecraft:custom_hit_test': {'hitboxes': [{'pivot': [-2, 3.3, 0], 'width': 1.1, 'height': 6.6}, {'pivot': [2, 3.3, 0], 'width': 1.1, 'height': 6.6},
+                                                       {'pivot': [0, 7, 0], 'width': 5, 'height': 1}]},
+            'minecraft:physics': {'has_gravity': False, 'has_collision': False},
+            'minecraft:health': {'value': 100, 'max': 100},
+            'minecraft:damage_sensor': {'triggers': [{'cause': 'all', 'deals_damage': 'no'}]},
+            'minecraft:knockback_resistance': {'value': 1.0}, 'minecraft:fire_immune': {}, 'minecraft:persistent': {}},
+        'events': {}}})
+    lang('entity.pv:porte_ages.name', 'Porte des Âges', 'Gate of Ages')
+    item('porte_ages', 'Porte des Âges', 'Gate of Ages', tex_item('porte_ages', P.item('book', 'netherite', 'or', 'ambre')),
+         {'pv:porte': {}, 'minecraft:rarity': 'epic', 'minecraft:glint': True}, category='equipment', stack=1)
+    item('cle_ages', 'Clé des Âges', 'Key of Ages', tex_item('cle_ages', P.item('lighter', 'or', 'ambre', 'ambre')),
+         {'minecraft:rarity': 'rare', 'minecraft:glint': True}, category='equipment', stack=1)
+
+
 def build_entities():
+    build_door()
     for eid, m in K.MOBS.items():
         entity_bp(eid, m)
         entity_rp(eid, m)
@@ -1079,6 +1153,8 @@ def build_recipes():
     shaped('pierre_echo_pierre', ['DDD', 'DOD', 'DDD'], {'D': 'minecraft:cobblestone', 'O': 'eclat_orvane'}, 'pierre_echo', 8)
     shaped('pierre_echo_amethyste', ['DDD', 'DOD', 'DDD'], {'D': 'minecraft:cobblestone', 'O': 'minecraft:amethyst_shard'}, 'pierre_echo', 8)
     shaped('pierre_echo_lapis', ['DDD', 'DOD', 'DDD'], {'D': 'minecraft:cobblestone', 'O': 'minecraft:lapis_lazuli'}, 'pierre_echo', 8)
+    shaped('porte_ages', ['PGP', 'POP', 'PGP'], {'P': 'pierre_echo', 'G': 'minecraft:gold_block', 'O': 'eclat_orvane'}, 'porte_ages')
+    shaped('cle_ages', [' A', 'G ', 'G '], {'A': 'astrite', 'G': 'minecraft:gold_ingot'}, 'cle_ages')
     shapeless('briquet_ambre_simple', ['minecraft:flint_and_steel', 'minecraft:gold_ingot'], 'briquet_ambre')
     shaped('lanterne_garde', [' O ', 'OLO', ' O '], {'O': 'eclat_orvane', 'L': 'minecraft:lantern'}, 'lanterne_garde')
     shaped('lanterne_garde_or', [' G ', 'GLG', ' G '], {'G': 'minecraft:gold_ingot', 'L': 'minecraft:lantern'}, 'lanterne_garde')

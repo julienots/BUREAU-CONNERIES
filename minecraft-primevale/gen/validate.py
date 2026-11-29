@@ -46,6 +46,7 @@ for p in glob.glob(f'{RP}/models/**/*.json', recursive=True):
     for g in alljson[p]['minecraft:geometry']: geos.add(g['description']['identifier'])
 anims = set()
 for p in glob.glob(f'{RP}/animations/*.json'): anims |= set(alljson[p]['animations'])
+for p in glob.glob(f'{RP}/animation_controllers/*.json'): anims |= set(alljson[p]['animation_controllers'])
 
 lang = {}
 for code in ('fr_FR', 'en_US'):

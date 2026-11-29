@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.10.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.11.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -8,14 +8,14 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (888 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (920 Ko)
 
 ## Installation
 
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.10.0 actif »**.
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.11.0 actif »**.
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -198,6 +198,31 @@ Tiens l'objet à enchanter et touche l'autel. Le menu affiche l'objet, la puissa
 - **Salamandre de braise** (Nether) : neutre. Ses écailles, avec une crème de magma et une fiole, donnent l'**Élixir de braise** (8 minutes de résistance au feu et de vitesse).
 - **L'End** : un minerai de **néantite**, un **Spectre du Néant** volant et hostile, et la **Perle de rappel** qui te ramène à ton lit.
 
+### La Porte des Âges (entrée de Primévale)
+
+C'est une grande porte de pierre (5 blocs de large, 8 de haut) qui remplace le cadre de blocs, au choix :
+- deux colonnes avec des runes d'ambre lumineuses ;
+- des chapiteaux dorés et une gemme qui pulse au fronton ;
+- deux lourds battants cerclés d'or.
+
+![Porte des Âges](docs/porte.gif)
+
+**Recettes**
+
+| Objet | Recette |
+|---|---|
+| Porte des Âges | 6 pierres d'écho, 2 blocs d'or, 1 éclat d'orvane (bloc d'or au milieu en haut et en bas, orvane au centre) |
+| Clé des Âges | 1 astrite et 2 lingots d'or |
+
+**Utilisation**
+
+1. Pose la porte au sol : elle se tourne vers toi.
+2. Touche-la avec la **Clé des Âges** (le briquet d'ambre marche aussi). La terre tremble, l'écran vibre, la pierre gronde, les deux battants pivotent lentement, puis le **voile d'ambre** remplit l'ouverture (3 × 5).
+3. Traverse le voile : tu arrives dans Primévale **devant une autre Porte des Âges, déjà ouverte**.
+4. Pour la refermer, touche-la à nouveau avec la clé. Accroupi + toucher (porte fermée) : tu la reprends.
+
+L'ancien cadre en pierre d'écho fonctionne toujours.
+
 ### Portails et couleur du reflet d'enchantement
 
 ![Portails et reflets](docs/portails_reflets.png)
@@ -319,6 +344,7 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Stabilité | Testé hors jeu | Le script démarre avec une imitation de l'API : enregistrements, 7 boucles, aucune exception |
 | Génération | Testée hors jeu | 3 tronçons (toundra, jungle, volcan) conformes au générateur. Biomes répartis entre 5 et 36 %. 50 tronçons calculés en 52 ms |
 | Portail | Testé hors jeu | Allumage 6/6, extinction quand on casse le cadre, refus d'un cadre ouvert |
+| Porte des Âges | Testée hors jeu | Ouverture : 15 blocs de voile placés, état « ouverte ». Fermeture : voile retiré. Animation rendue dans `docs/porte.gif` |
 | Monde des Géants | Testé hors jeu | Zone de 5 × 5 tronçons générée : 6 743 blocs de tiges, fleurs, arbre colossal (156 blocs de haut), champignons, rosée. Portail en briques de lierre allumé. Rendu dans `docs/geant.png` |
 | Autel, défenses, End | Testés hors jeu | Enchantements spéciaux réservés au bon outil, inscription dans la description de l'objet. Blocs et objets conformes aux schémas officiels 1.26 |
 | Dimension | Testée hors jeu | Galeries creusées (400 blocs d'air sous terre dans un tronçon testé), lave au fond, montagnes jusqu'à ~200 blocs, rivières. Coupe de terrain dans `docs/coupe.png` |

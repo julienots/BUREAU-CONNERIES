@@ -6,6 +6,7 @@ import { heightAt, SEA } from "./terrain.js";
 import { GEANT_ID, G_WATER, geantHeight } from "./geant.js";
 import { C, floorV, safe } from "./util.js";
 import { discover } from "./codex.js";
+import { spawnDoor } from "./porte.js";
 
 interface PortalType {
   frame: string;
@@ -123,7 +124,14 @@ function buildArrivalPortal(dim: Dimension, x: number, z: number, t: PortalType)
   const portal = BlockPermutation.resolve(t.portal, { "pv:axe": "x" });
   for (let dx = -2; dx <= 5; dx++) for (let dz = -2; dz <= 2; dz++) {
     safe(() => dim.getBlock({ x: x + dx, y: y - 1, z: z + dz })?.setPermutation(ground));
-    for (let dy = 0; dy <= 5; dy++) safe(() => dim.getBlock({ x: x + dx, y: y + dy, z: z + dz })?.setPermutation(air));
+    for (let dy = 0; dy <= 8; dy++) safe(() => dim.getBlock({ x: x + dx, y: y + dy, z: z + dz })?.setPermutation(air));
+  }
+  // Primévale : on arrive par une Porte des Âges déjà ouverte
+  if (t.dim === DIM_ID) {
+    spawnDoor(dim, { x: x + 1.5, y, z: z + 0.5 }, 0, true);
+    const p = { x: x + 1, y: y + 1, z };
+    savePortal(t.dim, p);
+    return p;
   }
   for (let dx = 0; dx <= 3; dx++) for (let dy = 0; dy <= 4; dy++) {
     const edge = dx === 0 || dx === 3 || dy === 0 || dy === 4;
