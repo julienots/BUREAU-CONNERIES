@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 5, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 6, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -184,6 +184,18 @@ def build_blocks():
         fr, en = K.STORAGE_NAMES[mat]
         block(bid, fr, en, t, hardness=25.0 if mat == 'eclipsium' else 5.0, loot=self_loot(bid, 'minecraft:is_pickaxe'), sound='metal' if kind == 'metal' else 'amethyst_block',
               category='construction', light=15 if mat == 'eclipsium' else 10 if mat in ('astrite', 'ambre') else 0, map_color=P.MAT[mat][2])
+    # --- cristal d'ambre (grottes de Primévale)
+    cr = P.new(); cpx = cr.load(); amb = P.pal('ambre')
+    for y in range(16):
+        for x in range(16):
+            d = abs(x - 7.5) + abs(y - 9)
+            if (x in (4, 5, 6) and y > 5) or (x in (9, 10, 11) and y > 3) or (x in (7, 8) and y > 1):
+                cpx[x, y] = amb[3] if (x + y) % 5 == 0 else amb[2] if x % 3 else amb[1]
+    t = tex_block('cristal_ambre', cr)
+    block('cristal_ambre', "Cristal d'ambre", 'Amber Crystal', t, hardness=1.5, render='alpha_test', light=12, transparent=True,
+          geometry='minecraft:geometry.cross', category='nature', map_color='#f2a33a', sound='amethyst_cluster',
+          loot=loot_block('cristal_ambre', [('ambre', 1, 2, 'minecraft:is_pickaxe')]),
+          extra={'minecraft:collision_box': False, 'minecraft:selection_box': {'origin': [-6, 0, -6], 'size': [12, 14, 12]}})
     # --- enclume runique
     t_top = tex_block('enclume_dessus', P.storage_block('ossidrite', 'enc_top', 'metal'))
     t_side = tex_block('enclume_cote', P.bricks('netherite', 'enc_side', accent='orvane'))
@@ -447,7 +459,7 @@ def build_items():
         for layer in (1, 2):
             wpng(f'{RP}/textures/models/armor/{aid}_{layer}.png', P.armor_layer(mat, layer, f'{aid}{layer}'))
     # marteaux (3 x 3)
-    for mat, fr, en, palette, craft, rarity, tier, dur, eff, dmg, label in K.HAMMERS:
+    for mat, fr, en, palette, craft, rarity, tier, dur, eff, dmg, label, size, depth in K.HAMMERS:
         iid = f'marteau_{mat}'
         comps = {
             'minecraft:durability': {'max_durability': dur}, 'minecraft:hand_equipped': True, 'minecraft:damage': dmg,
@@ -456,7 +468,7 @@ def build_items():
             'minecraft:digger': {'use_efficiency': True, 'destroy_speeds': [
                 {'block': {'tags': "q.any_tag('minecraft:is_pickaxe_item_destructible')"}, 'speed': eff},
                 {'block': {'tags': "q.any_tag('stone', 'metal', 'rock')"}, 'speed': eff}]},
-            'minecraft:rarity': rarity, 'pv:marteau': {'rarete': label},
+            'minecraft:rarity': rarity, 'pv:marteau': {'rarete': label, 'taille': size, 'profondeur': depth},
         }
         if craft:
             comps['minecraft:repairable'] = {'repair_items': [{'items': [craft], 'repair_amount': 'query.max_durability * 0.2'}]}
@@ -465,6 +477,8 @@ def build_items():
         if mat == 'eclipsium':
             comps['minecraft:glint'] = True
         handle = 'ossidrite' if mat in ('ossidrite', 'eclipsium', 'netherite') else 'bois'
+        fr = f'{fr} ({size}x{size}' + (f'x{depth})' if depth > 1 else ')')
+        en = f'{en} ({size}x{size}' + (f'x{depth})' if depth > 1 else ')')
         item(iid, fr, en, tex_item(iid, P.item('hammer', palette, handle, 'ambre' if mat == 'eclipsium' else palette)), comps,
              category='equipment', group='minecraft:itemGroup.name.pickaxe', stack=1)
     # runes d'enchantement

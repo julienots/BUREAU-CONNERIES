@@ -109,6 +109,19 @@ export function heightAt(x: number, z: number): number {
   let h = 0;
   for (const [dx, dz] of pts) h += biomeHeight(biomeAt(x + dx, z + dz), x, z);
   h /= pts.length;
+  // massifs montagneux (crêtes) : jusqu'à ~150 de haut
+  const m = fbm(x / 300, z / 300, 61, 4);
+  if (m > 0.22) {
+    const ridge = 1 - Math.abs(fbm(x / 90, z / 90, 63, 3));
+    h += (m - 0.22) * 260 * (0.55 + ridge * 0.45);
+  }
+  // rivières qui serpentent
+  const rv = Math.abs(fbm(x / 340, z / 340, 55, 3));
+  if (rv < 0.045 && biomeAt(x, z) !== "volcan" && h < 95) {
+    const t = rv / 0.045;
+    const k = t * t * (3 - 2 * t);
+    h = (SEA - 4) * (1 - k) + h * k;
+  }
   const v = volcanoNear(x, z);
   if (v) {
     const d = Math.sqrt((v.cx - x) * (v.cx - x) + (v.cz - z) * (v.cz - z));
@@ -168,6 +181,14 @@ export function column(x: number, z: number): Column {
       c.topBlock = n > 0.2 ? "minecraft:sand" : n > -0.3 ? "minecraft:gravel" : "minecraft:clay";
       c.subBlock = "minecraft:sand";
       break;
+  }
+  // sommets enneigés et falaises nues
+  if (top > 118 && biome !== "volcan") {
+    c.topBlock = "minecraft:snow";
+    c.subBlock = "minecraft:packed_ice";
+  } else if (top > 96 && biome !== "volcan" && biome !== "toundra") {
+    c.topBlock = n > 0 ? "pv:roche_primitive" : "minecraft:stone";
+    c.subBlock = "pv:roche_primitive";
   }
   if (!c.fluid && top < SEA) {
     c.fluid = { block: "minecraft:water", upTo: SEA };
@@ -285,4 +306,53 @@ export function pickSpawn(b: Biome, r: number): [string, number] {
     if ((t -= w) <= 0) return [id, g];
   }
   return [list[0][0], list[0][2]];
+}
+
+// ------------------------------------------------------------------ grottes
+export interface Sphere { x: number; y: number; z: number; r: number }
+
+/** Galeries (vers de terre) qui naissent dans le tronçon (sx, sz). Déterministe. */
+function wormsFrom(sx: number, sz: number): Sphere[] {
+  const out: Sphere[] = [];
+  const r = (i: number) => hash2(sx * 191 + i, sz * 233 - i, 7171);
+  const n = r(0) < 0.55 ? 1 + Math.floor(r(1) * 2) : 0;
+  for (let w = 0; w < n; w++) {
+    let x = sx * 16 + r(10 + w) * 16, z = sz * 16 + r(20 + w) * 16;
+    let y = 8 + r(30 + w) * 44;
+    let yaw = r(40 + w) * Math.PI * 2, pitch = (r(50 + w) - 0.5) * 0.6;
+    const len = 30 + Math.floor(r(60 + w) * 30);
+    const big = r(70 + w) < 0.15;
+    for (let k = 0; k < len; k++) {
+      const rad = (big ? 3.2 : 1.6) + Math.sin(k * 0.3 + w) * 0.6;
+      out.push({ x, y, z, r: rad });
+      yaw += (hash2(sx + k * 7, sz - w * 13, 7272 + k) - 0.5) * 0.5;
+      pitch = Math.max(-0.7, Math.min(0.7, pitch * 0.9 + (hash2(sx - k, sz + w, 7373 + k) - 0.5) * 0.3));
+      x += Math.cos(yaw) * Math.cos(pitch) * 1.6;
+      z += Math.sin(yaw) * Math.cos(pitch) * 1.6;
+      y = Math.max(4, Math.min(90, y + Math.sin(pitch) * 1.6));
+    }
+  }
+  return out;
+}
+
+/** Sphères de grotte qui touchent le tronçon (cx, cz), venant de lui et de ses voisins. */
+export function cavesFor(cx: number, cz: number): Sphere[] {
+  const out: Sphere[] = [];
+  const x0 = cx * 16, z0 = cz * 16;
+  for (let dx = -6; dx <= 6; dx++) for (let dz = -6; dz <= 6; dz++) {
+    for (const s of wormsFrom(cx + dx, cz + dz)) {
+      if (s.x + s.r < x0 || s.x - s.r > x0 + 16 || s.z + s.r < z0 || s.z - s.r > z0 + 16) continue;
+      out.push(s);
+    }
+  }
+  return out;
+}
+
+/** Ruines au trésor : 1 tronçon sur 40 environ, hors de l'eau. */
+export function ruinIn(cx: number, cz: number): { x: number; z: number } | undefined {
+  if (hash2(cx * 11, cz * 17, 8181) > 0.025) return undefined;
+  const x = cx * 16 + 5, z = cz * 16 + 5;
+  const c = column(x, z);
+  if (c.fluid || c.biome === "recif") return undefined;
+  return { x, z };
 }

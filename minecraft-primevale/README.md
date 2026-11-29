@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.5.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.6.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -8,14 +8,14 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (587 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (596 Ko)
 
 ## Installation
 
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.5.0 actif »**.
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.6.0 actif »**.
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -29,7 +29,7 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 
 | Catégorie | Nombre | Détail |
 |---|---|---|
-| Créatures | 24 | 19 créatures, 3 espèces d'oiseaux qui volent en groupe, 2 boss, toutes avec leurs bruits |
+| Créatures | 25 | 19 créatures, 3 espèces d'oiseaux qui volent en groupe, 2 boss, toutes avec leurs bruits |
 | Rangement | 4 | Réserve personnelle de 9 cases payantes et 3 sacs à dos (9, 18 et 27 cases) |
 | Blocs | 40 | Minerais, blocs de stockage, terrain, bois, plantes, portail, cuve, station, enclume runique, liquides |
 | Objets | 122 | Matériaux, 25 outils, 10 marteaux, 3 armes primitives, 32 pièces d'armure, 10 runes, nourriture, œufs, objets spéciaux |
@@ -72,17 +72,17 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 
 Il existe aussi des outils en sanguinite, orvane, brasite, ossidrite et éclipsium (épée, pioche, hache, pelle, houe). Les outils en brasite enflamment leurs cibles. Le nom des objets prend la couleur de leur rareté.
 
-### Marteaux (minage 3 × 3)
+### Marteaux (3×3, 4×4 et 5×5)
 
-Le marteau mine les 8 blocs autour du bloc visé, face à toi. Accroupis-toi pour ne miner qu'un bloc. Recette : 5 matériaux et 2 bâtons, en T.
+Le marteau mine toute une zone face à toi. Accroupis-toi pour ne miner qu'un bloc. Recette : 5 matériaux et 2 bâtons, en T. Le nom du marteau indique sa taille.
 
-| Rareté | Marteaux |
-|---|---|
-| Commun | Pierre, fer |
-| Peu commun | Or, sanguinite |
-| Rare | Diamant, orvane, brasite |
-| Épique | Netherite (amélioration du marteau de diamant à la table de forge), ossidrite |
-| Mythique | Éclipsium (avec reflet d'enchantement, appelle la foudre) |
+| Rareté | Marteaux | Zone |
+|---|---|---|
+| Commun | Pierre, fer | 3×3 |
+| Peu commun | Or, sanguinite | 3×3 |
+| Rare | Diamant, orvane, brasite | **4×4** |
+| Épique | Netherite (amélioration du marteau de diamant à la table de forge), ossidrite | **5×5** |
+| Mythique | Éclipsium (avec reflet d'enchantement, appelle la foudre) | **5×5 sur 3 blocs de profondeur** |
 
 ### Enchantements runiques
 
@@ -149,6 +149,17 @@ Bedrock ne permet pas d'agrandir le vrai inventaire du joueur. La réserve s'en 
   - Récifs anciens
 
 ![Carte d'une zone de 4 km de Primévale](docs/carte.png)
+
+### Une vraie dimension
+
+Primévale est une **dimension à part entière** (`pv:primevale`), comme le Nether. Ce n'est pas une zone cachée du monde normal : elle a ses propres coordonnées, son ciel ambré et ses biomes. Bedrock ne sait créer que des dimensions vides : tout le relief est donc construit par le script, tronçon par tronçon, autour des joueurs (jusqu'à 4 tronçons de distance, soit 64 blocs).
+
+- **Relief** : montagnes jusqu'à environ 200 blocs avec sommets enneigés, falaises de roche, vallées, rivières qui serpentent, mers et récifs, volcans avec cratère de lave.
+- **Sous-sol** : galeries de grottes, lacs de lave tout au fond, minerais (ambre, ossidrite, cœur d'éclipsium, fossiles, charbon, fer), et cristaux d'ambre qui éclairent les grottes profondes.
+- **Vie** : créatures en surface selon le biome, **Rampe-ombres** et trilobites dans les grottes, oiseaux dans le ciel.
+- **Ruines au trésor** : autels gardés par des Rampe-ombres, avec un coffre qui contient de l'ambre, des runes, des œufs, des diamants, et parfois de l'éclipsium ou un marteau d'orvane.
+
+![Coupe du terrain : montagnes enneigées, rivière, grottes et lave au fond](docs/coupe.png)
 
 ### Le portail
 
@@ -231,6 +242,8 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Stabilité | Testé hors jeu | Le script démarre avec une imitation de l'API : enregistrements, 7 boucles, aucune exception |
 | Génération | Testée hors jeu | 3 tronçons (toundra, jungle, volcan) conformes au générateur. Biomes répartis entre 5 et 36 %. 50 tronçons calculés en 52 ms |
 | Portail | Testé hors jeu | Allumage 6/6, extinction quand on casse le cadre, refus d'un cadre ouvert |
+| Dimension | Testée hors jeu | Galeries creusées (400 blocs d'air sous terre dans un tronçon testé), lave au fond, montagnes jusqu'à ~200 blocs, rivières. Coupe de terrain dans `docs/coupe.png` |
+| Marteaux 4×4 et 5×5 | Testés hors jeu | 4×4 : 15 blocs autour. 5×5×3 : 74 blocs autour |
 | Sacs, réserve, oiseaux | Testés hors jeu | Un objet sauvegardé puis restauré garde son nom et ses enchantements. Réserve de 9 cases à 10 fer. Un vol de 5 à 9 oiseaux apparaît au-dessus du joueur. Chaque son existe bien dans Minecraft |
 | Runes et marteaux | Testés hors jeu | Description de l'objet (ajout, montée de niveau, texte existant conservé). Marteau : 8 blocs autour, bedrock épargnée |
 | Animations | Vérifiées | Les formules d'animation du pack ont été calculées sur les modèles : pattes, ailes, nageoires, braises, cou et queue bougent (`docs/animations.gif`) |

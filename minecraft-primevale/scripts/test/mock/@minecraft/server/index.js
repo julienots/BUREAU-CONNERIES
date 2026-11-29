@@ -49,8 +49,8 @@ const dimension = {
     const inc = opts?.blockFilter?.includeTypes;
     for (let x = vol.from.x; x <= vol.to.x; x++) for (let y = vol.from.y; y <= vol.to.y; y++) for (let z = vol.from.z; z <= vol.to.z; z++) {
       const k = key({ x, y, z });
-      if (inc && !inc.includes(blocks.get(k)?.type.id)) continue;
-      blocks.set(k, perm);
+      if (inc && !inc.includes(blocks.get(k)?.type.id ?? 'minecraft:air')) continue;
+      if (perm.type.id === 'minecraft:air') blocks.delete(k); else blocks.set(k, perm);
     }
   },
   getPlayers() { return []; }, getEntities() { return []; },

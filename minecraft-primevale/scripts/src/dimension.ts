@@ -1,11 +1,11 @@
 // Génération de la dimension Primévale : terrain, minerais et décor, tronçon par tronçon,
 // étalée sur plusieurs ticks (system.runJob) pour ne pas faire ramer les téléphones.
-import { BlockPermutation, BlockVolume, Dimension, system, Vector3, world } from "@minecraft/server";
-import { column, Column, decorations, FLOOR_Y, ores, SEA } from "./terrain.js";
+import { BlockPermutation, BlockVolume, Dimension, ItemStack, system, Vector3, world } from "@minecraft/server";
+import { cavesFor, column, Column, decorations, FLOOR_Y, ores, rand3, ruinIn, SEA } from "./terrain.js";
 import { safe } from "./util.js";
 
 export const DIM_ID = "pv:primevale";
-const RADIUS = 3; // tronçons générés autour de chaque joueur
+const RADIUS = 4; // tronçons générés autour de chaque joueur
 
 const STRUCT_HALF: Record<string, [number, number]> = {
   "pv:arbre_fougere_1": [5, 5], "pv:arbre_fougere_2": [5, 5], "pv:arbre_fougere_3": [5, 5],
@@ -78,6 +78,38 @@ function* generateChunk(dim: Dimension, cx: number, cz: number): Generator<void,
     }
     yield;
   }
+  // grottes : galeries creusées dans la roche (seulement dans ce tronçon)
+  const CARVE = ["pv:roche_primitive", "pv:terre_primitive", "minecraft:blackstone", "minecraft:mud", "minecraft:packed_ice",
+    "minecraft:coal_ore", "minecraft:iron_ore", "pv:minerai_ambre", "pv:minerai_ossidrite", "pv:fossile_primitif", "minecraft:stone"];
+  const clipX = (v: number) => Math.max(bx, Math.min(bx + 15, Math.floor(v)));
+  const clipZ = (v: number) => Math.max(bz, Math.min(bz + 15, Math.floor(v)));
+  let k = 0;
+  for (const sp of cavesFor(cx, cz)) {
+    const r = sp.r, rr = Math.max(1, Math.floor(r * 0.6));
+    const boxes: [number, number, number, number, number, number][] = [
+      [sp.x - rr, sp.y - r, sp.z - rr, sp.x + rr, sp.y + r, sp.z + rr],
+      [sp.x - r, sp.y - rr, sp.z - rr, sp.x + r, sp.y + rr, sp.z + rr],
+      [sp.x - rr, sp.y - rr, sp.z - r, sp.x + rr, sp.y + rr, sp.z + r],
+    ];
+    for (const [ax, ay, az, bx2, by, bz2] of boxes) {
+      fill(dim, { x: clipX(ax), y: Math.max(FLOOR_Y + 1, Math.floor(ay)), z: clipZ(az) },
+        { x: clipX(bx2), y: Math.floor(by), z: clipZ(bz2) }, "minecraft:air", CARVE);
+    }
+    // cristaux d'ambre sur le sol des galeries profondes
+    if (sp.y < 45 && rand3(Math.floor(sp.x), Math.floor(sp.y), Math.floor(sp.z), 515) < 0.12) {
+      const fx = Math.floor(sp.x), fz = Math.floor(sp.z);
+      if (fx >= bx && fx <= bx + 15 && fz >= bz && fz <= bz + 15) {
+        const fy = Math.floor(sp.y - r) + 1;
+        const b = safe(() => dim.getBlock({ x: fx, y: fy, z: fz }));
+        const below = b?.below();
+        if (b?.isAir && below && !below.isAir && !below.isLiquid) safe(() => b.setPermutation(perm("pv:cristal_ambre")));
+      }
+    }
+    if (++k % 6 === 0) yield;
+  }
+  // lacs de lave tout au fond
+  fill(dim, { x: bx, y: FLOOR_Y + 1, z: bz }, { x: bx + 15, y: FLOOR_Y + 6, z: bz + 15 }, "minecraft:lava", ["minecraft:air"]);
+  yield;
   // minerais
   for (const o of ores(cx, cz, minTop)) {
     fill(dim, { x: o.x, y: o.y, z: o.z }, { x: o.x + o.s - 1, y: o.y + (o.s > 1 ? 1 : 0), z: o.z + o.s - 1 }, o.id,
@@ -110,6 +142,19 @@ function* generateChunk(dim: Dimension, cx: number, cz: number): Generator<void,
       }
     }
     yield;
+  }
+  // ruines au trésor
+  const ru = ruinIn(cx, cz);
+  if (ru) {
+    const y = column(ru.x, ru.z).top + 1;
+    safe(() => world.structureManager.place("pv:autel", dim, { x: ru.x - 3, y: y - 1, z: ru.z - 3 }));
+    const chest = safe(() => dim.getBlock({ x: ru.x, y, z: ru.z + 2 }));
+    if (chest) {
+      safe(() => chest.setType("minecraft:chest"));
+      const inv = safe(() => chest.getComponent("minecraft:inventory")?.container);
+      if (inv) fillTreasure(inv, cx * 31 + cz);
+    }
+    for (let i = 0; i < 2; i++) safe(() => dim.spawnEntity("pv:rampe_ombre", { x: ru.x + 0.5 + i * 2, y: y + 1, z: ru.z - 1.5 }));
   }
   // marqueur : tronçon terminé
   safe(() => dim.getBlock({ x: bx, y: FLOOR_Y, z: bz })?.setPermutation(perm("pv:socle", { "pv:genere": 1 })));
@@ -206,4 +251,23 @@ export function startGeneration(): void {
       }
     }
   }, 20);
+}
+
+const TREASURE: [string, number, number, number][] = [
+  // objet, chance, min, max
+  ["pv:ambre", 0.9, 2, 6], ["pv:lingot_ossidrite", 0.5, 1, 3], ["pv:fragment_fossile", 0.7, 1, 4],
+  ["pv:rune_vierge", 0.6, 1, 2], ["pv:rune_prospecteur", 0.15, 1, 1], ["pv:rune_vampirisme", 0.12, 1, 1],
+  ["pv:rune_foudre", 0.1, 1, 1], ["pv:rune_plume", 0.12, 1, 1], ["pv:fragment_eclipsium", 0.08, 1, 1],
+  ["pv:oeuf_griffe_vive", 0.15, 1, 1], ["pv:oeuf_pteronce", 0.1, 1, 1], ["pv:viande_cuite", 0.6, 2, 5],
+  ["minecraft:golden_apple", 0.2, 1, 1], ["minecraft:diamond", 0.25, 1, 2], ["minecraft:experience_bottle", 0.5, 2, 6],
+  ["pv:marteau_orvane", 0.04, 1, 1],
+];
+function fillTreasure(inv: import("@minecraft/server").Container, seed: number): void {
+  let slot = 0;
+  TREASURE.forEach(([id, chance, mn, mx], i) => {
+    const r = rand3(seed, i, 3, 9191);
+    if (r > chance || slot >= inv.size) return;
+    const n = mn + Math.floor(rand3(seed, i, 4, 9292) * (mx - mn + 1));
+    safe(() => inv.setItem((slot++ * 7) % inv.size, new ItemStack(id, n)));
+  });
 }

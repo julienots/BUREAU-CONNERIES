@@ -33,6 +33,7 @@ const FAUNE: Entry[] = [
   { id: "pv:crapaud_lune", nom: "Crapaud-lune", texte: "Son dos luit comme la lune. Coasse au bord de l'eau.", indice: "Marais et mangroves." },
   { id: "pv:scarabee", nom: "Scarabée des dunes", texte: "Chasseur nocturne à carapace bleue. Lâche parfois de l'astrite.", indice: "Déserts et badlands, la nuit." },
   { id: "pv:hirondelle", nom: "Oiseaux du ciel", texte: "Hirondelles, corbeaux et mouettes volent haut, en groupes en V. Les corbeaux sortent surtout la nuit, les mouettes au-dessus de l'eau.", indice: "Lève les yeux." },
+  { id: "pv:rampe_ombre", nom: "Rampe-ombre", texte: "Rôde dans les grottes de Primévale et garde les ruines. Ses yeux d'ambre le trahissent dans le noir.", indice: "Sous terre, dans Primévale." },
   { id: "pv:matriarche", nom: "La Matriarche de glace", texte: "Boss de la toundra. Lâche le Cœur de givre.", indice: "Souffle dans le Cor de givre en toundra." },
   { id: "pv:gorvath", nom: "Gorvath, Tyran de cendre", texte: "Boss du grand volcan. Ses crocs forgent l'armure du Tyran.", indice: "Souffle dans le Cor de cendre en champs volcaniques." },
 ];
@@ -46,6 +47,7 @@ const MINERAIS: Entry[] = [
   { id: "pv:minerai_ambre", nom: "Ambre primordial", texte: "Garde la mémoire du monde d'avant. Réveille les fossiles.", indice: "Sous-sol de Primévale." },
   { id: "pv:minerai_ossidrite", nom: "Ossidrite", texte: "Métal fossile, le plus solide de tous.", indice: "Profondeurs de Primévale." },
   { id: "pv:minerai_eclipsium", nom: "Éclipsium", texte: "Le métal ultime. Brille dans le noir, gronde comme l'orage quand on le brise. Pioche netherite, ossidrite ou éclipsium obligatoire. 4 fragments + 4 lingots d'ossidrite + 1 ambre = 1 lingot.", indice: "Tout au fond du monde normal (y -63 à -56), et au cœur de Primévale (y 2 à 10)." },
+  { id: "pv:cristal_ambre", nom: "Cristaux d'ambre", texte: "Poussent dans les grottes profondes de Primévale et les éclairent. Donnent de l'ambre.", indice: "Grottes de Primévale, sous la hauteur 45." },
   { id: "pv:fossile", nom: "Fossiles", texte: "Fragments à porter à la Station d'ambre.", indice: "Sous terre partout, et dans Primévale." },
 ];
 
@@ -67,6 +69,7 @@ const GUIDE: Entry[] = [
   { id: "primevale", nom: "Primévale", texte: "Un monde figé avant les premiers hommes : 6 biomes, volcans, récifs, toundra. Repasse le portail pour rentrer.", indice: "Traverse le portail." },
   { id: "cuve", nom: "La cuve de 10 points", texte: "Seau = 2 points, fiole/bouteille = 1 point. Eau, sève ou goudron, sans mélange. La pluie la remplit. L'eau arrose les cultures autour (rayon 4).", indice: "Pierre taillée en U (7)." },
   { id: "station", nom: "Station d'ambre", texte: "Tiens un fragment de fossile, garde 1 ambre sur toi : un œuf naît. Pose l'œuf : le bébé naît (déjà dressé chez les espèces qui se dressent).", indice: "3 ambres, 5 lingots d'ossidrite, 1 établi." },
+  { id: "ruines", nom: "Ruines au trésor", texte: "Autels en ruine gardés par des Rampe-ombres. Le coffre cache ambre, runes, œufs, diamants et parfois de l'éclipsium.", indice: "Rares, à la surface de Primévale." },
   { id: "victoire_matriarche", nom: "Victoire sur la Matriarche", texte: "Le Cœur de givre sert à fabriquer le Cor de cendre.", indice: "Bats la Matriarche de glace." },
   { id: "victoire_gorvath", nom: "Victoire sur Gorvath", texte: "Primévale retrouve sa lumière. Forge l'armure du Tyran.", indice: "Bats Gorvath." },
 ];
@@ -209,4 +212,7 @@ export function startIntro(): void {
     }, 40);
   });
   system.runInterval(scan, 100);
+  world.afterEvents.playerInteractWithBlock.subscribe((e) => {
+    if (e.block.typeId === "minecraft:chest" && e.player.dimension.id === "pv:primevale") discover(e.player, "ruines");
+  });
 }

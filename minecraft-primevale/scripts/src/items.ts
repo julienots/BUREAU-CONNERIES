@@ -121,10 +121,11 @@ export function registerItems(ev: StartupEvent): void {
   });
 
   r.registerCustomComponent("pv:marteau", {
-    onMineBlock(e) {
+    onMineBlock(e, params) {
       const p = e.source;
       if (!(p instanceof Player) || p.isSneaking) return; // accroupi : minage d'un seul bloc
-      system.run(() => hammer(p, e.block.location, e.itemStack));
+      const prm = params.params as { taille?: number; profondeur?: number };
+      system.run(() => hammer(p, e.block.location, e.itemStack, prm?.taille ?? 3, prm?.profondeur ?? 1));
     },
   });
 
@@ -158,21 +159,37 @@ const HARD = new Set(["minecraft:obsidian", "minecraft:crying_obsidian", "minecr
   "minecraft:respawn_anchor", "pv:minerai_eclipsium", "pv:minerai_eclipsium_primitif", "pv:bloc_eclipsium"]);
 const PICKABLE = ["stone", "metal", "rock", "minecraft:is_pickaxe_item_destructible", "diamond_pick_diggable", "iron_pick_diggable", "stone_pick_diggable"];
 
-export function hammer(p: Player, center: Vector3, tool: ItemStack | undefined): void {
+export function hammer(p: Player, center: Vector3, tool: ItemStack | undefined, size = 3, depth = 1): void {
   const dim = p.dimension;
   const rot = p.getRotation();
+  const view = p.getViewDirection();
   let axes: [Vector3, Vector3];
-  if (Math.abs(rot.x) > 50) axes = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }];
-  else {
+  let fwd: Vector3;
+  if (Math.abs(rot.x) > 50) {
+    axes = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }];
+    fwd = { x: 0, y: view.y > 0 ? 1 : -1, z: 0 };
+  } else {
     const yaw = (rot.y * Math.PI) / 180;
-    axes = Math.abs(Math.sin(yaw)) > Math.abs(Math.cos(yaw)) ? [{ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }] : [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }];
+    if (Math.abs(Math.sin(yaw)) > Math.abs(Math.cos(yaw))) {
+      axes = [{ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }];
+      fwd = { x: view.x > 0 ? 1 : -1, y: 0, z: 0 };
+    } else {
+      axes = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }];
+      fwd = { x: 0, y: 0, z: view.z > 0 ? 1 : -1 };
+    }
   }
+  // 3 et 5 : centré ; 4 : une rangée de plus vers le haut / la droite
+  const lo = -Math.floor((size - 1) / 2), hi = Math.ceil((size - 1) / 2);
   const strong = !!tool && (tool.hasTag("minecraft:netherite_tier") || tool.hasTag("minecraft:diamond_tier"));
   const mode = isCreative(p) ? "replace" : "destroy";
   let n = 0;
-  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-    if (a === 0 && b === 0) continue;
-    const v = { x: center.x + axes[0].x * a + axes[1].x * b, y: center.y + axes[0].y * a + axes[1].y * b, z: center.z + axes[0].z * a + axes[1].z * b };
+  for (let d = 0; d < depth; d++) for (let a = lo; a <= hi; a++) for (let b = lo; b <= hi; b++) {
+    if (a === 0 && b === 0 && d === 0) continue;
+    const v = {
+      x: center.x + axes[0].x * a + axes[1].x * b + fwd.x * d,
+      y: center.y + axes[0].y * a + axes[1].y * b + fwd.y * d,
+      z: center.z + axes[0].z * a + axes[1].z * b + fwd.z * d,
+    };
     const blk = safe(() => dim.getBlock(v));
     if (!blk || blk.isAir || blk.isLiquid || NEVER.has(blk.typeId)) continue;
     if (HARD.has(blk.typeId) && !strong) continue;
@@ -181,6 +198,7 @@ export function hammer(p: Player, center: Vector3, tool: ItemStack | undefined):
   }
   if (n > 0) {
     damageHeld(p, Math.ceil(n / 3));
-    processDrops(p, { x: center.x + 0.5, y: center.y + 0.5, z: center.z + 0.5 }, tool, 2.9);
+    const r = Math.max(2.9, size * 0.8 + depth);
+    processDrops(p, { x: center.x + 0.5 + fwd.x * (depth - 1) / 2, y: center.y + 0.5, z: center.z + 0.5 + fwd.z * (depth - 1) / 2 }, tool, r);
   }
 }

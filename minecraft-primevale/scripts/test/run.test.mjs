@@ -83,7 +83,7 @@ const items = await import(T + "scripts/items.js");
 const cmds = [];
 for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) D.getBlock({ x: 2000 + dx, y: 50 + dy, z: 2000 }).setType("minecraft:stone");
 D.getBlock({ x: 2000, y: 51, z: 2000 }).setType("minecraft:bedrock");
-const miner = { dimension: D, getRotation: () => ({ x: 0, y: 0 }), runCommand: (c) => { cmds.push(c); return {}; }, getGameMode: () => "Survival",
+const miner = { dimension: D, getRotation: () => ({ x: 0, y: 0 }), getViewDirection: () => ({ x: 0, y: 0, z: 1 }), runCommand: (c) => { cmds.push(c); return {}; }, getGameMode: () => "Survival",
   getComponent: () => undefined, selectedSlotIndex: 0, location: { x: 2000, y: 50, z: 1997 } };
 const pick = new mc.ItemStack("pv:marteau_fer"); pick.tags = ["minecraft:is_pickaxe", "pv:marteau"];
 items.hammer(miner, { x: 2000, y: 50, z: 2000 }, pick);
@@ -102,6 +102,23 @@ const spawnLoop = mc.calls.intervals.filter(([, t]) => t === 100).map(([f]) => f
 for (let k = 0; k < 40 && mc.spawned.length === before; k++) spawnLoop.forEach((f) => f());
 const birds = mc.spawned.slice(before).filter((x) => ["pv:hirondelle", "pv:corbeau", "pv:mouette"].includes(x));
 ok(birds.length >= 5 && birds.length <= 9, `vol d'oiseaux : ${birds.length} ${birds[0]}`);
+// 9) marteau mythique 5x5x3 et grottes
+cmds.length = 0;
+for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) for (let dz = 0; dz < 3; dz++) D.getBlock({ x: 3000 + dx, y: 50 + dy, z: 3000 + dz }).setType("minecraft:stone");
+miner.getViewDirection = () => ({ x: 0, y: 0, z: 1 });
+items.hammer(miner, { x: 3000, y: 50, z: 3000 }, pick, 5, 3);
+ok(cmds.length === 74, `marteau 5x5x3 : ${cmds.length} blocs autour`);
+cmds.length = 0;
+items.hammer(miner, { x: 3000, y: 50, z: 3000 }, pick, 4, 1);
+ok(cmds.length === 15, `marteau 4x4 : ${cmds.length} blocs autour`);
+let air = 0;
+for (let x = 40 * 16; x < 41 * 16; x++) for (let z = -12 * 16; z < -11 * 16; z++) {
+  const top = terrain.column(x, z).top;
+  for (let y = 2; y < top - 6; y++) if (!mc.blocks.get(`${x},${y},${z}`)) air++;
+}
+let spheres = 0; for (let cx = 0; cx < 8; cx++) spheres += terrain.cavesFor(cx, 0).length;
+let lava = 0; for (let x = 40 * 16; x < 41 * 16; x++) for (let z = -12 * 16; z < -11 * 16; z++) for (let y = 1; y <= 6; y++) if (mc.blocks.get(`${x},${y},${z}`)?.type.id === 'minecraft:lava') lava++;
+ok(spheres > 0 && air > 50, `grottes : ${spheres} sphères sur 8 tronçons, ${air} blocs d'air sous terre et ${lava} de lave au fond du tronçon testé`);
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

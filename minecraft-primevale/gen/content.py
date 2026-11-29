@@ -256,6 +256,12 @@ SOUNDS = {
     'mouette': ('mob.parrot.idle', 'mob.parrot.hurt', 'mob.parrot.death', 1.05, 1.25),
 }
 
+MOBS['rampe_ombre'] = dict(fr="Rampe-ombre", en='Shadowcrawler', rig=_q('rampe_ombre', 8, 5, 18, 5, lw=2, head=(6, 4, 7), tail=10, extras=[M.spikes]),
+    colors={'base': '#1e1a24', 'belly': '#2e2838', 'head': '#18141e', 'leg': '#120e16', 'accent': '#2a2434', 'horn': '#c46d12', 'eye': '#ffc36b'},
+    pattern='stripes', profile='hostile', health=26, speed=0.3, damage=5, size=(0.9, 0.6), home='primevale',
+    loot=[('ambre', 0, 2), ('minecraft:bone', 0, 2)], egg=('#1e1a24', '#ffc36b'))
+SOUNDS['rampe_ombre'] = ('mob.endermen.idle', 'mob.warden.hurt', 'mob.warden.death', 1.3, 1.5)
+
 EGGS = ['cornebrume', 'colossaure', 'griffe_vive', 'pteronce', 'laineux', 'pique_dos', 'moussard']
 
 # ------------------------------------------------------------------ biomes
@@ -291,16 +297,16 @@ RARITY = {'sanguinite': 'uncommon', 'orvane': 'rare', 'brasite': 'rare', 'ossidr
 # ------------------------------------------------------------------ marteaux (minage 3 x 3)
 # id matériau, fr, en, palette, objet de craft, rareté, tier, durabilité, efficacité, dégâts, libellé de rareté
 HAMMERS = [
-    ('pierre', 'Marteau de pierre', 'Stone Hammer', 'pierre', 'minecraft:cobblestone', 'common', 'minecraft:stone_tier', 260, 3, 5, 'Commun'),
-    ('fer', 'Marteau de fer', 'Iron Hammer', 'fer', 'minecraft:iron_ingot', 'common', 'minecraft:iron_tier', 500, 5, 6, 'Commun'),
-    ('or', "Marteau d'or", 'Golden Hammer', 'or', 'minecraft:gold_ingot', 'uncommon', 'minecraft:gold_tier', 180, 9, 5, 'Peu commun'),
-    ('sanguinite', 'Marteau de sanguinite', 'Sanguinite Hammer', 'sanguinite', 'pv:lingot_sanguinite', 'uncommon', 'minecraft:iron_tier', 900, 6, 7, 'Peu commun'),
-    ('diamant', 'Marteau de diamant', 'Diamond Hammer', 'diamant', 'minecraft:diamond', 'rare', 'minecraft:diamond_tier', 2600, 7, 8, 'Rare'),
-    ('orvane', "Marteau d'orvane", 'Orvane Hammer', 'orvane', 'pv:eclat_orvane', 'rare', 'minecraft:diamond_tier', 2800, 8, 8, 'Rare'),
-    ('brasite', 'Marteau de brasite', 'Brasite Hammer', 'brasite', 'pv:lingot_brasite', 'rare', 'minecraft:diamond_tier', 3200, 8, 9, 'Rare'),
-    ('netherite', 'Marteau de netherite', 'Netherite Hammer', 'netherite', None, 'epic', 'minecraft:netherite_tier', 4000, 9, 10, 'Épique'),
-    ('ossidrite', "Marteau d'ossidrite", 'Ossidrite Hammer', 'ossidrite', 'pv:lingot_ossidrite', 'epic', 'minecraft:netherite_tier', 4600, 9, 11, 'Épique'),
-    ('eclipsium', "Marteau d'éclipsium", 'Eclipsium Hammer', 'eclipsium', 'pv:lingot_eclipsium', 'epic', 'minecraft:netherite_tier', 8000, 12, 14, 'Mythique'),
+    ('pierre', 'Marteau de pierre', 'Stone Hammer', 'pierre', 'minecraft:cobblestone', 'common', 'minecraft:stone_tier', 260, 3, 5, 'Commun', 3, 1),
+    ('fer', 'Marteau de fer', 'Iron Hammer', 'fer', 'minecraft:iron_ingot', 'common', 'minecraft:iron_tier', 500, 5, 6, 'Commun', 3, 1),
+    ('or', "Marteau d'or", 'Golden Hammer', 'or', 'minecraft:gold_ingot', 'uncommon', 'minecraft:gold_tier', 180, 9, 5, 'Peu commun', 3, 1),
+    ('sanguinite', 'Marteau de sanguinite', 'Sanguinite Hammer', 'sanguinite', 'pv:lingot_sanguinite', 'uncommon', 'minecraft:iron_tier', 900, 6, 7, 'Peu commun', 3, 1),
+    ('diamant', 'Marteau de diamant', 'Diamond Hammer', 'diamant', 'minecraft:diamond', 'rare', 'minecraft:diamond_tier', 2600, 7, 8, 'Rare', 4, 1),
+    ('orvane', "Marteau d'orvane", 'Orvane Hammer', 'orvane', 'pv:eclat_orvane', 'rare', 'minecraft:diamond_tier', 2800, 8, 8, 'Rare', 4, 1),
+    ('brasite', 'Marteau de brasite', 'Brasite Hammer', 'brasite', 'pv:lingot_brasite', 'rare', 'minecraft:diamond_tier', 3200, 8, 9, 'Rare', 4, 1),
+    ('netherite', 'Marteau de netherite', 'Netherite Hammer', 'netherite', None, 'epic', 'minecraft:netherite_tier', 4000, 9, 10, 'Épique', 5, 1),
+    ('ossidrite', "Marteau d'ossidrite", 'Ossidrite Hammer', 'ossidrite', 'pv:lingot_ossidrite', 'epic', 'minecraft:netherite_tier', 4600, 9, 11, 'Épique', 5, 1),
+    ('eclipsium', "Marteau d'éclipsium", 'Eclipsium Hammer', 'eclipsium', 'pv:lingot_eclipsium', 'epic', 'minecraft:netherite_tier', 8000, 12, 14, 'Mythique', 5, 3),
 ]
 
 # ------------------------------------------------------------------ enchantements runiques (gérés par script)

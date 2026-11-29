@@ -12,10 +12,28 @@ const MAX_NEARBY = 14;
 const SWIM = new Set(["pv:ammonite", "pv:mosaure"]);
 const FLY = new Set(["pv:pteronce", "pv:libellule"]);
 
+function spawnUnderground(p: Player): boolean {
+  const dim = p.dimension;
+  const px = Math.floor(p.location.x), py = Math.floor(p.location.y), pz = Math.floor(p.location.z);
+  if (py > column(px, pz).top - 8) return false;
+  for (let k = 0; k < 6; k++) {
+    const x = px + Math.floor(Math.random() * 33) - 16, z = pz + Math.floor(Math.random() * 33) - 16;
+    const y = py + Math.floor(Math.random() * 9) - 4;
+    if ((x - px) ** 2 + (z - pz) ** 2 < 64) continue;
+    const b = safe(() => dim.getBlock({ x, y, z }));
+    const below = b?.below();
+    if (!b?.isAir || !below || below.isAir || below.isLiquid || !b.above()?.isAir) continue;
+    safe(() => dim.spawnEntity(Math.random() < 0.65 ? "pv:rampe_ombre" : "pv:trilobite", { x: x + 0.5, y, z: z + 0.5 }));
+    return true;
+  }
+  return true;
+}
+
 function spawnAround(p: Player): void {
   const dim = p.dimension;
   const near = dim.getEntities({ location: p.location, maxDistance: 64, families: ["primevale"] }).length;
   if (near >= MAX_NEARBY) return;
+  if (spawnUnderground(p)) return;
   const a = Math.random() * Math.PI * 2;
   const d = 20 + Math.random() * 22;
   const x = Math.floor(p.location.x + Math.cos(a) * d), z = Math.floor(p.location.z + Math.sin(a) * d);
