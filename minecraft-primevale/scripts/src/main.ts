@@ -10,14 +10,17 @@ import { startIntro, openCodex } from "./codex.js";
 import { startEnchants, startSpecialEnchants } from "./enchants.js";
 import { registerSystems, startSystems } from "./systems.js";
 import { registerAltar } from "./autel.js";
+import { GEANT_ID } from "./geant.js";
 import { registerSacs, startSacs } from "./sacs.js";
 import { startBirds } from "./birds.js";
 
 system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
-  try {
-    ev.dimensionRegistry.registerCustomDimension(DIM_ID);
-  } catch {
-    // déjà déclarée par le fichier dimensions/primevale.json
+  for (const id of [DIM_ID, GEANT_ID]) {
+    try {
+      ev.dimensionRegistry.registerCustomDimension(id);
+    } catch {
+      // déjà déclarée par un fichier du dossier dimensions/
+    }
   }
   registerBlocks(ev);
   registerItems(ev);

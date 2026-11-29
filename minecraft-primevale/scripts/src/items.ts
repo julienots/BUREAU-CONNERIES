@@ -2,7 +2,7 @@
 import {
   BlockPermutation, Direction, EntityComponentTypes, ItemComponentTypes, ItemStack, Player, StartupEvent, system, Vector3, world,
 } from "@minecraft/server";
-import { tryIgnite } from "./portal.js";
+import { isFrame, tryIgnite } from "./portal.js";
 import { openCodex, discover } from "./codex.js";
 import { C, consumeHeld, isCreative, safe, swapHeld } from "./util.js";
 import { DIM_ID } from "./dimension.js";
@@ -40,8 +40,8 @@ export function registerItems(ev: StartupEvent): void {
     onUseOn(e) {
       const p = e.source;
       if (!(p instanceof Player)) return;
-      if (e.block.typeId !== "pv:pierre_echo") {
-        p.onScreenDisplay.setActionBar(`${C.gray}Le briquet d'ambre ne sert qu'à éveiller la ${C.white}pierre d'écho${C.gray}.`);
+      if (!isFrame(e.block.typeId)) {
+        p.onScreenDisplay.setActionBar(`${C.gray}Le briquet d'ambre éveille la ${C.white}pierre d'écho${C.gray} ou la ${C.white}brique de lierre${C.gray}.`);
         return;
       }
       if (tryIgnite(p, e.block, FACE[e.blockFace])) damageHeld(p);
@@ -126,6 +126,13 @@ export function registerItems(ev: StartupEvent): void {
       if (!(p instanceof Player) || p.isSneaking) return; // accroupi : minage d'un seul bloc
       const prm = params.params as { taille?: number; profondeur?: number };
       system.run(() => hammer(p, e.block.location, e.itemStack, prm?.taille ?? 3, prm?.profondeur ?? 1));
+    },
+  });
+
+  r.registerCustomComponent("pv:rosee", {
+    onConsume(e) {
+      e.source.addEffect("regeneration", 160, { amplifier: 1 });
+      e.source.addEffect("water_breathing", 2400, { amplifier: 0 });
     },
   });
 

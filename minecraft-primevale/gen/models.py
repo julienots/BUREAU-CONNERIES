@@ -111,6 +111,58 @@ def beetle(r, bw, bh, bl, y0, head, hy0):
     r.bones[1]['cubes'].append(C([-0.5, hy0, -bl / 2 - hz - 4], [1, 5, 4], 'horn'))
 
 
+def bug(name, s=1.0, legs=6, segs=((6, 5, 6), (5, 4, 5), (8, 7, 10)), leg_len=8, dome=False, shell=False):
+    """Insectes et araignées géants : segments en ligne + pattes latérales."""
+    r = Rig(name)
+    L = lambda v: round(v * s, 2)
+    y0 = L(leg_len * 0.6)
+    z = 0
+    names = ['head', 'thorax', 'body'] if len(segs) == 3 else ['head', 'body']
+    zs = []
+    for i, (w, h, d) in enumerate(segs):
+        zs.append(z)
+        z += d
+    total = z
+    for i, ((w, h, d), nm) in enumerate(zip(segs, names)):
+        zc = -total / 2 + zs[i]
+        role = 'head' if nm == 'head' else 'base'
+        r.bone(nm, [0, y0 + L(h) / 2, L(zc + d / 2)],
+               cubes=[C([-L(w) / 2, y0, L(zc)], [L(w), L(h), L(d)], role, eyes=(nm == 'head'))])
+    if dome:
+        r.bones[-1]['cubes'].append(C([-L(segs[-1][0]) / 2 - L(1), y0 + L(1), L(-total / 2 + zs[-1]) - L(0.5)],
+                                      [L(segs[-1][0] + 2), L(segs[-1][1]), L(segs[-1][2] + 1)], 'accent'))
+    if shell:
+        r.bones[-1]['cubes'].append(C([-L(4), y0 + L(segs[-1][1]), L(-total / 2 + zs[-1] + 1)], [L(8), L(9), L(9)], 'accent'))
+    # antennes / crochets
+    hw = segs[0][0]
+    r.bones[0]['cubes'] += [C([-L(hw / 2) + L(0.5), y0 + L(segs[0][1]), L(-total / 2) - L(4)], [L(0.6), L(0.6), L(5)], 'horn'),
+                            C([L(hw / 2) - L(1.1), y0 + L(segs[0][1]), L(-total / 2) - L(4)], [L(0.6), L(0.6), L(5)], 'horn')]
+    mid = segs[1] if len(segs) == 3 else segs[0]
+    zc = -total / 2 + (zs[1] if len(segs) == 3 else zs[-1]) + mid[2] / 2
+    per = legs // 2
+    for i in range(per):
+        for side in (-1, 1):
+            k = len([b for b in r.bones if b['name'].startswith('leg')])
+            lz = L(zc + (i - (per - 1) / 2) * 2.2)
+            x0 = side * L(mid[0] / 2)
+            r.bone(f'leg{k}', [x0, y0 + L(1), lz],
+                   cubes=[C([x0 if side > 0 else x0 - L(leg_len * 0.6), y0 + L(0.5), lz - L(0.5)], [L(leg_len * 0.6), L(0.8), L(1)], 'leg'),
+                          C([x0 + side * L(leg_len * 0.6) - (0 if side > 0 else L(0.8)), 0, lz - L(0.5)], [L(0.8), y0 + L(1), L(1)], 'leg')])
+    return r
+
+
+def snail(name, s=1.0):
+    r = Rig(name)
+    L = lambda v: round(v * s, 2)
+    r.bone('body', [0, L(2), 0], cubes=[C([-L(3), 0, -L(10)], [L(6), L(4), L(20)], 'base')])
+    r.bone('head', [0, L(4), -L(10)], cubes=[C([-L(2.5), L(1), -L(13)], [L(5), L(5), L(4)], 'head', eyes=True),
+                                              C([-L(2), L(6), -L(12)], [L(0.8), L(5), L(0.8)], 'horn'),
+                                              C([L(1.2), L(6), -L(12)], [L(0.8), L(5), L(0.8)], 'horn')])
+    r.bone('shell', [0, L(4), 0], cubes=[C([-L(4.5), L(4), -L(5)], [L(9), L(11), L(12)], 'accent'),
+                                          C([-L(5), L(7), -L(2)], [L(10), L(5), L(6)], 'glow')])
+    return r
+
+
 def backpack(name, size=1.0):
     r = Rig(name)
     L = lambda v: round(v * size, 2)

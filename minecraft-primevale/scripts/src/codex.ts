@@ -36,6 +36,12 @@ const FAUNE: Entry[] = [
   { id: "pv:rampe_ombre", nom: "Rampe-ombre", texte: "Rôde dans les grottes de Primévale et garde les ruines. Ses yeux d'ambre le trahissent dans le noir.", indice: "Sous terre, dans Primévale." },
   { id: "pv:salamandre", nom: "Salamandre de braise", texte: "Nage presque dans la lave. Ses écailles servent à l'Élixir de braise (8 min de résistance au feu).", indice: "Nether." },
   { id: "pv:spectre_neant", nom: "Spectre du Néant", texte: "Hante l'End et crache du feu. Lâche de la néantite.", indice: "L'End." },
+  { id: "pv:fourmi_geante", nom: "Fourmi géante", texte: "Plus grande que toi. Paisible tant qu'on ne la frappe pas. Aime le sucre.", indice: "Monde des Géants." },
+  { id: "pv:coccinelle", nom: "Coccinelle géante", texte: "Se dresse avec du pollen doré et devient une monture.", indice: "Monde des Géants." },
+  { id: "pv:escargot_geant", nom: "Escargot géant", texte: "Lent mais énorme : deux places sur sa coquille une fois dressé (tranche de pastèque).", indice: "Monde des Géants." },
+  { id: "pv:araignee_colossale", nom: "Araignée colossale", texte: "Le plus grand danger du jardin, surtout la nuit.", indice: "Monde des Géants." },
+  { id: "pv:abeille_titan", nom: "Abeille titanesque", texte: "Butine les fleurs géantes. Pique si on l'attaque.", indice: "Au-dessus des fleurs géantes." },
+  { id: "pv:chouette", nom: "Chouette des bois", texte: "Hulule dans les forêts du monde normal.", indice: "Forêts et taïgas." },
   { id: "pv:matriarche", nom: "La Matriarche de glace", texte: "Boss de la toundra. Lâche le Cœur de givre.", indice: "Souffle dans le Cor de givre en toundra." },
   { id: "pv:gorvath", nom: "Gorvath, Tyran de cendre", texte: "Boss du grand volcan. Ses crocs forgent l'armure du Tyran.", indice: "Souffle dans le Cor de cendre en champs volcaniques." },
 ];
@@ -70,6 +76,7 @@ const GUIDE: Entry[] = [
   { id: "reserve", nom: "Réserve personnelle (9 cases)", texte: "Utilise la Bourse de réserve : une bourse flotte devant toi, touche-la pour l'ouvrir. Accroupi + bourse : acheter une case (10 lingots de fer). Le contenu est sauvegardé et te suit partout.", indice: "Cuir, ficelle et fer." },
   { id: "sacs", nom: "Sacs à dos", texte: "Pose le sac au sol (9, 18 ou 27 cases), touche-le pour l'ouvrir, accroupi + touche pour le reprendre AVEC son contenu. Vide-le avant de l'améliorer à l'établi.", indice: "Cuir et ficelle." },
   { id: "portail", nom: "Le portail", texte: "Cadre fermé de pierre d'écho (8 pierres de l'abîme taillées + 1 orvane = 4). Intérieur 2 x 3 minimum. Allume-le avec le briquet d'ambre (astrite + fer).", indice: "Construis un cadre de pierre d'écho." },
+  { id: "geant", nom: "Le monde des Géants", texte: "Une dimension parallèle où tout est immense : herbe de 20 blocs, fleurs de 40, champignons, arbres colossaux, cailloux et gouttes de rosée. Cadre en briques de lierre (8 pierres moussues + 1 poudre d'os = 8), allumé au briquet d'ambre.", indice: "Construis un cadre en briques de lierre." },
   { id: "primevale", nom: "Primévale", texte: "Un monde figé avant les premiers hommes : 6 biomes, volcans, récifs, toundra. Repasse le portail pour rentrer.", indice: "Traverse le portail." },
   { id: "cuve", nom: "La cuve de 10 points", texte: "Seau = 2 points, fiole/bouteille = 1 point. Eau, sève ou goudron, sans mélange. La pluie la remplit. L'eau arrose les cultures autour (rayon 4).", indice: "Pierre taillée en U (7)." },
   { id: "station", nom: "Station d'ambre", texte: "Tiens un fragment de fossile, garde 1 ambre sur toi : un œuf naît. Pose l'œuf : le bébé naît (déjà dressé chez les espèces qui se dressent).", indice: "3 ambres, 5 lingots d'ossidrite, 1 établi." },
@@ -107,7 +114,7 @@ const ALIAS: Record<string, string> = {
   "pv:lingot_brasite": "pv:minerai_brasite", "pv:cendrium": "pv:minerai_cendrium", "pv:ambre": "pv:minerai_ambre",
   "pv:ossidrite_brute": "pv:minerai_ossidrite", "pv:minerai_eclipsium_primitif": "pv:minerai_eclipsium",
   "pv:fragment_eclipsium": "pv:minerai_eclipsium", "pv:corbeau": "pv:hirondelle", "pv:mouette": "pv:hirondelle",
-  "pv:bourse_reserve": "reserve", "pv:autel_arcanes": "autel", "pv:lanterne_garde": "systemes", "pv:tourelle_ambre": "systemes",
+  "pv:bourse_reserve": "reserve", "pv:brique_lierre": "geant", "pv:pollen_dore": "geant", "pv:goutte_rosee": "geant", "pv:autel_arcanes": "autel", "pv:lanterne_garde": "systemes", "pv:tourelle_ambre": "systemes",
   "pv:collecteur": "systemes", "pv:piege_pics": "systemes", "pv:neantite": "pv:minerai_neantite", "pv:perle_rappel": "pv:minerai_neantite", "pv:sac_cuir": "sacs", "pv:sac_renforce": "sacs", "pv:sac_primeval": "sacs", "pv:lingot_eclipsium": "pv:minerai_eclipsium", "pv:enclume_runique": "enchantement", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
 };
 

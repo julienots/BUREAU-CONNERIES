@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 7, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 8, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -242,6 +242,48 @@ def build_blocks():
     block('autel_arcanes', 'Autel des Arcanes', 'Arcane Altar', {'*': t_side, 'dessus': t_top, 'gemme': t_gem}, hardness=8.0,
           category='items', geometry='geometry.pv.autel', loot=self_loot('autel_arcanes', 'minecraft:is_pickaxe'), light=9,
           transparent=True, map_color='#3a2a6a', extra={'pv:autel': {}})
+    # --- monde des Géants
+    tg = P.new(); gp = tg.load(); gr = P.pal('ecailles')
+    rr = P.rng('tige')
+    for y in range(16):
+        for x in range(16):
+            c = gr[2] if x % 5 in (1, 2) else gr[1]
+            if x % 5 == 0: c = gr[0]
+            if rr.random() < 0.08: c = gr[3]
+            gp[x, y] = c
+    t = tex_block('tige_geante', tg)
+    block('tige_geante', 'Tige géante', 'Giant Stem', t, hardness=1.5, tool='axe', sound='wood', loot=self_loot('tige_geante'),
+          map_color='#6e9b3f', category='nature', extra={'minecraft:flammable': {'catch_chance_modifier': 5, 'destroy_chance_modifier': 20}})
+    t = tex_block('brique_lierre', P.bricks('ecailles', 'lierre', accent='ambre'))
+    block('brique_lierre', 'Brique de lierre', 'Ivy Brick', t, hardness=5.0, loot=self_loot('brique_lierre', 'minecraft:is_pickaxe'),
+          category='construction', map_color='#4f6b2e')
+    img = P.portal('portail_geant', 4)
+    px2 = img.load()
+    for yy in range(img.height):
+        for xx in range(16):
+            r0, g0, b0, a0 = px2[xx, yy]
+            px2[xx, yy] = (int(g0 * 0.4), int(r0 * 0.85), int(b0 * 0.6 + 40), a0)
+    wpng(f'{RP}/textures/blocks/portail_geant.png', img)
+    TERRAIN['pv_portail_geant'] = {'textures': 'textures/blocks/portail_geant'}
+    FLIPBOOK.append({'flipbook_texture': 'textures/blocks/portail_geant', 'atlas_tile': 'pv_portail_geant', 'ticks_per_frame': 3})
+    block('portail_geant', 'Portail des Géants', "Giants' Portal", 'pv_portail_geant', hardness=False, tool=None, sound='glass', render='blend',
+          light=12, transparent=True, category='none', map_color='#6e9b3f', geometry={'identifier': 'geometry.pv.portail'},
+          states={'pv:axe': ['x', 'z']},
+          permutations=[{'condition': "q.block_state('pv:axe') == 'z'", 'components': {'minecraft:transformation': {'rotation': [0, 90, 0]}}}],
+          extra={'minecraft:collision_box': False, 'minecraft:selection_box': {'origin': [-8, 0, -2], 'size': [16, 16, 4]},
+                 'minecraft:loot': 'loot_tables/empty.json'})
+    t = tex_block('pollen', P.storage_block('astrite', 'pollen', 'gem'))
+    block('pollen', 'Cœur de pollen', 'Pollen Heart', t, hardness=0.8, tool='shovel', sound='sand', light=10, map_color='#f2dc6a',
+          loot=loot_block('pollen', [('pollen_dore', 2, 4, None)]))
+    ro = P.liquid('eau', 'rosee', 1)
+    rp = ro.load()
+    for yy in range(16):
+        for xx in range(16):
+            r0, g0, b0, a0 = rp[xx, yy]
+            rp[xx, yy] = (min(255, r0 + 60), min(255, g0 + 60), min(255, b0 + 30), 150)
+    t = tex_block('rosee', ro)
+    block('rosee', 'Rosée géante', 'Giant Dew', t, hardness=0.3, tool=None, sound='glass', render='blend', transparent=True,
+          map_color='#9cc2ff', loot=loot_block('rosee', [('goutte_rosee', 1, 2, None)]))
     # --- enclume runique
     t_top = tex_block('enclume_dessus', P.storage_block('ossidrite', 'enc_top', 'metal'))
     t_side = tex_block('enclume_cote', P.bricks('netherite', 'enc_side', accent='orvane'))
@@ -550,6 +592,9 @@ def build_items():
     item('elixir_braise', 'Élixir de braise', 'Ember Elixir', tex_item('elixir_braise', P.item('bottle', 'fer', 'bois', 'brasite')), {
         'minecraft:food': {'nutrition': 0, 'saturation_modifier': 0, 'can_always_eat': True, 'using_converts_to': 'minecraft:glass_bottle'},
         'minecraft:use_animation': 'drink', 'minecraft:use_modifiers': {'use_duration': 1.6, 'movement_modifier': 0.35}, 'pv:elixir': {}}, stack=16)
+    item('goutte_rosee', 'Goutte de rosée géante', 'Giant Dewdrop', tex_item('goutte_rosee', P.item('gem', 'eau')), {
+        'minecraft:food': {'nutrition': 2, 'saturation_modifier': 0.5, 'can_always_eat': True},
+        'minecraft:use_animation': 'drink', 'minecraft:use_modifiers': {'use_duration': 1.2, 'movement_modifier': 0.35}, 'pv:rosee': {}}, stack=16)
     # nourriture
     for iid, fr, en, mask, mat, nut, sat in K.FOODS:
         item(iid, fr, en, tex_item(iid, P.item(mask, mat)), {
@@ -589,8 +634,8 @@ def build_items():
 def entity_bp(eid, m):
     prof = m['profile']
     fam = [eid, 'pv', 'mob']
-    if m['home'] == 'primevale':
-        fam.append('primevale')
+    if m['home'] in ('primevale', 'geant'):
+        fam.append(m['home'])
     w, h = m['size']
     c = {
         'minecraft:type_family': {'family': fam},
@@ -609,7 +654,7 @@ def entity_bp(eid, m):
     groups, events = {}, {}
     spawn_seq = []
     swim = prof.startswith('swim')
-    fly = prof in ('flyer_hostile', 'flyer_mount', 'ambient_flyer')
+    fly = prof in ('flyer_hostile', 'flyer_mount', 'ambient_flyer', 'flyer_neutral')
     if swim:
         c.update({
             'minecraft:breathable': {'breathes_water': True, 'breathes_air': False, 'total_supply': 15, 'suffocate_time': 0},
@@ -661,6 +706,10 @@ def entity_bp(eid, m):
         c['minecraft:behavior.ranged_attack'] = {'priority': 3, 'attack_radius': 14, 'charge_shoot_trigger': 2, 'charge_charged_trigger': 1,
                                                  'attack_interval_min': 2, 'attack_interval_max': 4}
         c['minecraft:attack'] = {'damage': dmg}
+    if prof == 'flyer_neutral':
+        c['minecraft:attack'] = {'damage': dmg}
+        c['minecraft:behavior.melee_box_attack'] = {'priority': 3, 'speed_multiplier': 1.3, 'track_target': True}
+        c['minecraft:behavior.hurt_by_target'] = {'priority': 1, 'alert_same_type': True}
     if prof in ('neutral', 'mount_neutral', 'giant'):
         c.update(melee(3, 1.2))
         c['minecraft:behavior.hurt_by_target'] = {'priority': 1, 'alert_same_type': True}
@@ -690,6 +739,7 @@ def entity_bp(eid, m):
                       'flyer_mount': ['minecraft:cod', 'minecraft:salmon', 'pv:viande_crue'],
                       'giant': ['pv:fleur_ambre'], 'mount': ['minecraft:golden_carrot', 'minecraft:carrot'],
                       'mount_neutral': ['pv:fleur_ambre', 'minecraft:golden_apple']}[prof]
+        tame_items = m.get('tame', tame_items)
         groups['pv:sauvage'] = {'minecraft:tameable': {'probability': 0.25 if prof != 'giant' else 0.1, 'tame_items': tame_items,
                                                        'tame_event': {'event': 'pv:dresse', 'target': 'self'}}}
         if prof == 'raptor':
@@ -702,7 +752,9 @@ def entity_bp(eid, m):
             dom['minecraft:behavior.follow_owner']['priority'] = 5
         groups['pv:dresse'] = dom
         if prof != 'raptor':
-            seats = [{'position': [0, ride_seat_y.get(eid, 1.0), 0]}]
+            seats = [{'position': [0, m.get('seat', ride_seat_y.get(eid, 1.0)), 0]}]
+            if m.get('seats') == 2:
+                seats = [{'position': [0, m['seat'], -0.5]}, {'position': [0, m['seat'], 0.7]}]
             if eid == 'colossaure':
                 seats = [{'position': [0, 3.4, -0.6]}, {'position': [0, 3.4, 0.8]}]
             monture = {'minecraft:rideable': {'seat_count': len(seats), 'crouching_skip_interact': True, 'family_types': ['player'],
@@ -734,7 +786,7 @@ def entity_bp(eid, m):
     if prof == 'giant':
         c['minecraft:knockback_resistance'] = {'value': 0.8}
         c['minecraft:damage_sensor'] = {'triggers': [{'cause': 'fall', 'deals_damage': 'no'}]}
-    if m['home'] in ('primevale',) and prof != 'boss':
+    if m['home'] in ('primevale', 'geant') and prof != 'boss':
         c['minecraft:despawn'] = {'despawn_from_distance': {'min_distance': 48, 'max_distance': 96}}
     if eid in ('braisier',):
         c['minecraft:fire_immune'] = {}
@@ -928,6 +980,7 @@ def build_entities():
         ('braisier', 'monster', ['minecraft:blackstone', 'minecraft:netherrack', 'pv:minerai_brasite'], 'pv_forge', 25, 1, 2, None),
         ('salamandre', 'animal', ['minecraft:netherrack', 'minecraft:blackstone', 'minecraft:basalt', 'minecraft:soul_soil'], ['nether'], 6, 1, 2, None),
         ('spectre_neant', 'monster', ['minecraft:end_stone'], ['the_end'], 4, 1, 1, None),
+        ('chouette', 'ambient', ['minecraft:grass_block', 'minecraft:podzol', 'minecraft:oak_leaves', 'minecraft:spruce_leaves'], ['forest', 'taiga'], 5, 1, 1, None),
         ('herisson', 'animal', ['minecraft:grass_block', 'minecraft:podzol'], ['forest', 'plains', 'pv_lanterne'], 8, 1, 2, None),
         ('lynx_pins', 'animal', ['minecraft:grass_block', 'minecraft:podzol', 'minecraft:snow'], ['taiga', 'cold'], 6, 1, 2, None),
         ('crapaud_lune', 'animal', ['minecraft:grass_block', 'minecraft:mud', 'minecraft:mangrove_roots'], ['swamp', 'mangrove_swamp'], 10, 2, 4, None),
@@ -1025,6 +1078,8 @@ def build_recipes():
     shaped('autel_arcanes', [' B ', 'DED', 'OOO'], {'B': 'minecraft:book', 'D': 'minecraft:diamond', 'E': 'minecraft:enchanting_table', 'O': 'minecraft:obsidian'}, 'autel_arcanes')
     shaped('perle_rappel', [' N ', 'NEN', ' N '], {'N': 'neantite', 'E': 'minecraft:ender_pearl'}, 'perle_rappel', 2)
     shapeless('debris_meteore', ['fragment_meteore', 'fragment_meteore', 'fragment_meteore', 'fragment_meteore', 'minecraft:gold_ingot'], 'minecraft:netherite_scrap')
+    shaped('brique_lierre', ['MMM', 'MOM', 'MMM'], {'M': 'minecraft:mossy_cobblestone', 'O': 'minecraft:bone_meal'}, 'brique_lierre', 8)
+    shapeless('pollen_lumiere', ['pollen_dore', 'pollen_dore', 'minecraft:glass_bottle'], 'minecraft:glowstone_dust', 4)
     shapeless('elixir_braise', ['minecraft:glass_bottle', 'ecaille_salamandre', 'minecraft:magma_cream'], 'elixir_braise')
     shaped('briquet_ambre', ['A ', ' I'], {'A': 'astrite', 'I': 'minecraft:iron_ingot'}, 'briquet_ambre')
     shaped('codex', ['O', 'B'], {'O': 'eclat_orvane', 'B': 'minecraft:book'}, 'codex')
@@ -1295,6 +1350,23 @@ def build_world():
             'minecraft:water_appearance': {'surface_color': '#2f9a8a'},
             'minecraft:grass_appearance': {'color': '#6e9b3f'}, 'minecraft:foliage_appearance': {'color': '#4f6b2e'}}}})
     lang('biome.pv:primevale', 'Primévale', 'Primevale')
+    wjson(f'{BP}/biomes/jardin_geant.biome.json', {'format_version': '1.26.0', 'minecraft:biome': {
+        'description': {'identifier': 'pv:jardin_geant'}, 'components': {
+            'minecraft:climate': {'downfall': 0.8, 'snow_accumulation': [0.0, 0.125], 'temperature': 0.8},
+            'minecraft:tags': {'tags': ['pv_geant', 'animal']}}}})
+    wjson(f'{RP}/biomes/jardin_geant.client_biome.json', {'format_version': '1.21.70', 'minecraft:client_biome': {
+        'description': {'identifier': 'pv:jardin_geant'}, 'components': {
+            'minecraft:sky_color': {'sky_color': '#9fd8ff'}, 'minecraft:fog_appearance': {'fog_identifier': 'pv:fog_geant'},
+            'minecraft:water_appearance': {'surface_color': '#5ab8e8'},
+            'minecraft:grass_appearance': {'color': '#5fae3a'}, 'minecraft:foliage_appearance': {'color': '#4f9a2e'}}}})
+    fog('fog_geant', '#cfe8c0', 0.5, 1.0)
+    lang('biome.pv:jardin_geant', 'Jardin des Géants', "Giants' Garden")
+    wjson(f'{BP}/dimensions/geant.json', {'format_version': '1.26.50', 'minecraft:dimension': {
+        'description': {'identifier': 'pv:geant'}, 'components': {
+            'minecraft:dimension_height': {'min_y': -64, 'height_range': 384},
+            'minecraft:default_biome': {'biome': 'pv:jardin_geant'},
+            'minecraft:clouds': {'height': 250},
+            'minecraft:generation': {'generator_type': 'void'}}}})
     for sb, (fr, col) in K.PRIMEVALE_BIOMES.items():
         fog(f'fog_{sb}', col, 0.25 if sb in ('marais', 'volcan') else 0.45, 0.95)
     # dimension (déclaration JSON ; le script la déclare aussi par sécurité)

@@ -18,9 +18,9 @@ for (const cb of mc.calls.startup) cb({
   itemComponentRegistry: { registerCustomComponent: (n) => reg.items.push(n) },
   customCommandRegistry: { registerCommand: (d) => reg.cmds.push(d.name) },
 });
-ok(reg.dims.includes("pv:primevale"), "dimension pv:primevale déclarée");
+ok(reg.dims.includes("pv:primevale") && reg.dims.includes("pv:geant"), "dimensions déclarées : " + reg.dims.join(", "));
 ok(["pv:minerai", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume", "pv:garde", "pv:tourelle", "pv:collecteur", "pv:piege", "pv:autel"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
-ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
+ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir", "pv:rosee"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
 ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
 // 2) chargement du monde : toutes les boucles démarrent sans erreur
 for (const cb of mc.calls.subs["world.worldLoad"] || []) cb({});
@@ -124,6 +124,28 @@ const axe = new mc.ItemStack("minecraft:iron_axe"); axe.tags = ["minecraft:is_ax
 ok(ench.compatible(axe, "abattage") && !ench.compatible(axe, "filon"), "Abattage sur hache, pas Filon");
 ench.setEnchant(axe, "abattage", 1);
 ok(ench.enchantsOf(axe).abattage === 1, "hache gravée : " + axe.getLore().join(" ").replace(/\u00A7./g, ""));
+// 11) monde des Géants : génération d'une zone de 5 x 5 tronçons + portail en briques de lierre
+const geant = await import(T + "scripts/geant.js");
+const counts = {};
+for (let cx = 20; cx < 25; cx++) for (let cz = 20; cz < 25; cz++) {
+  dim.request(cx, cz, true, "pv:geant");
+  while (mc.calls.jobs.length) { const g = mc.calls.jobs.shift(); for (let r = g.next(); !r.done; r = g.next()); for (const [f] of mc.calls.timeouts.splice(0)) f(); }
+}
+let maxY = 0;
+for (const [k, v] of mc.blocks) {
+  const [x, y, z] = k.split(",").map(Number);
+  if (x < 320 || x >= 400 || z < 320 || z >= 400) continue;
+  counts[v.type.id] = (counts[v.type.id] || 0) + 1;
+  if (v.type.id !== "pv:socle") maxY = Math.max(maxY, y);
+}
+const giant = ["pv:tige_geante", "minecraft:mushroom_stem", "minecraft:oak_log", "pv:pollen", "pv:rosee"].map((id) => `${id.split(":")[1]}=${counts[id] || 0}`).join(" ");
+ok((counts["pv:tige_geante"] || 0) > 200 && maxY > 85, `monde des Géants : ${giant}, plus haut bloc y=${maxY}`);
+if (process.env.DUMP) { const out = []; for (const [k, v] of mc.blocks) { const [x, y, z] = k.split(",").map(Number); if (x >= 320 && x < 400 && z >= 320 && z < 400 && v.type.id !== "pv:socle" && y > 55) out.push([x, y, z, v.type.id]); } (await import("fs")).writeFileSync(process.env.DUMP, JSON.stringify(out)); }
+const GX = 5000;
+for (let dx = 0; dx <= 3; dx++) for (let dy = 0; dy <= 4; dy++)
+  if (dx === 0 || dx === 3 || dy === 0 || dy === 4) D.getBlock({ x: GX + dx, y: 100 + dy, z: GX }).setType("pv:brique_lierre");
+portal.tryIgnite(player, D.getBlock({ x: GX + 1, y: 100, z: GX }), { x: 0, y: 1, z: 0 });
+ok(D.getBlock({ x: GX + 1, y: 102, z: GX }).typeId === "pv:portail_geant", "portail des Géants allumé dans un cadre en briques de lierre");
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

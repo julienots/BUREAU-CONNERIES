@@ -278,6 +278,48 @@ MOBS['spectre_neant'] = dict(fr='Spectre du Néant', en='Void Wraith', rig=lambd
 SOUNDS['salamandre'] = ('mob.hoglin.ambient', 'mob.hoglin.hurt', 'mob.hoglin.death', 1.4, 1.6)
 SOUNDS['spectre_neant'] = ('mob.endermen.idle', 'mob.phantom.hurt', 'mob.phantom.death', 0.6, 0.8)
 
+# ------------------------------------------------------------------ monde des Géants (créatures à l'échelle du décor)
+MOBS.update({
+    'fourmi_geante': dict(fr='Fourmi géante', en='Giant Ant', rig=lambda: M.bug('fourmi_geante', 2.6),
+        colors={'base': '#3a1a12', 'belly': '#4a2418', 'head': '#2a120c', 'leg': '#1a0c08', 'accent': '#5a2a1c', 'horn': '#1a0c08', 'eye': '#111111'},
+        profile='neutral', health=40, speed=0.3, damage=6, size=(2.0, 1.6), home='geant',
+        food=['minecraft:sugar'], loot=[('pollen_dore', 0, 2), ('minecraft:sugar', 1, 3)], egg=('#3a1a12', '#5a2a1c')),
+    'coccinelle': dict(fr='Coccinelle géante', en='Giant Ladybug', rig=lambda: M.bug('coccinelle', 3.2, segs=((5, 4, 4), (10, 7, 12)), dome=True, leg_len=5),
+        colors={'base': '#1a1a1a', 'belly': '#222222', 'head': '#141414', 'leg': '#0e0e0e', 'accent': '#d02a1e', 'horn': '#111111', 'eye': '#ffffff', 'pattern': '#111111'},
+        pattern='spots', profile='mount', health=50, speed=0.24, size=(2.8, 2.0), home='geant',
+        food=['minecraft:sugar', 'pv:pollen_dore'], tame=['pv:pollen_dore'], seat=2.3,
+        loot=[('pollen_dore', 1, 2)], egg=('#d02a1e', '#111111')),
+    'escargot_geant': dict(fr='Escargot géant', en='Giant Snail', rig=lambda: M.snail('escargot_geant', 2.4),
+        colors={'base': '#a89a7a', 'belly': '#c8bc9a', 'head': '#a89a7a', 'leg': '#8a7a5a', 'accent': '#8a5a34', 'horn': '#6b5a3a', 'glow': '#c46d12', 'eye': '#111111'},
+        profile='giant', health=80, speed=0.12, damage=4, size=(2.6, 3.0), home='geant',
+        food=['minecraft:melon_slice', 'minecraft:kelp'], tame=['minecraft:melon_slice'], seat=3.6, seats=2,
+        loot=[('goutte_rosee', 1, 3), ('minecraft:slime_ball', 1, 3)], egg=('#a89a7a', '#8a5a34')),
+    'araignee_colossale': dict(fr='Araignée colossale', en='Colossal Spider', rig=lambda: M.bug('araignee_colossale', 3.4, legs=8, segs=((6, 5, 6), (10, 8, 12)), leg_len=12),
+        colors={'base': '#2a2420', 'belly': '#3a322c', 'head': '#1e1a16', 'leg': '#1a1612', 'accent': '#4a3a2e', 'horn': '#c8a040', 'eye': '#ff3a1f', 'pattern': '#4a3a2e'},
+        pattern='stripes', profile='hostile', health=70, speed=0.32, damage=9, size=(3.6, 2.0), home='geant',
+        loot=[('minecraft:string', 3, 8), ('minecraft:spider_eye', 1, 2)], egg=('#2a2420', '#ff3a1f')),
+    'abeille_titan': dict(fr='Abeille titanesque', en='Titan Bee', rig=lambda: M.flyer('abeille_titan', 2.2, beak=False, wing=12),
+        colors={'base': '#f2c040', 'belly': '#1a1a1a', 'head': '#1a1a1a', 'leg': '#1a1a1a', 'accent': '#1a1a1a', 'wing': '#e8f4ff', 'eye': '#111111', 'pattern': '#1a1a1a'},
+        pattern='stripes', profile='flyer_neutral', health=30, speed=0.3, damage=6, size=(2.0, 1.6), home='geant',
+        loot=[('minecraft:honeycomb', 1, 3), ('pollen_dore', 1, 2)], egg=('#f2c040', '#1a1a1a')),
+    'chouette': dict(fr='Chouette des bois', en='Wood Owl', rig=lambda: M.flyer('chouette', 0.8, beak=False, wing=9),
+        colors={'base': '#8a6a4a', 'belly': '#e0c8a0', 'head': '#7a5a3a', 'leg': '#c8a040', 'accent': '#5a4030', 'wing': '#6b5038', 'eye': '#f2c040', 'pattern': '#5a4030'},
+        pattern='spots', profile='ambient_flyer', health=8, speed=0.3, size=(0.6, 0.7), home='overworld',
+        loot=[('minecraft:feather', 1, 2)], egg=('#8a6a4a', '#f2c040')),
+})
+SOUNDS.update({
+    'fourmi_geante': ('mob.silverfish.say', 'mob.silverfish.hit', 'mob.silverfish.kill', 0.45, 0.55),
+    'coccinelle': ('mob.bee.loop', 'mob.armadillo.hurt', 'mob.armadillo.death', 0.6, 0.7),
+    'escargot_geant': ('mob.slime.small', 'mob.slime.small', 'mob.slime.death', 0.5, 0.6),
+    'araignee_colossale': ('mob.spider.say', 'mob.spider.say', 'mob.spider.death', 0.4, 0.5),
+    'abeille_titan': ('mob.bee.loop', 'mob.bee.hurt', 'mob.bee.death', 0.45, 0.55),
+    'chouette': ('mob.parrot.idle', 'mob.parrot.hurt', 'mob.parrot.death', 0.5, 0.6),
+})
+MATERIALS += [
+    ('pollen_dore', 'Pollen doré', 'Golden Pollen', 'raw', 'astrite'),
+    ('goutte_rosee', 'Goutte de rosée géante', 'Giant Dewdrop', 'gem', 'eau'),
+]
+
 EGGS = ['cornebrume', 'colossaure', 'griffe_vive', 'pteronce', 'laineux', 'pique_dos', 'moussard']
 
 # ------------------------------------------------------------------ biomes

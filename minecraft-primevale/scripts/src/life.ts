@@ -7,6 +7,7 @@ import { armorSet, C, safe } from "./util.js";
 import { discover, BIOME_NAMES } from "./codex.js";
 import { setRaining } from "./blocks.js";
 import { startBucketPickup } from "./items.js";
+import { GEANT_ID, GEANT_SPAWNS, G_WATER, geantHeight } from "./geant.js";
 
 const MAX_NEARBY = 14;
 const SWIM = new Set(["pv:ammonite", "pv:mosaure"]);
@@ -268,11 +269,30 @@ function liquidsAndFog(): void {
   }
 }
 
+function spawnGeant(p: Player): void {
+  const dim = p.dimension;
+  if (dim.getEntities({ location: p.location, maxDistance: 72, families: ["geant"] }).length >= 8) return;
+  const a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 24;
+  const x = Math.floor(p.location.x + Math.cos(a) * d), z = Math.floor(p.location.z + Math.sin(a) * d);
+  if (!safe(() => dim.isChunkLoaded({ x, y: 64, z }))) return;
+  const g = geantHeight(x, z);
+  if (g < G_WATER) return;
+  const total = GEANT_SPAWNS.reduce((s, e) => s + e[1], 0);
+  let r = Math.random() * total;
+  let pick = GEANT_SPAWNS[0];
+  for (const e of GEANT_SPAWNS) if ((r -= e[1]) <= 0) { pick = e; break; }
+  if (isNight() && Math.random() < 0.4) pick = ["pv:araignee_colossale", 1, 1];
+  const y = pick[0] === "pv:abeille_titan" ? g + 12 : g + 1;
+  const n = 1 + Math.floor(Math.random() * pick[2]);
+  for (let i = 0; i < n; i++) safe(() => dim.spawnEntity(pick[0], { x: x + 0.5 + i * 3, y, z: z + 0.5 }));
+}
+
 export function startLife(): void {
   system.runInterval(() => {
     const dim = safe(primevale);
-    if (!dim) return;
-    for (const p of dim.getPlayers()) spawnAround(p);
+    if (dim) for (const p of dim.getPlayers()) spawnAround(p);
+    const g = safe(() => world.getDimension(GEANT_ID));
+    if (g) for (const p of g.getPlayers()) spawnGeant(p);
   }, 80);
   system.runInterval(bossAbilities, 50);
   system.runInterval(setBonuses, 20);

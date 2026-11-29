@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.7.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.8.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -8,14 +8,14 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (639 Ko)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (708 Ko)
 
 ## Installation
 
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.7.0 actif »**.
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.8.0 actif »**.
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -29,14 +29,14 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 
 | Catégorie | Nombre | Détail |
 |---|---|---|
-| Créatures | 27 | 19 créatures, 3 espèces d'oiseaux qui volent en groupe, 2 boss, toutes avec leurs bruits |
+| Créatures | 33 | 19 créatures, 3 espèces d'oiseaux qui volent en groupe, 2 boss, toutes avec leurs bruits |
 | Rangement | 4 | Réserve personnelle de 9 cases payantes et 3 sacs à dos (9, 18 et 27 cases) |
 | Blocs | 40 | Minerais, blocs de stockage, terrain, bois, plantes, portail, cuve, station, enclume runique, liquides |
 | Objets | 122 | Matériaux, 25 outils, 10 marteaux, 3 armes primitives, 32 pièces d'armure, 10 runes, nourriture, œufs, objets spéciaux |
 | Enchantements | 9 | Runes gravées à l'enclume runique (sur nos objets et sur les objets vanilla) |
 | Recettes | 122 | Établi, fourneau, haut fourneau, fumoir, feu de camp, table de forge |
 | Biomes | 4 + 6 | 3 dans le monde normal, 1 dans le Nether, 6 dans Primévale |
-| Dimension | 1 | Primévale, avec son portail |
+| Dimensions | 2 | Primévale (le monde d'avant) et le monde des Géants, chacune avec son portail |
 | Liquides | 2 | Sève d'ambre et goudron |
 
 ![Créatures](docs/mobs.png)
@@ -106,6 +106,28 @@ L'enchantement s'affiche sous le nom de l'objet. Ça marche aussi sur les objets
 | Plume | Bottes | Aucun dégât de chute | Plume de Ptéronce |
 | Vision | Casque | Vision nocturne | Carotte dorée |
 
+### Le monde des Géants (2e dimension)
+
+C'est un monde parallèle où **tout est immense** et où tu as l'air minuscule.
+
+![Le monde des Géants](docs/geant.png)
+
+- **Portail** : un cadre en **briques de lierre**, allumé avec le même briquet d'ambre. Recette : 8 pierres taillées moussues autour d'1 poudre d'os, ce qui donne 8 briques.
+- **Décor** : brins d'herbe de 10 à 22 blocs, fleurs géantes de 25 à 40 blocs avec un cœur de pollen lumineux, trèfles, champignons géants, cailloux énormes, gouttes de rosée, et arbres colossaux de 60 à 85 blocs avec racines, branches et glands. On y trouve trois ambiances : prairie, jardin fleuri et sous-bois à champignons.
+- **Créatures à l'échelle du décor** :
+
+| Créature | Comportement |
+|---|---|
+| Fourmi géante | Neutre |
+| Coccinelle géante | Se monte une fois dressée avec du pollen doré |
+| Escargot géant | 2 places sur sa coquille, dressé avec des tranches de pastèque |
+| Abeille titanesque | Neutre, vole au-dessus des fleurs |
+| Araignée colossale | Hostile, surtout la nuit |
+
+- **Ressources** : pollen doré (il donne de la poudre lumineuse) et gouttes de rosée (à boire : régénération et respiration aquatique).
+
+Bedrock ne permet pas de rapetisser le joueur sans modifier le fichier du joueur de Minecraft, ce qui casserait d'autres add-ons. L'effet « tu es petit » vient donc de l'échelle du décor et des créatures.
+
 ### Réserve personnelle (9 cases en plus)
 
 Bedrock ne permet pas d'agrandir le vrai inventaire du joueur. La réserve s'en approche le plus :
@@ -174,7 +196,7 @@ Tiens l'objet à enchanter et touche l'autel. Le menu affiche l'objet, la puissa
 
 ### Biomes
 
-- **Nouvelles créatures du monde normal** : Hérisson-ronce (forêts, plaines), Lynx des pins (taïgas), Crapaud-lune (marais), Scarabée des dunes (déserts et badlands, la nuit)
+- **Nouvelles créatures du monde normal** : Chouette des bois (forêts), Hérisson-ronce (forêts, plaines), Lynx des pins (taïgas), Crapaud-lune (marais), Scarabée des dunes (déserts et badlands, la nuit)
 - **Monde normal** :
   - Prairie moussue : sol de mousse, Moussards
   - Forêt-lanterne : arbres lumineux, Cerfs-lanternes
@@ -282,6 +304,7 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Stabilité | Testé hors jeu | Le script démarre avec une imitation de l'API : enregistrements, 7 boucles, aucune exception |
 | Génération | Testée hors jeu | 3 tronçons (toundra, jungle, volcan) conformes au générateur. Biomes répartis entre 5 et 36 %. 50 tronçons calculés en 52 ms |
 | Portail | Testé hors jeu | Allumage 6/6, extinction quand on casse le cadre, refus d'un cadre ouvert |
+| Monde des Géants | Testé hors jeu | Zone de 5 × 5 tronçons générée : 6 743 blocs de tiges, fleurs, arbre colossal (156 blocs de haut), champignons, rosée. Portail en briques de lierre allumé. Rendu dans `docs/geant.png` |
 | Autel, défenses, End | Testés hors jeu | Enchantements spéciaux réservés au bon outil, inscription dans la description de l'objet. Blocs et objets conformes aux schémas officiels 1.26 |
 | Dimension | Testée hors jeu | Galeries creusées (400 blocs d'air sous terre dans un tronçon testé), lave au fond, montagnes jusqu'à ~200 blocs, rivières. Coupe de terrain dans `docs/coupe.png` |
 | Marteaux 4×4 et 5×5 | Testés hors jeu | 4×4 : 15 blocs autour. 5×5×3 : 74 blocs autour |

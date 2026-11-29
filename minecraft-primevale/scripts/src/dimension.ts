@@ -16,8 +16,8 @@ export function primevale(): Dimension {
   return world.getDimension(DIM_ID);
 }
 
-const permCache = new Map<string, BlockPermutation>();
-function perm(id: string, states?: Record<string, string | number | boolean>): BlockPermutation {
+export const permCache = new Map<string, BlockPermutation>();
+export function perm(id: string, states?: Record<string, string | number | boolean>): BlockPermutation {
   const k = id + (states ? JSON.stringify(states) : "");
   let p = permCache.get(k);
   if (!p) {
@@ -27,14 +27,14 @@ function perm(id: string, states?: Record<string, string | number | boolean>): B
   return p;
 }
 
-function fill(dim: Dimension, a: Vector3, b: Vector3, id: string, onlyIn?: string[]): void {
+export function fill(dim: Dimension, a: Vector3, b: Vector3, id: string, onlyIn?: string[]): void {
   if (b.y < a.y) return;
   safe(() =>
     dim.fillBlocks(new BlockVolume(a, b), perm(id), onlyIn ? { ignoreChunkBoundErrors: true, blockFilter: { includeTypes: onlyIn } } : { ignoreChunkBoundErrors: true })
   );
 }
 
-function setBlock(dim: Dimension, loc: Vector3, id: string): void {
+export function setBlock(dim: Dimension, loc: Vector3, id: string): void {
   safe(() => dim.getBlock(loc)?.setPermutation(perm(id)));
 }
 
@@ -160,7 +160,15 @@ function* generateChunk(dim: Dimension, cx: number, cz: number): Generator<void,
   safe(() => dim.getBlock({ x: bx, y: FLOOR_Y, z: bz })?.setPermutation(perm("pv:socle", { "pv:genere": 1 })));
 }
 
-const queue: [number, number][] = [];
+// ------------------------------------------------------------------ file de génération (toutes dimensions)
+type GenFn = (dim: Dimension, cx: number, cz: number) => Generator<void, void, void>;
+const GENS = new Map<string, GenFn>([[DIM_ID, generateChunk]]);
+/** Une autre dimension (ex. le monde des Géants) déclare ici son générateur. */
+export function registerGenerator(dimId: string, fn: GenFn): void {
+  GENS.set(dimId, fn);
+}
+
+const queue: [string, number, number][] = [];
 const queued = new Set<string>();
 let busy = false;
 const waiters = new Map<string, (() => void)[]>();
@@ -169,17 +177,18 @@ function pump(): void {
   if (busy) return;
   const next = queue.shift();
   if (!next) return;
-  const [cx, cz] = next;
-  const key = `${cx},${cz}`;
-  const dim = primevale();
-  if (chunkState(dim, cx, cz) !== false) {
+  const [dimId, cx, cz] = next;
+  const key = `${dimId}|${cx},${cz}`;
+  const dim = safe(() => world.getDimension(dimId));
+  const fn = GENS.get(dimId);
+  if (!dim || !fn || chunkState(dim, cx, cz) !== false) {
     queued.delete(key);
     resolveWaiters(key);
     system.run(pump);
     return;
   }
   busy = true;
-  const gen = generateChunk(dim, cx, cz);
+  const gen = fn(dim, cx, cz);
   system.runJob((function* () {
     try {
       yield* gen;
@@ -201,18 +210,18 @@ function resolveWaiters(key: string): void {
   }
 }
 
-export function request(cx: number, cz: number, priority = false): Promise<void> {
-  const key = `${cx},${cz}`;
+export function request(cx: number, cz: number, priority = false, dimId = DIM_ID): Promise<void> {
+  const key = `${dimId}|${cx},${cz}`;
   return new Promise((res) => {
     const list = waiters.get(key) ?? [];
     list.push(res);
     waiters.set(key, list);
     if (!queued.has(key)) {
       queued.add(key);
-      if (priority) queue.unshift([cx, cz]);
-      else queue.push([cx, cz]);
+      if (priority) queue.unshift([dimId, cx, cz]);
+      else queue.push([dimId, cx, cz]);
     } else if (priority) {
-      const i = queue.findIndex(([a, b]) => a === cx && b === cz);
+      const i = queue.findIndex(([d, a, b]) => d === dimId && a === cx && b === cz);
       if (i > 0) queue.unshift(queue.splice(i, 1)[0]);
     }
     pump();
@@ -220,33 +229,35 @@ export function request(cx: number, cz: number, priority = false): Promise<void>
 }
 
 /** Prépare la zone d'arrivée (charge + génère) avant d'y téléporter un joueur. */
-export async function prepareArrival(x: number, z: number): Promise<void> {
-  const dim = primevale();
+export async function prepareArrival(x: number, z: number, dimId = DIM_ID): Promise<void> {
+  const dim = world.getDimension(dimId);
   const id = `pv_arrivee_${Math.floor(x)}_${Math.floor(z)}`;
   await safe(() => world.tickingAreaManager.createTickingArea(id, {
     dimension: dim, from: { x: x - 24, y: 0, z: z - 24 }, to: { x: x + 24, y: 200, z: z + 24 },
   }));
   const ccx = Math.floor(x / 16), ccz = Math.floor(z / 16);
   const jobs: Promise<void>[] = [];
-  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) jobs.push(request(ccx + dx, ccz + dz, true));
-  // sécurité : on n'attend jamais plus de 15 s
-  await Promise.race([Promise.all(jobs), new Promise<void>((r) => system.runTimeout(() => r(), 300))]);
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) jobs.push(request(ccx + dx, ccz + dz, true, dimId));
+  // sécurité : on n'attend jamais plus de 20 s
+  await Promise.race([Promise.all(jobs), new Promise<void>((r) => system.runTimeout(() => r(), 400))]);
   safe(() => world.tickingAreaManager.removeTickingArea(id));
 }
 
 export function startGeneration(): void {
   system.runInterval(() => {
-    const dim = safe(primevale);
-    if (!dim) return;
-    for (const p of dim.getPlayers()) {
-      const pcx = Math.floor(p.location.x / 16), pcz = Math.floor(p.location.z / 16);
-      // du plus proche au plus lointain
-      for (let r = 0; r <= RADIUS; r++) {
-        for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
-          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
-          const cx = pcx + dx, cz = pcz + dz;
-          if (queued.has(`${cx},${cz}`)) continue;
-          if (chunkState(dim, cx, cz) === false) void request(cx, cz);
+    for (const dimId of GENS.keys()) {
+      const dim = safe(() => world.getDimension(dimId));
+      if (!dim) continue;
+      for (const p of dim.getPlayers()) {
+        const pcx = Math.floor(p.location.x / 16), pcz = Math.floor(p.location.z / 16);
+        // du plus proche au plus lointain
+        for (let r = 0; r <= RADIUS; r++) {
+          for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+            const cx = pcx + dx, cz = pcz + dz;
+            if (queued.has(`${dimId}|${cx},${cz}`)) continue;
+            if (chunkState(dim, cx, cz) === false) void request(cx, cz, false, dimId);
+          }
         }
       }
     }
