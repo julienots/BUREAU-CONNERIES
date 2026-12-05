@@ -19,8 +19,8 @@ for (const cb of mc.calls.startup) cb({
   customCommandRegistry: { registerCommand: (d) => reg.cmds.push(d.name) },
 });
 ok(reg.dims.includes("pv:primevale") && reg.dims.includes("pv:geant"), "dimensions déclarées : " + reg.dims.join(", "));
-ok(["pv:minerai", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume", "pv:garde", "pv:tourelle", "pv:collecteur", "pv:piege", "pv:autel"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
-ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir", "pv:rosee", "pv:miel", "pv:engrais", "pv:planeur", "pv:porte", "pv:four", "pv:soin", "pv:boire", "pv:remplir", "pv:bombe"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
+ok(["pv:minerai", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume", "pv:garde", "pv:tourelle", "pv:collecteur", "pv:piege", "pv:autel", "pv:broyeur", "pv:reparation", "pv:puits", "pv:poubelle", "pv:marmite", "pv:arroseur"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
+ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir", "pv:rosee", "pv:miel", "pv:engrais", "pv:planeur", "pv:porte", "pv:four", "pv:soin", "pv:boire", "pv:remplir", "pv:bombe", "pv:ragout"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
 ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
 // 2) chargement du monde : toutes les boucles démarrent sans erreur
 for (const cb of mc.calls.subs["world.worldLoad"] || []) cb({});
@@ -197,6 +197,9 @@ ok(Object.keys(first).length >= 3 && JSON.stringify(first) === JSON.stringify(se
   ok(F.combustible("pv:charbon_ambre") === 64 && F.combustible("minecraft:coal") === 8, "charbon d'ambre = 8 x le charbon");
   const S = await import(T + "scripts/survie.js");
   ok(S.BUTINS["minecraft:pig"] && S.BUTINS["minecraft:spider"] && S.BUTINS["minecraft:creeper"], "butins en plus sur les mobs normaux");
+  const U = await import(T + "scripts/utiles.js");
+  ok(U.broyage("minecraft:raw_iron")?.[1] === 13 && U.broyage("pv:minerai_sanguinite")?.[0] === "pv:sanguinite_brute" && U.broyage("minecraft:white_wool")?.[0] === "minecraft:string", "broyeur : fer brut, minerai du mod, laine");
+  ok(U.materiauReparation("pv:pioche_sanguinite") === "pv:lingot_sanguinite" && U.materiauReparation("minecraft:diamond_sword") === "minecraft:diamond" && U.materiauReparation("pv:casque_bois") === "#minecraft:planks", "établi de réparation : matériaux");
 }
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });

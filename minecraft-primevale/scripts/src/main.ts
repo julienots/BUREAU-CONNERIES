@@ -22,6 +22,7 @@ import { registerSacs, startSacs } from "./sacs.js";
 import { startBirds } from "./birds.js";
 import { registerFours, startFours } from "./fours.js";
 import { registerSurvie, startSurvie } from "./survie.js";
+import { registerUtiles, startUtiles } from "./utiles.js";
 
 system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
   for (const id of [DIM_ID, GEANT_ID]) {
@@ -36,6 +37,7 @@ system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
   registerSacs(ev);
   registerFours(ev);
   registerSurvie(ev);
+  registerUtiles(ev);
   registerSystems(ev);
   registerAltar(ev);
   registerDoor(ev);
@@ -63,6 +65,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   startSacs();
   startFours();
   startSurvie();
+  startUtiles();
   startGlider();
   startEmberBoots();
   startDoor();

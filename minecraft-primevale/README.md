@@ -377,6 +377,20 @@ Les deux se ramassent au seau vide et s'écoulent sur 3 blocs.
 1. **La Matriarche de glace** : souffle dans le **Cor de givre** dans la toundra de Primévale. Elle donne le **Cœur de givre**.
 2. **Gorvath, Tyran de cendre** : le Cœur de givre sert à fabriquer le **Cor de cendre**. Souffle dedans dans les champs volcaniques. Gorvath donne des **crocs** pour l'armure du Tyran.
 
+### Blocs utiles (1.19)
+
+| Bloc | Craft | À quoi il sert |
+|---|---|---|
+| Broyeur | fer _ fer / pierre meule pierre / 3 pierres | Tiens un objet et touche-le (accroupi = toute la pile). Minerais ×2 ou ×3, fer et or bruts → 13 pépites (+44 %), pierre → gravier → sable, os → 5 poudres, laine → 4 ficelles, bâton de blaze → 4 poudres |
+| Établi de réparation | 3 fer / planches, établi, planches / 3 planches | Répare l'objet en main avec son matériau (25 % par unité), **sans XP**, garde les enchantements |
+| Ascenseur (×2) | _ fer _ / pierre, perle de l'Ender, pierre / _ fer _ | Pose-en un par étage, à la verticale : saute pour monter, accroupis-toi pour descendre (48 blocs maxi) |
+| Puits sans fond | briques de pierre autour d'une cuve | Eau infinie : seau, fiole, gourde |
+| Poubelle | fer autour d'un cactus | Touche deux fois avec un objet en main : il est détruit |
+| Marmite | fer, bol, feu de camp | Posée sur un feu : 4 aliments puis un bol → Ragoût du chasseur (12 de faim, régénération, +4 cœurs pendant 2 min) |
+| Arroseur de croissance | 3 blocs d'os / fer, éclat d'orvane, fer | Fait pousser toutes les cultures dans 9 × 9 blocs (blé mûr en ~1 min) |
+| Trampoline de mousse (×2) | 3 boules de slime / 3 planches | Rebondit haut, aucun dégât de chute dessus |
+| Pavé de route (×4) | gravier + pierre taillée + sucre | Vitesse II quand tu marches dessus |
+
 ### Fours multiples, combustibles et survie (1.18)
 
 **Fours à 2, 3 et 4 cases** : chaque case cuit un objet différent, toutes en même temps, avec une seule case de combustible.

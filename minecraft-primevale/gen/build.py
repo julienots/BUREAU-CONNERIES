@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 18, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 19, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -427,6 +427,26 @@ def build_blocks():
           states={'pv:niveau': {'values': {'min': 0, 'max': 10}}, 'pv:liquide': ['vide', 'eau', 'seve', 'goudron']}, permutations=perms,
           extra={'minecraft:collision_box': {'origin': [-8, 0, -8], 'size': [16, 15, 16]}, 'minecraft:light_dampening': 0,
                  'minecraft:tick': {'interval_range': [200, 400], 'looping': True}, 'pv:cuve': {}})
+    # --- blocs utiles (1.19)
+    def utile(bid, fr, en, side, top, comp, *, tick=None, hard=2.5, tool='pickaxe', sound='stone', light=0, color='#777777', extra=None):
+        ts = tex_block(f'{bid}_cote', side); tt = tex_block(f'{bid}_dessus', top)
+        ex = {comp: {}} if comp else {}
+        if tick:
+            ex['minecraft:tick'] = {'interval_range': [tick, tick], 'looping': True}
+        ex.update(extra or {})
+        block(bid, fr, en, {'*': ts, 'up': tt}, hardness=hard, tool=tool, sound=sound, light=light, category='items',
+              loot=self_loot(bid), map_color=color, extra=ex)
+    utile('broyeur', 'Broyeur', 'Crusher', P.bricks('fer', 'bro_s', accent='pierre'), P.storage_block('pierre', 'bro_t', 'metal'), 'pv:broyeur', color='#7a7a7a', sound='metal')
+    utile('etabli_reparation', 'Établi de réparation', 'Repair Bench', P.bricks('bois', 'rep_s', accent='fer'), P.storage_block('fer', 'rep_t', 'metal'), 'pv:reparation', tool='axe', sound='wood', color='#8a6a3a')
+    utile('ascenseur', 'Ascenseur', 'Elevator', P.bricks('fer', 'asc_s', accent='orvane'), P.storage_block('orvane', 'asc_t', 'gem'), None, light=4, color='#2fb5a3', sound='metal')
+    utile('puits', 'Puits sans fond', 'Endless Well', P.bricks('pierre', 'pui_s', accent='orvane'), P.liquid('eau', 'pui_t', 1), 'pv:puits', color='#3a6ad0')
+    utile('poubelle', 'Poubelle', 'Trash Can', P.bricks('fer', 'pou_s', accent='goudron'), P.storage_block('goudron', 'pou_t', 'metal'), 'pv:poubelle', color='#3a3a3a', sound='metal')
+    utile('marmite', 'Marmite', 'Cooking Pot', P.bricks('fer', 'mar_s', accent='braise'), P.storage_block('cuit', 'mar_t', 'gem'), 'pv:marmite', light=6, color='#5f4030', sound='metal',
+          extra={'minecraft:tick': {'interval_range': [40, 40], 'looping': True}})
+    utile('arroseur', 'Arroseur de croissance', 'Growth Sprinkler', P.bricks('orvane', 'arr_s', accent='ecailles'), P.storage_block('ecailles', 'arr_t', 'gem'), 'pv:arroseur', tick=40, color='#4ea84a')
+    utile('trampoline', 'Trampoline de mousse', 'Moss Trampoline', P.bricks('bois', 'tra_s', accent='ecailles'), P.storage_block('ecailles', 'tra_t', 'metal'), None, hard=1.0, tool='axe', sound='wood', color='#6aa84a',
+          extra={'minecraft:collision_box': {'origin': [-8, 0, -8], 'size': [16, 12, 16]}})
+    utile('pave_route', 'Pavé de route', 'Road Paving', P.stone('pav_s'), P.bricks('pierre', 'pav_t', accent='fer'), None, hard=1.5, color='#8a8a8a')
     # --- station d'ambre (paléontologie)
     top = P.storage_block('ambre', 'st_top', 'gem')
     side = P.bricks('ossidrite', 'st_side', accent='ambre')
@@ -674,6 +694,9 @@ def build_items():
          {'pv:remplir': {}, 'minecraft:use_modifiers': {'use_duration': 0.1}}, stack=1)
     item('bombe_mineur', 'Bombe de mineur', "Miner's Bomb", tex_item('bombe_mineur', P.item('egg', 'goudron', 'bois', 'brasite')),
          {'pv:bombe': {}, 'minecraft:use_modifiers': {'use_duration': 0.1}}, stack=16)
+    item('ragout', 'Ragoût du chasseur', "Hunter's Stew", tex_item('ragout', P.item('cup', 'cuit', 'bois', 'viande')), {
+        'minecraft:food': {'nutrition': 12, 'saturation_modifier': 1.2, 'can_always_eat': True, 'using_converts_to': 'minecraft:bowl'},
+        'minecraft:use_animation': 'eat', 'minecraft:use_modifiers': {'use_duration': 1.6, 'movement_modifier': 0.35}, 'pv:ragout': {}}, stack=1)
     # nourriture
     for iid, fr, en, mask, mat, nut, sat in K.FOODS:
         item(iid, fr, en, tex_item(iid, P.item(mask, mat)), {
@@ -1289,6 +1312,15 @@ def build_recipes():
     shaped('four_4', ['GFG', ' B '], {'F': 'pv:four_3', 'G': 'minecraft:gold_ingot', 'B': 'minecraft:blast_furnace'}, 'four_4')
     shaped('soie_corde', ['SS', 'SS'], {'S': 'soie'}, 'minecraft:string', 6)
     shapeless('os_poli_poudre', ['os_poli'], 'minecraft:bone_meal', 6)
+    shaped('broyeur', ['I I', 'SGS', 'SSS'], {'I': 'minecraft:iron_ingot', 'G': 'minecraft:grindstone', 'S': 'minecraft:cobblestone'}, 'broyeur')
+    shaped('etabli_reparation', ['III', 'PTP', 'PPP'], {'I': 'minecraft:iron_ingot', 'T': 'minecraft:crafting_table', 'P': '#minecraft:planks'}, 'etabli_reparation')
+    shaped('ascenseur', [' I ', 'SES', ' I '], {'I': 'minecraft:iron_ingot', 'S': 'minecraft:stone', 'E': 'minecraft:ender_pearl'}, 'ascenseur', 2)
+    shaped('puits', ['S S', 'SCS', 'SSS'], {'S': 'minecraft:stone_bricks', 'C': 'cuve'}, 'puits')
+    shaped('poubelle', ['I I', 'ICI', 'III'], {'I': 'minecraft:iron_ingot', 'C': 'minecraft:cactus'}, 'poubelle')
+    shaped('marmite', ['I I', 'IBI', 'ICI'], {'I': 'minecraft:iron_ingot', 'B': 'minecraft:bowl', 'C': 'minecraft:campfire'}, 'marmite')
+    shaped('arroseur', ['BBB', 'IOI'], {'B': 'minecraft:bone_block', 'I': 'minecraft:iron_ingot', 'O': 'eclat_orvane'}, 'arroseur')
+    shaped('trampoline', ['SSS', 'PPP'], {'S': 'minecraft:slime_ball', 'P': '#minecraft:planks'}, 'trampoline', 2)
+    shapeless('pave_route', ['minecraft:gravel', 'minecraft:cobblestone', 'minecraft:sugar'], 'pave_route', 4)
     shapeless('elixir_braise', ['minecraft:glass_bottle', 'ecaille_salamandre', 'minecraft:magma_cream'], 'elixir_braise')
     shaped('briquet_ambre', ['A ', ' I'], {'A': 'astrite', 'I': 'minecraft:iron_ingot'}, 'briquet_ambre')
     shaped('codex', ['O', 'B'], {'O': 'eclat_orvane', 'B': 'minecraft:book'}, 'codex')
@@ -2071,7 +2103,24 @@ def compile_scripts():
     with open(os.path.join(src, 'src', 'cuisson.ts'), 'w') as f:
         f.write('// Généré par gen/build.py : recettes de four de l\'add-on\nexport const CUISSON_PV: Record<string, string> = %s;\n'
                 % json.dumps(cuisson, ensure_ascii=False, indent=1))
-    tsc = os.path.join(src, 'node_modules', '.bin', 'tsc')
+        rep = {}
+        for mat, craft, *_ in K.TOOL_SETS:
+            for t in ('epee', 'pioche', 'hache', 'pelle', 'houe'):
+                rep[f'pv:{t}_{mat}'] = craft
+        for aid, _, _, _, craft, *_ in K.ARMORS:
+            for pid, *_r in K.PIECES:
+                rep[f'pv:{pid}_{aid}'] = craft
+        for mat, _fr, _en, _pal, craft, *_ in K.HAMMERS:
+            if craft:
+                rep[f'pv:marteau_{mat}'] = craft
+        rep['pv:marteau_netherite'] = 'minecraft:netherite_ingot'
+        broy = {ident(oid): ident(drop) for oid, fr, en, mat, base, drop, dim in K.ORES}
+        f.write('// minerais de l\'add-on : ce que donne le broyeur\nexport const BROYAGE_PV: Record<string, string> = %s;\n'
+                % json.dumps(broy, ensure_ascii=False, indent=1))
+        rep = {k: (v if v.startswith('#') else ident(v)) for k, v in rep.items()}
+        f.write('// matériau qui répare chaque outil / armure de l\'add-on\nexport const REPARATION_PV: Record<string, string> = %s;\n'
+                % json.dumps(rep, ensure_ascii=False, indent=1))
+    tsc =os.path.join(src, 'node_modules', '.bin', 'tsc')
     if not os.path.exists(tsc):
         subprocess.check_call(['npm', 'install', '--silent'], cwd=src)
     subprocess.check_call([tsc, '-p', src])
