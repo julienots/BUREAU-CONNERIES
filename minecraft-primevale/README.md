@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.16.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.17.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -8,14 +8,14 @@
 > La pierre d'écho se souvient du chemin vers Primévale, une terre figée avant les premiers hommes.
 > Son gardien, Gorvath, le Tyran de cendre, dort dans le grand volcan.
 
-**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (6,3 Mo, dont 5,5 Mo de musique)
+**Fichier à installer : [`dist/Primevale.mcaddon`](dist/Primevale.mcaddon)** (6,8 Mo, dont 5,5 Mo de musique)
 
 ## Installation
 
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.16.0 actif — blocs 56/56 »** (en vert si tout est chargé, en rouge sinon).
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.17.0 actif — blocs 56/56 »** (en vert si tout est chargé, en rouge sinon).
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -39,7 +39,13 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 | Dimensions | 2 | Primévale (le monde d'avant) et le monde des Géants, chacune avec son portail |
 | Liquides | 2 | Sève d'ambre et goudron |
 
-![Créatures](docs/mobs.png)
+![Les 40 créatures en rendu 3D texturé](docs/creatures_hd.png)
+
+**Modèles détaillés** (depuis la 1.17) :
+- **Corps et membres :** poitrail et hanches, cou, crâne et museau, **mâchoire articulée avec dents** pour les prédateurs, oreilles, **pattes en deux parties** (cuisse et jambe) avec sabots ou griffes, queue en 3 ou 4 segments, ailes repliables en deux parties.
+- **Textures 4 fois plus fines :** éclairage du dessus, ventre plus clair, ombres aux arêtes, rayures, taches, écailles et fourrure, **yeux avec iris, pupille et reflet** (pupille en fente chez les reptiles), narines et bouche.
+- **Animations :** les genoux plient en marchant, la queue et le cou ondulent segment par segment, la mâchoire s'ouvre, le corps respire, les ailes battent en deux temps.
+- Les textures sont limitées à 1024 pixels et compressées, pour ménager la mémoire des téléphones.
 
 ![Animations calculées à partir des fichiers du pack](docs/animations.gif)
 
