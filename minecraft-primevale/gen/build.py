@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 15, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 16, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -151,7 +151,7 @@ def build_blocks():
     for oid, fr, en, mat, base, drop, dim in K.ORES:
         img = P.ore(bases[base], mat, oid, clusters=6 if base != 'netherrack' else 7)
         t = tex_block(oid, img)
-        gem = drop in ('eclat_orvane', 'astrite', 'cendrium', 'ambre', 'fragment_eclipsium', 'neantite')
+        gem = drop in ('eclat_orvane', 'astrite', 'cendrium', 'ambre', 'fragment_eclipsium', 'neantite', 'celestine')
         mx = 1 if gem else 2
         ultra = mat == 'eclipsium'
         if ultra:
@@ -167,7 +167,7 @@ def build_blocks():
         hard = {'stone': 3.0, 'deepslate': 4.5, 'netherrack': 2.0, 'roche': 3.5, 'endstone': 4.0}[base] * (6 if ultra else 1)
         block(oid, fr, en, t, hardness=hard, loot=loot, sound='deepslate' if base == 'deepslate' else 'nether_gold_ore' if base == 'netherrack' else 'stone',
               map_color={'stone': '#707070', 'deepslate': '#454545', 'netherrack': '#6f1f1f', 'roche': '#6b5644', 'endstone': '#dcd8a0'}[base],
-              light=13 if ultra else 5 if mat == 'neantite' else 3 if mat in ('astrite', 'ambre', 'brasite') else 0, group='minecraft:itemGroup.name.ore',
+              light=13 if ultra else 5 if mat in ('neantite', 'celeste') else 3 if mat in ('astrite', 'ambre', 'brasite') else 0, group='minecraft:itemGroup.name.ore',
               extra={'pv:minerai': {'xp': 25 if ultra else 3 if gem else 1, 'eclipse': ultra},
                      'minecraft:destructible_by_explosion': {'explosion_resistance': 1200} if ultra else {'explosion_resistance': hard * 3}})
     # fossiles
@@ -284,6 +284,21 @@ def build_blocks():
     t = tex_block('rosee', ro)
     block('rosee', 'Rosée géante', 'Giant Dew', t, hardness=0.3, tool=None, sound='glass', render='blend', transparent=True,
           map_color='#9cc2ff', loot=loot_block('rosee', [('goutte_rosee', 1, 2, None)]))
+    # --- cristal de braise (Nether) et feuilles d'ambre (Primévale)
+    cb = P.new(); cp = cb.load(); br = P.pal('braise')
+    for y in range(16):
+        for x in range(16):
+            if (x in (3, 4) and y > 7) or (x in (7, 8) and y > 2) or (x in (11, 12) and y > 5):
+                cp[x, y] = br[3] if (x + y) % 4 == 0 else br[2] if x % 2 else br[1]
+    t = tex_block('cristal_braise', cb)
+    block('cristal_braise', 'Cristal de braise', 'Ember Crystal', t, hardness=1.0, render='alpha_test', light=13, transparent=True,
+          geometry='minecraft:geometry.cross', category='nature', map_color='#ff8a2a', sound='amethyst_cluster',
+          loot=loot_block('cristal_braise', [('eclat_braise', 1, 2, None)]),
+          extra={'minecraft:collision_box': False, 'minecraft:selection_box': {'origin': [-6, 0, -6], 'size': [12, 13, 12]}})
+    t = tex_block('feuilles_ambre', P.leaves('fa_amb', 'ambre', glow='astrite'))
+    block('feuilles_ambre', "Feuilles d'ambre", 'Amber Leaves', t, hardness=0.2, tool='hoe', sound='grass', render='alpha_test', light=8,
+          transparent=True, loot=loot_block('feuilles_ambre', [('feuilles_ambre', 0, 1, None), ('ambre', 0, 1, None)]),
+          map_color='#f2a33a', group='minecraft:itemGroup.name.leaves')
     # --- enclume runique
     t_top = tex_block('enclume_dessus', P.storage_block('ossidrite', 'enc_top', 'metal'))
     t_side = tex_block('enclume_cote', P.bricks('netherite', 'enc_side', accent='orvane'))
@@ -606,6 +621,30 @@ def build_items():
     item('planeur', 'Planeur de coccinelle', 'Ladybug Glider', tex_item('planeur', P.item('feather', 'sanguinite', 'bois')),
          {'pv:planeur': {}, 'minecraft:hand_equipped': True, 'minecraft:rarity': 'rare', 'minecraft:durability': {'max_durability': 400}},
          category='equipment', stack=1)
+    # nouveautés : bottes de braise, ailes célestes, boussole des mondes
+    item('bottes_braise', 'Bottes de braise', 'Ember Boots', tex_item('bottes_braise', P.item('boots', 'braise')), {
+        'minecraft:wearable': {'slot': 'slot.armor.feet', 'protection': 3}, 'minecraft:durability': {'max_durability': 500},
+        'minecraft:enchantable': {'slot': 'armor_feet', 'value': 12}, 'minecraft:fire_resistant': {'value': True}, 'minecraft:rarity': 'epic',
+        'minecraft:repairable': {'repair_items': [{'items': ['pv:eclat_braise'], 'repair_amount': 'query.max_durability * 0.25'}]},
+        'minecraft:tags': {'tags': ['minecraft:is_armor']}}, category='equipment', group='minecraft:itemGroup.name.boots', stack=1)
+    for who, cond, g in [('', "query.owner_identifier != 'minecraft:player'", 'geometry.humanoid.armor.boots'),
+                         ('.player', "query.owner_identifier == 'minecraft:player'", 'geometry.player.armor.boots')]:
+        att = {'format_version': '1.10.0', 'minecraft:attachable': {'description': {
+            'identifier': f'pv:bottes_braise{who}', 'item': {'pv:bottes_braise': cond},
+            'materials': {'default': 'armor', 'enchanted': 'armor_enchanted'},
+            'textures': {'default': 'textures/models/armor/braise_1', 'enchanted': 'textures/misc/enchanted_actor_glint'},
+            'geometry': {'default': g}, 'scripts': {'parent_setup': 'variable.boot_layer_visible = 0.0;'},
+            'render_controllers': ['controller.render.armor']}}}
+        if who:
+            att['minecraft:attachable']['description']['scripts']['animate'] = ['offset']
+            att['minecraft:attachable']['description']['animations'] = {'offset': 'animation.armor.boots.offset'}
+        wjson(f'{RP}/attachables/bottes_braise{who}.json', att)
+    wpng(f'{RP}/textures/models/armor/braise_1.png', P.armor_layer('braise', 1, 'braise1'))
+    item('ailes_celestes', 'Ailes célestes', 'Celestial Wings', tex_item('ailes_celestes', P.item('feather', 'celeste', 'or')),
+         {'pv:planeur': {'puissance': 2}, 'minecraft:hand_equipped': True, 'minecraft:rarity': 'epic', 'minecraft:glint': True,
+          'minecraft:durability': {'max_durability': 900}}, category='equipment', stack=1)
+    item('boussole_mondes', 'Boussole des mondes', 'World Compass', tex_item('boussole_mondes', P.item('gem', 'celeste')),
+         {'pv:boussole': {}, 'minecraft:rarity': 'rare', 'minecraft:use_modifiers': {'use_duration': 0.1}}, category='equipment', stack=1)
     # nourriture
     for iid, fr, en, mask, mat, nut, sat in K.FOODS:
         item(iid, fr, en, tex_item(iid, P.item(mask, mat)), {
@@ -1065,6 +1104,8 @@ def build_entities():
         ('braisier', 'monster', ['minecraft:blackstone', 'minecraft:netherrack', 'pv:minerai_brasite'], 'pv_forge', 25, 1, 2, None),
         ('salamandre', 'animal', ['minecraft:netherrack', 'minecraft:blackstone', 'minecraft:basalt', 'minecraft:soul_soil'], ['nether'], 6, 1, 2, None),
         ('spectre_neant', 'monster', ['minecraft:end_stone'], ['the_end'], 4, 1, 1, None),
+        ('golem_magma', 'monster', ['minecraft:netherrack', 'minecraft:blackstone', 'minecraft:basalt', 'minecraft:magma'], ['nether'], 8, 1, 1, None),
+        ('chauve_souris_cendre', 'ambient', ['minecraft:netherrack', 'minecraft:basalt', 'minecraft:soul_soil'], ['nether'], 10, 2, 4, None),
         ('chouette', 'ambient', ['minecraft:grass_block', 'minecraft:podzol', 'minecraft:oak_leaves', 'minecraft:spruce_leaves'], ['forest', 'taiga'], 5, 1, 1, None),
         ('herisson', 'animal', ['minecraft:grass_block', 'minecraft:podzol'], ['forest', 'plains', 'pv_lanterne'], 8, 1, 2, None),
         ('lynx_pins', 'animal', ['minecraft:grass_block', 'minecraft:podzol', 'minecraft:snow'], ['taiga', 'cold'], 6, 1, 2, None),
@@ -1169,6 +1210,9 @@ def build_recipes():
     shapeless('engrais_geant', ['pollen_dore', 'minecraft:bone_meal', 'minecraft:bone_meal'], 'engrais_geant', 4)
     shaped('planeur', ['EEE', 'SFS'], {'E': 'elytre_coccinelle', 'S': 'minecraft:stick', 'F': 'minecraft:string'}, 'planeur')
     shapeless('pollen_lumiere', ['pollen_dore', 'pollen_dore', 'minecraft:glass_bottle'], 'minecraft:glowstone_dust', 4)
+    shaped('bottes_braise', ['E E', 'B B'], {'E': 'eclat_braise', 'B': 'lingot_brasite'}, 'bottes_braise')
+    shaped('ailes_celestes', ['C C', 'CPC'], {'C': 'celestine', 'P': 'planeur'}, 'ailes_celestes')
+    shaped('boussole_mondes', [' C ', 'CBC', ' C '], {'C': 'celestine', 'B': 'minecraft:compass'}, 'boussole_mondes')
     shapeless('elixir_braise', ['minecraft:glass_bottle', 'ecaille_salamandre', 'minecraft:magma_cream'], 'elixir_braise')
     shaped('briquet_ambre', ['A ', ' I'], {'A': 'astrite', 'I': 'minecraft:iron_ingot'}, 'briquet_ambre')
     shaped('codex', ['O', 'B'], {'O': 'eclat_orvane', 'B': 'minecraft:book'}, 'codex')
@@ -1194,6 +1238,7 @@ def nbt_write(root):
 
     def payload(tag, v):
         if tag == 3: out.extend(struct.pack('<i', v))
+        elif tag == 2: out.extend(struct.pack('<h', v))
         elif tag == 1: out.extend(struct.pack('<b', v))
         elif tag == 8: name(v)
         elif tag == 9:
@@ -1209,8 +1254,16 @@ def nbt_write(root):
     return bytes(out)
 
 
-def structure(name, size, blocks):
-    """blocks : dict {(x,y,z): (nom, états)}"""
+def chest_nbt(items, x, y, z):
+    """Contenu d'un coffre : liste de (objet, quantité)."""
+    its = [{'Count': (1, n), 'Damage': (2, 0), 'Name': (8, it), 'Slot': (1, slot), 'WasPickedUp': (1, 0)}
+           for slot, (it, n) in enumerate(items)]
+    return {'block_entity_data': (10, {'id': (8, 'Chest'), 'Findable': (1, 0), 'isMovable': (1, 1),
+                                       'Items': (9, (10, its)), 'x': (3, x), 'y': (3, y), 'z': (3, z)})}
+
+
+def structure(name, size, blocks, chests=None):
+    """blocks : dict {(x,y,z): (nom, états)} ; chests : {(x,y,z): [(objet, n), ...]}"""
     sx, sy, sz = size
     palette, pidx, layer0 = [], {}, []
     for x in range(sx):
@@ -1229,6 +1282,9 @@ def structure(name, size, blocks):
                         else: states[k] = (8, v)
                     palette.append({'name': (8, b[0]), 'states': (10, states), 'version': (3, 18168865)})
                 layer0.append(pidx[key])
+    pos_data = {}
+    for (cx, cy, cz), items in (chests or {}).items():
+        pos_data[str((cx * sy + cy) * sz + cz)] = (10, chest_nbt(items, cx, cy, cz))
     root = {
         'format_version': (3, 1),
         'size': (9, (3, [sx, sy, sz])),
@@ -1237,7 +1293,7 @@ def structure(name, size, blocks):
             'entities': (9, (10, [])),
             'palette': (10, {'default': (10, {
                 'block_palette': (9, (10, palette)),
-                'block_position_data': (10, {})})}),
+                'block_position_data': (10, pos_data)})}),
         }),
         'structure_world_origin': (9, (3, [0, 0, 0])),
     }
@@ -1348,6 +1404,210 @@ def build_structures():
                     if y == 6:
                         b[(x, y, z)] = ('minecraft:lava', {'liquid_depth': 0})
     structure('cone', (S, 9, S), b)
+
+
+def build_sky_islands():
+    """Îles volantes du monde normal : 6 variantes avec cascades, arbres, fleurs, célestine et coffre."""
+    import random, math
+    LOOT = [
+        [('pv:celestine', 4), ('minecraft:diamond', 2), ('minecraft:golden_apple', 1), ('pv:rune_plume', 1), ('minecraft:experience_bottle', 8)],
+        [('pv:celestine', 6), ('minecraft:emerald', 5), ('pv:rune_vierge', 2), ('minecraft:ender_pearl', 2), ('minecraft:bread', 6)],
+        [('pv:celestine', 3), ('pv:ailes_celestes', 1), ('minecraft:iron_ingot', 9), ('minecraft:name_tag', 1)],
+        [('pv:celestine', 5), ('minecraft:diamond', 3), ('pv:astrite', 4), ('minecraft:saddle', 1), ('minecraft:cooked_beef', 6)],
+        [('pv:celestine', 8), ('pv:boussole_mondes', 1), ('minecraft:gold_ingot', 7), ('pv:rune_foudre', 1)],
+        [('pv:celestine', 4), ('minecraft:enchanted_golden_apple', 1), ('pv:eclat_orvane', 6), ('minecraft:experience_bottle', 12)],
+    ]
+    for v in range(6):
+        r = random.Random(500 + v)
+        R = 6 + v + (v // 2)                 # rayon du dessus : 6 à 13
+        depth = 6 + R                        # profondeur du cône
+        S = 2 * R + 5
+        H = depth + 14
+        c = S // 2
+        top = depth
+        b, chests = {}, {}
+        noise = [[r.random() for _ in range(S)] for _ in range(S)]
+        for y in range(depth + 1):
+            t = 1 - (top - y) / depth          # 0 en bas, 1 en haut
+            rad = R * (t ** 0.65) + 0.5
+            for x in range(S):
+                for z in range(S):
+                    d = math.hypot(x - c, z - c) + (noise[x][z] - 0.5) * 1.6
+                    if d > rad:
+                        continue
+                    if y == top:
+                        b[(x, y, z)] = ('minecraft:grass_block', {})
+                    elif y >= top - 2:
+                        b[(x, y, z)] = ('minecraft:dirt', {'dirt_type': 'normal'})
+                    else:
+                        roll = r.random()
+                        if roll < 0.035:
+                            b[(x, y, z)] = ('pv:minerai_celestine', {})
+                        elif roll < 0.05:
+                            b[(x, y, z)] = ('minecraft:iron_ore', {})
+                        elif roll < 0.06:
+                            b[(x, y, z)] = ('minecraft:coal_ore', {})
+                        elif roll < 0.063 and v >= 3:
+                            b[(x, y, z)] = ('minecraft:diamond_ore', {})
+                        else:
+                            b[(x, y, z)] = ('minecraft:stone', {'stone_type': 'stone'} if False else {}) if r.random() < 0.8 else ('minecraft:andesite', {})
+        # célestine visible sous l'île
+        for k in range(4 + v):
+            x, z = c + r.randint(-2, 2), c + r.randint(-2, 2)
+            for y in range(depth):
+                if (x, y, z) in b:
+                    b[(x, y, z)] = ('pv:minerai_celestine', {})
+                    break
+        surf = [(x, z) for x in range(S) for z in range(S) if (x, top, z) in b]
+        edge = [(x, z) for (x, z) in surf if any((x + dx, top, z + dz) not in b for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        inner = [p for p in surf if p not in edge]
+        # mare + cascade (le long du bord)
+        if v % 2 == 0 and edge:
+            ex, ez = edge[r.randrange(len(edge))]
+            dx, dz = (1 if ex > c else -1 if ex < c else 0), (1 if ez > c else -1 if ez < c else 0)
+            x, z = ex - dx * 2, ez - dz * 2
+            for k in range(3):
+                px, pz = x + dx * k, z + dz * k
+                if (px, top, pz) in b:
+                    b[(px, top, pz)] = ('minecraft:water', {'liquid_depth': 0})
+        # arbres (chêne ou lanternier)
+        used = set()
+        for k in range(1 + R // 5):
+            if not inner:
+                break
+            tx, tz = inner[r.randrange(len(inner))]
+            if (tx, tz) in used:
+                continue
+            used.add((tx, tz))
+            lantern = r.random() < 0.35
+            log = ('pv:tronc_lanterne', {'minecraft:block_face': 'up'}) if lantern else ('minecraft:oak_log', {'pillar_axis': 'y'})
+            leaf = ('pv:feuilles_lanterne', {}) if lantern else ('minecraft:oak_leaves', {'persistent_bit': True, 'update_bit': False})
+            th = r.randint(4, 6)
+            for y in range(top + 1, top + 1 + th):
+                b[(tx, y, tz)] = log
+            for y in range(top + th - 1, top + th + 3):
+                lr = 2 if y < top + th + 1 else 1
+                for x in range(tx - lr, tx + lr + 1):
+                    for z in range(tz - lr, tz + lr + 1):
+                        if 0 <= x < S and 0 <= z < S and abs(x - tx) + abs(z - tz) <= lr + 1 and (x, y, z) not in b and y < H:
+                            b[(x, y, z)] = leaf
+        # fleurs et herbe
+        flowers = ['minecraft:poppy', 'minecraft:dandelion', 'minecraft:cornflower', 'minecraft:oxeye_daisy', 'pv:fleur_ambre', 'minecraft:short_grass']
+        for (x, z) in inner:
+            if (x, top + 1, z) not in b and b.get((x, top, z), ('',))[0] == 'minecraft:grass_block' and r.random() < 0.22:
+                b[(x, top + 1, z)] = (r.choice(flowers), {})
+        # coffre
+        spots = [p for p in inner if (p[0], top + 1, p[1]) not in b]
+        if spots:
+            x, z = spots[r.randrange(len(spots))]
+            b[(x, top + 1, z)] = ('minecraft:chest', {'minecraft:cardinal_direction': 'south'})
+            chests[(x, top + 1, z)] = LOOT[v]
+        structure(f'ile_{v}', (S, H, S), b, chests)
+    names = [f'ile_{v}' for v in range(6)]
+    for n in names:
+        wjson(f'{BP}/features/ciel_{n}.json', {'format_version': '1.13.0', 'minecraft:structure_template_feature': {
+            'description': {'identifier': f'pv:ciel_{n}'}, 'structure_name': f'pv:{n}', 'adjustment_radius': 2,
+            'facing_direction': 'random', 'constraints': {'block_intersection': {'block_allowlist': ['minecraft:air']}}}})
+    wjson(f'{BP}/features/iles_volantes.json', {'format_version': '1.13.0', 'minecraft:weighted_random_feature': {
+        'description': {'identifier': 'pv:iles_volantes'}, 'features': [[f'pv:ciel_{n}', 1] for n in names]}})
+    wjson(f'{BP}/feature_rules/iles_volantes.json', {'format_version': '1.13.0', 'minecraft:feature_rules': {
+        'description': {'identifier': 'pv:iles_volantes', 'places_feature': 'pv:iles_volantes'},
+        'conditions': {'placement_pass': 'surface_pass', 'minecraft:biome_filter': [{'test': 'has_biome_tag', 'value': 'overworld'}]},
+        'distribution': {'iterations': 1, 'scatter_chance': {'numerator': 1, 'denominator': 12},
+                         'x': {'distribution': 'uniform', 'extent': [0, 15]}, 'y': {'distribution': 'uniform', 'extent': [165, 215]},
+                         'z': {'distribution': 'uniform', 'extent': [0, 15]}}}})
+
+
+def build_nether_and_amber():
+    """Ruines de basalte (Nether), cristaux de braise, arbres et temple d'ambre (Primévale)."""
+    import random, math
+    r = random.Random(77)
+    LOOT = [
+        [('pv:lingot_brasite', 4), ('pv:eclat_braise', 6), ('minecraft:gold_ingot', 6), ('minecraft:quartz', 12), ('pv:rune_vierge', 1)],
+        [('pv:coeur_magma', 1), ('minecraft:netherite_scrap', 1), ('pv:cendrium', 4), ('pv:elixir_braise', 2), ('minecraft:blaze_rod', 4)],
+        [('pv:eclat_braise', 10), ('pv:bottes_braise', 1), ('minecraft:gold_block', 1), ('minecraft:magma_cream', 6)],
+    ]
+    for v in range(3):
+        b, ch = {}, {}
+        S, H = 11, 9
+        for x in range(S):
+            for z in range(S):
+                b[(x, 0, z)] = ('minecraft:polished_blackstone_bricks', {}) if (x + z) % 3 else ('minecraft:cracked_polished_blackstone_bricks', {})
+        for (x, z) in [(1, 1), (9, 1), (1, 9), (9, 9), (5, 1), (1, 5), (9, 5), (5, 9)]:
+            for y in range(1, r.randint(3, 8)):
+                b[(x, y, z)] = ('minecraft:basalt', {'pillar_axis': 'y'}) if y % 3 else ('minecraft:polished_blackstone_bricks', {})
+            b[(x, 1, z)] = ('minecraft:gilded_blackstone', {})
+        for x in range(3, 8):
+            for z in range(3, 8):
+                b[(x, 1, z)] = ('pv:bloc_brasite', {}) if (x, z) == (5, 5) else ('minecraft:polished_blackstone', {})
+        for (x, z) in [(3, 3), (7, 3), (3, 7), (7, 7)]:
+            b[(x, 2, z)] = ('pv:cristal_braise', {})
+        b[(5, 2, 5)] = ('minecraft:chest', {'minecraft:cardinal_direction': 'south'})
+        ch[(5, 2, 5)] = LOOT[v]
+        structure(f'ruine_basalte_{v}', (S, H, S), b, ch)
+    for v in range(3):
+        wjson(f'{BP}/features/nether_ruine_{v}.json', {'format_version': '1.13.0', 'minecraft:structure_template_feature': {
+            'description': {'identifier': f'pv:nether_ruine_{v}'}, 'structure_name': f'pv:ruine_basalte_{v}', 'adjustment_radius': 6,
+            'facing_direction': 'random', 'constraints': {'grounded': {},
+                                                           'block_intersection': {'block_allowlist': ['minecraft:air', 'minecraft:fire', 'minecraft:netherrack', 'minecraft:soul_sand', 'minecraft:soul_soil', 'minecraft:crimson_nylium', 'minecraft:warped_nylium', 'minecraft:basalt', 'minecraft:blackstone']}}}})
+    wjson(f'{BP}/features/nether_ruines.json', {'format_version': '1.13.0', 'minecraft:weighted_random_feature': {
+        'description': {'identifier': 'pv:nether_ruines'}, 'features': [[f'pv:nether_ruine_{v}', 1] for v in range(3)]}})
+    wjson(f'{BP}/feature_rules/nether_ruines.json', {'format_version': '1.13.0', 'minecraft:feature_rules': {
+        'description': {'identifier': 'pv:nether_ruines', 'places_feature': 'pv:nether_ruines'},
+        'conditions': {'placement_pass': 'surface_pass', 'minecraft:biome_filter': [{'test': 'has_biome_tag', 'value': 'nether'}]},
+        'distribution': {'iterations': 3, 'scatter_chance': {'numerator': 1, 'denominator': 8},
+                         'x': {'distribution': 'uniform', 'extent': [0, 15]}, 'y': {'distribution': 'uniform', 'extent': [31, 90]},
+                         'z': {'distribution': 'uniform', 'extent': [0, 15]}}}})
+    # cristaux de braise sur le sol du Nether
+    wjson(f'{BP}/features/cristaux_braise.json', {'format_version': '1.21.40', 'minecraft:single_block_feature': {
+        'description': {'identifier': 'pv:cristaux_braise'}, 'places_block': 'pv:cristal_braise', 'enforce_placement_rules': False,
+        'enforce_survivability_rules': False, 'may_attach_to': {'bottom': ['minecraft:netherrack', 'minecraft:blackstone', 'minecraft:basalt', 'minecraft:soul_soil']},
+        'may_replace': ['minecraft:air']}})
+    wjson(f'{BP}/feature_rules/cristaux_braise.json', {'format_version': '1.13.0', 'minecraft:feature_rules': {
+        'description': {'identifier': 'pv:cristaux_braise', 'places_feature': 'pv:cristaux_braise'},
+        'conditions': {'placement_pass': 'surface_pass', 'minecraft:biome_filter': [{'test': 'has_biome_tag', 'value': 'nether'}]},
+        'distribution': {'iterations': 60, 'x': {'distribution': 'uniform', 'extent': [0, 15]},
+                         'y': {'distribution': 'uniform', 'extent': [20, 110]}, 'z': {'distribution': 'uniform', 'extent': [0, 15]}}}})
+    # arbres d'ambre (Primévale)
+    for v in (1, 2):
+        b = {}
+        S = 13; c = 6; hgt = 9 + v * 3
+        for y in range(hgt):
+            b[(c, y, c)] = ('pv:tronc_fougere', {'minecraft:block_face': 'up'})
+            if y < 2:
+                for dx, dz in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                    b[(c + dx, y, c + dz)] = ('pv:tronc_fougere', {'minecraft:block_face': 'up'})
+        for y in range(hgt - 4, hgt + 2):
+            rad = 4 + v - abs(y - (hgt - 1)) // 2
+            for x in range(S):
+                for z in range(S):
+                    if math.hypot(x - c, z - c) <= rad and (x, y, z) not in b and r.random() < 0.85:
+                        b[(x, y, z)] = ('pv:feuilles_ambre', {})
+        for k in range(3 + v):
+            x, z = c + r.randint(-3, 3), c + r.randint(-3, 3)
+            b[(x, hgt - 5, z)] = ('pv:bloc_ambre', {})
+        structure(f'arbre_ambre_{v}', (S, hgt + 3, S), b)
+    # temple d'ambre (Primévale) avec coffre
+    b, ch = {}, {}
+    S = 15
+    for x in range(S):
+        for z in range(S):
+            for y in range(0, 3):
+                if y <= max(0, 2 - min(x, z, S - 1 - x, S - 1 - z)):
+                    b[(x, y, z)] = ('minecraft:mossy_stone_bricks', {}) if r.random() < 0.5 else ('minecraft:stone_bricks', {})
+    for (x, z) in [(3, 3), (11, 3), (3, 11), (11, 11)]:
+        for y in range(3, 10):
+            b[(x, y, z)] = ('minecraft:stone_bricks', {}) if y % 3 else ('pv:bloc_ambre', {})
+    for x in range(3, 12):
+        for z in range(3, 12):
+            if x in (3, 11) or z in (3, 11):
+                b[(x, 10, z)] = ('minecraft:mossy_stone_bricks', {})
+    b[(7, 3, 7)] = ('pv:bloc_ambre', {}); b[(7, 4, 7)] = ('minecraft:chest', {'minecraft:cardinal_direction': 'south'})
+    ch[(7, 4, 7)] = [('pv:ambre', 8), ('pv:lingot_ossidrite', 3), ('pv:oeuf_cornebrume', 1), ('pv:fragment_eclipsium', 1),
+                    ('pv:rune_vampirisme', 1), ('pv:cor_givre', 1), ('minecraft:diamond', 3)]
+    for (x, z) in [(6, 6), (8, 6), (6, 8), (8, 8)]:
+        b[(x, 3, z)] = ('pv:cristal_ambre', {})
+    structure('temple_ambre', (S, 11, S), b, ch)
 
 
 def build_world():
@@ -1754,6 +2014,8 @@ def main():
     build_entities()
     build_recipes()
     build_structures()
+    build_sky_islands()
+    build_nether_and_amber()
     build_world()
     build_glints()
     build_sky()

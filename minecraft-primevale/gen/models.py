@@ -163,6 +163,31 @@ def snail(name, s=1.0):
     return r
 
 
+def golem(name, s=1.0):
+    """Golem humanoïde trapu (bras longs)."""
+    r = Rig(name)
+    L = lambda v: round(v * s, 2)
+    r.bone('body', [0, L(14), 0], cubes=[C([-L(6), L(12), -L(4)], [L(12), L(12), L(8)], 'base'),
+                                          C([-L(5), L(20), -L(5)], [L(10), L(3), L(10)], 'glow')])
+    r.bone('head', [0, L(24), 0], cubes=[C([-L(4), L(24), -L(4)], [L(8), L(8), L(8)], 'head', eyes=True)])
+    for i, sx in enumerate([-1, 1]):
+        r.bone(f'arm{i}', [sx * L(7), L(23), 0], cubes=[C([sx * L(7) - (0 if sx > 0 else L(4)), L(6), -L(2)], [L(4), L(17), L(4)], 'accent')])
+        r.bone(f'leg{i}', [sx * L(3), L(12), 0], cubes=[C([sx * L(3) - L(2.5), 0, -L(2.5)], [L(5), L(12), L(5)], 'leg')])
+    return r
+
+
+def manta(name, s=1.0):
+    """Raie volante : corps plat très large, nageoires-ailes, longue queue."""
+    r = Rig(name)
+    L = lambda v: round(v * s, 2)
+    r.bone('body', [0, L(3), 0], cubes=[C([-L(5), L(2), -L(8)], [L(10), L(3), L(16)], 'base'),
+                                         C([-L(2), L(4), -L(10)], [L(4), L(2), L(4)], 'head', eyes=True)])
+    for i, sx in enumerate([-1, 1]):
+        r.bone(f'wing{i}', [sx * L(5), L(3), 0], cubes=[C([sx * L(5) - (0 if sx > 0 else L(14)), L(3), -L(6)], [L(14), L(1), L(12)], 'wing')])
+    r.bone('tail', [0, L(3), L(8)], cubes=[C([-L(0.5), L(3), L(8)], [L(1), L(1), L(16)], 'accent')])
+    return r
+
+
 def backpack(name, size=1.0):
     r = Rig(name)
     L = lambda v: round(v * size, 2)

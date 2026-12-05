@@ -43,6 +43,13 @@ const FAUNE: Entry[] = [
   { id: "pv:araignee_colossale", nom: "Araignée colossale", texte: "Le plus grand danger du jardin, surtout la nuit.", indice: "Monde des Géants." },
   { id: "pv:abeille_titan", nom: "Abeille titanesque", texte: "Butine les fleurs géantes. Pique si on l'attaque.", indice: "Au-dessus des fleurs géantes." },
   { id: "pv:chouette", nom: "Chouette des bois", texte: "Hulule dans les forêts du monde normal.", indice: "Forêts et taïgas." },
+  { id: "pv:raie_celeste", nom: "Raie céleste", texte: "Plane autour des îles volantes. Dressée avec de la célestine, elle devient une monture volante.", indice: "Monte au-dessus de la hauteur 110." },
+  { id: "pv:golem_magma", nom: "Golem de magma", texte: "Colosse de roche en fusion du Nether. Lâche des cœurs de magma.", indice: "Nether." },
+  { id: "pv:chauve_souris_cendre", nom: "Chauve-souris de cendre", texte: "Volette dans les grottes du Nether. Porte parfois un éclat de braise.", indice: "Nether." },
+  { id: "pv:ankylo", nom: "Ankylo", texte: "Herbivore cuirassé à queue-massue. Ne l'énerve pas.", indice: "Jungles et plaines de Primévale." },
+  { id: "pv:ichtyo", nom: "Ichtyo", texte: "Reptile marin paisible des récifs anciens.", indice: "Récifs de Primévale." },
+  { id: "pv:ver_geant", nom: "Ver de terre géant", texte: "Paisible et lent. Lâche du slime.", indice: "Monde des Géants." },
+  { id: "pv:scarabee_dore", nom: "Scarabée doré", texte: "Rare. Lâche des lingots et des pépites d'or.", indice: "Monde des Géants." },
   { id: "pv:matriarche", nom: "La Matriarche de glace", texte: "Boss de la toundra. Lâche le Cœur de givre.", indice: "Souffle dans le Cor de givre en toundra." },
   { id: "pv:gorvath", nom: "Gorvath, Tyran de cendre", texte: "Boss du grand volcan. Ses crocs forgent l'armure du Tyran.", indice: "Souffle dans le Cor de cendre en champs volcaniques." },
 ];
@@ -59,6 +66,8 @@ const MINERAIS: Entry[] = [
   { id: "pv:cristal_ambre", nom: "Cristaux d'ambre", texte: "Poussent dans les grottes profondes de Primévale et les éclairent. Donnent de l'ambre.", indice: "Grottes de Primévale, sous la hauteur 45." },
   { id: "pv:minerai_neantite", nom: "Néantite", texte: "Gemme violette de l'End. 4 néantites + 1 perle de l'Ender = 2 Perles de rappel (retour à ton lit).", indice: "Dans la pierre de l'End." },
   { id: "pv:fragment_meteore", nom: "Le ciel de nuit", texte: "La nuit, sous le ciel : étoiles filantes, météores en boule de feu qui traversent le ciel (sans jamais toucher le sol) et, une nuit sur deux, des aurores boréales au nord. Après un météore, de la poussière d'étoile tombe parfois doucement : des fragments de météore (4 + 1 or = 1 débris de netherite).", indice: "Lève les yeux, la nuit." },
+  { id: "pv:minerai_celestine", nom: "Célestine et îles volantes", texte: "Des îles flottent dans le ciel du monde normal (hauteur 165 à 215) : cascades, arbres, fleurs, coffre au trésor et célestine, un minerai qu'on ne trouve que là-haut. Sert aux Ailes célestes (vol plané rapide, monter en regardant vers le haut) et à la Boussole des mondes.", indice: "Lève les yeux, de jour." },
+  { id: "pv:eclat_braise", nom: "Nether renouvelé", texte: "Cristaux de braise lumineux sur le sol, ruines de basalte avec coffre, golems de magma. Bottes de braise (2 éclats + 2 lingots de brasite) : marche sur la lave, qui se refroidit sous tes pieds.", indice: "Explore le Nether." },
   { id: "pv:fossile", nom: "Fossiles", texte: "Fragments à porter à la Station d'ambre.", indice: "Sous terre partout, et dans Primévale." },
 ];
 
@@ -118,7 +127,8 @@ const ALIAS: Record<string, string> = {
   "pv:lingot_brasite": "pv:minerai_brasite", "pv:cendrium": "pv:minerai_cendrium", "pv:ambre": "pv:minerai_ambre",
   "pv:ossidrite_brute": "pv:minerai_ossidrite", "pv:minerai_eclipsium_primitif": "pv:minerai_eclipsium",
   "pv:fragment_eclipsium": "pv:minerai_eclipsium", "pv:corbeau": "pv:hirondelle", "pv:mouette": "pv:hirondelle",
-  "pv:bourse_reserve": "reserve", "pv:porte_ages": "porte", "pv:cle_ages": "porte", "pv:engrais_geant": "pv:miel_titan", "pv:planeur": "pv:miel_titan", "pv:elytre_coccinelle": "pv:miel_titan", "pv:brique_lierre": "geant", "pv:pollen_dore": "geant", "pv:goutte_rosee": "geant", "pv:autel_arcanes": "autel", "pv:lanterne_garde": "systemes", "pv:tourelle_ambre": "systemes",
+  "pv:bourse_reserve": "reserve", "pv:celestine": "pv:minerai_celestine", "pv:ailes_celestes": "pv:minerai_celestine",
+  "pv:boussole_mondes": "pv:minerai_celestine", "pv:bottes_braise": "pv:eclat_braise", "pv:cristal_braise": "pv:eclat_braise", "pv:coeur_magma": "pv:eclat_braise", "pv:porte_ages": "porte", "pv:cle_ages": "porte", "pv:engrais_geant": "pv:miel_titan", "pv:planeur": "pv:miel_titan", "pv:elytre_coccinelle": "pv:miel_titan", "pv:brique_lierre": "geant", "pv:pollen_dore": "geant", "pv:goutte_rosee": "geant", "pv:autel_arcanes": "autel", "pv:lanterne_garde": "systemes", "pv:tourelle_ambre": "systemes",
   "pv:collecteur": "systemes", "pv:piege_pics": "systemes", "pv:neantite": "pv:minerai_neantite", "pv:perle_rappel": "pv:minerai_neantite", "pv:sac_cuir": "sacs", "pv:sac_renforce": "sacs", "pv:sac_primeval": "sacs", "pv:lingot_eclipsium": "pv:minerai_eclipsium", "pv:enclume_runique": "enchantement", "pv:lingot_ossidrite": "pv:minerai_ossidrite", "pv:fragment_fossile": "pv:fossile",
 };
 

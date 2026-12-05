@@ -10,6 +10,7 @@ const RADIUS = 4; // tronçons générés autour de chaque joueur
 const STRUCT_HALF: Record<string, [number, number]> = {
   "pv:arbre_fougere_1": [5, 5], "pv:arbre_fougere_2": [5, 5], "pv:arbre_fougere_3": [5, 5],
   "pv:pin_givre": [3, 3], "pv:autel": [3, 3], "pv:nid": [2, 2], "pv:squelette": [2, 4], "pv:cone": [6, 6],
+  "pv:arbre_ambre_1": [6, 6], "pv:arbre_ambre_2": [6, 6], "pv:temple_ambre": [7, 7],
 };
 
 export function primevale(): Dimension {

@@ -172,6 +172,13 @@ export function registerItems(ev: StartupEvent): void {
 
   r.registerCustomComponent("pv:planeur", {});
 
+  r.registerCustomComponent("pv:boussole", {
+    onUse(e) {
+      const p = e.source;
+      system.run(() => compass(p));
+    },
+  });
+
   r.registerCustomComponent("pv:brulant", {
     onHitEntity(e) {
       safe(() => e.hitEntity.setOnFire(4, true));
@@ -265,14 +272,76 @@ export function startGlider(): void {
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       const it = p.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Mainhand);
-      if (it?.typeId !== "pv:planeur" || p.isOnGround || p.isInWater || p.isFlying) continue;
+      const wings = it?.typeId === "pv:ailes_celestes";
+      if ((it?.typeId !== "pv:planeur" && !wings) || p.isOnGround || p.isInWater || p.isFlying) continue;
       const v = p.getVelocity();
       if (v.y > -0.15) continue;
       p.addEffect("slow_falling", 8, { showParticles: false });
       const d = p.getViewDirection();
       const hs = Math.sqrt(v.x * v.x + v.z * v.z);
-      if (hs < 0.9) safe(() => p.applyKnockback({ x: d.x * 0.55, z: d.z * 0.55 }, -0.02));
+      const push = wings ? 0.9 : 0.55;
+      if (hs < (wings ? 1.5 : 0.9)) safe(() => p.applyKnockback({ x: d.x * push, z: d.z * push }, wings && d.y > 0.35 ? 0.45 : -0.02));
+      if (wings && system.currentTick % 6 === 0) safe(() => p.dimension.spawnParticle("pv:etoile", p.location));
       if (system.currentTick % 40 === 0) damageHeld(p, 1);
     }
   }, 2);
+}
+
+// ------------------------------------------------------------------ boussole des mondes
+function direction(dx: number, dz: number): string {
+  const a = (Math.atan2(dz, dx) * 180) / Math.PI;
+  const names = ["à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est"];
+  return names[Math.round(((a + 360) % 360) / 45) % 8];
+}
+function compass(p: Player): void {
+  const here = p.location, dimId = p.dimension.id;
+  const lines: string[] = [];
+  const sp = p.getSpawnPoint();
+  if (sp && sp.dimension.id === dimId) {
+    const dx = sp.x - here.x, dz = sp.z - here.z;
+    lines.push(`${C.gold}Lit : ${C.white}${Math.round(Math.hypot(dx, dz))} blocs ${direction(dx, dz)}`);
+  }
+  for (const [key, name] of [["pv:retour:pv:primevale", "Portail de Primévale"], ["pv:retour:pv:geant", "Portail des Géants"]]) {
+    const raw = p.getDynamicProperty(key);
+    if (typeof raw !== "string") continue;
+    const s = safe(() => JSON.parse(raw) as { x: number; z: number; d: string });
+    if (!s || s.d !== dimId) continue;
+    const dx = s.x - here.x, dz = s.z - here.z;
+    lines.push(`${C.aqua}${name} : ${C.white}${Math.round(Math.hypot(dx, dz))} blocs ${direction(dx, dz)}`);
+  }
+  if (dimId === "pv:primevale" || dimId === "pv:geant") lines.push(`${C.gray}Le portail de retour est là où tu es arrivé.`);
+  p.onScreenDisplay.setActionBar(lines.length ? lines.join(`${C.dark} · `) : `${C.gray}Aucun repère connu dans ce monde.`);
+  p.playSound("random.orb", { pitch: 1.6, volume: 0.5 });
+}
+
+// ------------------------------------------------------------------ bottes de braise : marcher sur la lave
+const cooled = new Map<string, { dim: string; x: number; y: number; z: number; t: number }>();
+export function startEmberBoots(): void {
+  system.runInterval(() => {
+    const now = system.currentTick;
+    for (const p of world.getAllPlayers()) {
+      const boots = p.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Feet);
+      if (boots?.typeId !== "pv:bottes_braise") continue;
+      if (!p.getEffect("fire_resistance") || (p.getEffect("fire_resistance")?.duration ?? 0) < 40) p.addEffect("fire_resistance", 100, { showParticles: false });
+      const by = Math.floor(p.location.y - 0.5);
+      for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+        if (dx * dx + dz * dz > 5) continue;
+        const v = { x: Math.floor(p.location.x) + dx, y: by, z: Math.floor(p.location.z) + dz };
+        const b = safe(() => p.dimension.getBlock(v));
+        if (b?.typeId === "minecraft:lava" && Number(b.permutation.getState("liquid_depth" as never) ?? 0) === 0) {
+          safe(() => b.setType("minecraft:basalt"));
+          cooled.set(`${p.dimension.id}|${v.x},${v.y},${v.z}`, { dim: p.dimension.id, ...v, t: now });
+        }
+      }
+    }
+    for (const [k, c] of cooled) {
+      if (now - c.t < 160) continue;
+      const dim = safe(() => world.getDimension(c.dim));
+      const b = safe(() => dim?.getBlock(c));
+      const near = world.getAllPlayers().some((p) => p.dimension.id === c.dim && (p.location.x - c.x) ** 2 + (p.location.z - c.z) ** 2 < 9 && Math.abs(p.location.y - c.y) < 3);
+      if (near) { c.t = now; continue; }
+      if (b?.typeId === "minecraft:basalt") safe(() => b.setType("minecraft:lava"));
+      cooled.delete(k);
+    }
+  }, 4);
 }

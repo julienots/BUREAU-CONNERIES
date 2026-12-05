@@ -16,6 +16,7 @@ ORES = [
     ('minerai_ambre', "Gisement d'ambre primordial", 'Primordial Amber Deposit', 'ambre', 'roche', 'ambre', 'primevale'),
     ('minerai_ossidrite', "Minerai d'ossidrite", 'Ossidrite Ore', 'ossidrite', 'roche', 'ossidrite_brute', 'primevale'),
     ('minerai_eclipsium', "Minerai d'éclipsium", 'Eclipsium Ore', 'eclipsium', 'deepslate', 'fragment_eclipsium', 'overworld'),
+    ('minerai_celestine', 'Minerai de célestine', 'Celestine Ore', 'celeste', 'stone', 'celestine', 'ciel'),
     ('minerai_neantite', 'Minerai de néantite', 'Voidite Ore', 'neantite', 'endstone', 'neantite', 'end'),
     ('minerai_eclipsium_primitif', "Cœur d'éclipsium", 'Eclipsium Core', 'eclipsium', 'roche', 'fragment_eclipsium', 'primevale'),
 ]
@@ -55,6 +56,9 @@ MATERIALS = [
     ('plume_pteronce', 'Plume de Ptéronce', 'Pteronce Feather', 'feather', 'plume'),
     ('corne', 'Corne', 'Horn', 'horn', 'os'),
     ('neantite', 'Néantite', 'Voidite', 'gem', 'neantite'),
+    ('celestine', 'Célestine', 'Celestine', 'gem', 'celeste'),
+    ('eclat_braise', 'Éclat de braise', 'Ember Shard', 'gem', 'braise'),
+    ('coeur_magma', 'Cœur de magma', 'Magma Heart', 'gem', 'brasite'),
     ('ecaille_salamandre', 'Écaille de salamandre', 'Salamander Scale', 'scale', 'brasite'),
     ('fragment_meteore', 'Fragment de météore', 'Meteor Fragment', 'raw', 'netherite'),
     ('fragment_eclipsium', "Fragment d'éclipsium", 'Eclipsium Shard', 'gem', 'eclipsium'),
@@ -64,11 +68,11 @@ MATERIALS = [
 STORAGE = [('sanguinite', 'lingot_sanguinite', 'metal'), ('orvane', 'eclat_orvane', 'gem'),
            ('astrite', 'astrite', 'gem'), ('brasite', 'lingot_brasite', 'metal'),
            ('cendrium', 'cendrium', 'gem'), ('ambre', 'ambre', 'gem'), ('ossidrite', 'lingot_ossidrite', 'metal'),
-           ('eclipsium', 'lingot_eclipsium', 'metal')]
+           ('eclipsium', 'lingot_eclipsium', 'metal'), ('celeste', 'celestine', 'gem')]
 STORAGE_NAMES = {'sanguinite': ('Bloc de sanguinite', 'Block of Sanguinite'), 'orvane': ("Bloc d'orvane", 'Block of Orvane'),
                  'astrite': ("Bloc d'astrite", 'Block of Astrite'), 'brasite': ('Bloc de brasite', 'Block of Brasite'),
                  'cendrium': ('Bloc de cendrium', 'Block of Cendrium'), 'ambre': ("Bloc d'ambre", 'Block of Amber'),
-                 'ossidrite': ("Bloc d'ossidrite", 'Block of Ossidrite'), 'eclipsium': ("Bloc d'éclipsium", 'Block of Eclipsium')}
+                 'ossidrite': ("Bloc d'ossidrite", 'Block of Ossidrite'), 'eclipsium': ("Bloc d'éclipsium", 'Block of Eclipsium'), 'celeste': ('Bloc de célestine', 'Block of Celestine')}
 
 SMELT = [('sanguinite_brute', 'lingot_sanguinite'), ('brasite_brute', 'lingot_brasite'), ('ossidrite_brute', 'lingot_ossidrite')]
 
@@ -321,6 +325,47 @@ MATERIALS += [
     ('goutte_rosee', 'Goutte de rosée géante', 'Giant Dewdrop', 'gem', 'eau'),
     ('elytre_coccinelle', 'Élytre de coccinelle', 'Ladybug Elytron', 'scale', 'sanguinite'),
 ]
+
+# ------------------------------------------------------------------ nouveautés : ciel, Nether, dimensions
+MOBS.update({
+    'raie_celeste': dict(fr='Raie céleste', en='Sky Manta', rig=lambda: M.manta('raie_celeste', 2.2),
+        colors={'base': '#3f86d8', 'belly': '#e8f4ff', 'head': '#2f6ab8', 'leg': '#2f6ab8', 'accent': '#8ec8ff', 'wing': '#5a9ae8', 'eye': '#f2fbff', 'pattern': '#8ec8ff'},
+        pattern='spots', profile='flyer_mount', health=30, speed=0.3, size=(2.4, 0.8), home='ciel',
+        food=['pv:celestine'], tame=['pv:celestine'], seat=0.7, loot=[('celestine', 0, 1), ('minecraft:phantom_membrane', 0, 2)], egg=('#3f86d8', '#f2fbff')),
+    'golem_magma': dict(fr='Golem de magma', en='Magma Golem', rig=lambda: M.golem('golem_magma', 1.6),
+        colors={'base': '#2a1a16', 'belly': '#3a2218', 'head': '#22140f', 'leg': '#1a1110', 'accent': '#3a2218', 'glow': '#ff7a2a', 'eye': '#ffc36b', 'pattern': '#ff5a1f'},
+        pattern='spots', profile='hostile', health=60, speed=0.22, damage=10, size=(1.6, 3.4), home='nether',
+        loot=[('coeur_magma', 0, 1), ('minecraft:magma_cream', 1, 3), ('eclat_braise', 1, 2)], egg=('#2a1a16', '#ff7a2a')),
+    'chauve_souris_cendre': dict(fr='Chauve-souris de cendre', en='Ash Bat', rig=lambda: M.flyer('chauve_souris_cendre', 0.7, beak=False, wing=10),
+        colors={'base': '#3a3634', 'belly': '#57524e', 'head': '#2e2a28', 'leg': '#24201e', 'accent': '#ff5a1f', 'wing': '#2e2a28', 'eye': '#ff5a1f'},
+        profile='ambient_flyer', health=6, speed=0.35, size=(0.6, 0.6), home='nether',
+        loot=[('eclat_braise', 0, 1)], egg=('#3a3634', '#ff5a1f')),
+    'ankylo': dict(fr='Ankylo', en='Ankylo', rig=_q('ankylo', 14, 8, 20, 6, head=(7, 6, 6), tail=12, extras=[M.plates]),
+        colors={'base': '#6b5a3a', 'belly': '#a89a7a', 'head': '#5a4a2e', 'leg': '#4a3a24', 'accent': '#3a2e1c', 'horn': '#c9a73a', 'eye': '#111111'},
+        pattern='scales', profile='neutral', health=70, speed=0.16, damage=9, size=(1.6, 1.3), home='primevale',
+        food=['pv:fougere_geante'], loot=[('ecaille', 2, 4), ('viande_crue', 1, 3)], egg=('#6b5a3a', '#c9a73a')),
+    'ichtyo': dict(fr='Ichtyo', en='Ichthyo', rig=lambda: M.swimmer('ichtyo', 1.4),
+        colors={'base': '#4a7a9a', 'belly': '#d8e8f2', 'head': '#3a6a8a', 'accent': '#2a4a6a', 'eye': '#f2dc6a'},
+        profile='swim_passive', health=20, speed=0.25, size=(1.2, 0.8), home='primevale',
+        loot=[('viande_crue', 1, 2)], egg=('#4a7a9a', '#d8e8f2')),
+    'ver_geant': dict(fr='Ver de terre géant', en='Giant Earthworm', rig=lambda: M.swimmer('ver_geant', 2.0, flippers=False),
+        colors={'base': '#c87a7a', 'belly': '#e8a0a0', 'head': '#b86a6a', 'accent': '#a85a5a', 'eye': '#c87a7a'},
+        pattern='stripes', profile='critter', health=30, speed=0.1, size=(1.8, 0.8), home='geant',
+        loot=[('minecraft:slime_ball', 1, 3)], egg=('#c87a7a', '#a85a5a')),
+    'scarabee_dore': dict(fr='Scarabée doré', en='Golden Beetle', rig=lambda: M.bug('scarabee_dore', 2.4, segs=((5, 4, 4), (10, 7, 12)), dome=True, leg_len=5),
+        colors={'base': '#7a5a0a', 'belly': '#5a4208', 'head': '#5a4208', 'leg': '#3a2a06', 'accent': '#f8d64a', 'horn': '#fffac0', 'eye': '#111111'},
+        profile='critter', health=24, speed=0.22, size=(2.0, 1.4), home='geant',
+        loot=[('minecraft:gold_ingot', 1, 3), ('minecraft:gold_nugget', 3, 8)], egg=('#f8d64a', '#7a5a0a')),
+})
+SOUNDS.update({
+    'raie_celeste': ('mob.dolphin.idle', 'mob.phantom.hurt', 'mob.phantom.death', 0.6, 0.75),
+    'golem_magma': ('mob.irongolem.walk', 'mob.irongolem.hit', 'mob.irongolem.death', 0.55, 0.65),
+    'chauve_souris_cendre': ('mob.bat.idle', 'mob.bat.hurt', 'mob.bat.death', 0.7, 0.8),
+    'ankylo': ('mob.ravager.ambient', 'mob.ravager.hurt', 'mob.ravager.death', 0.6, 0.7),
+    'ichtyo': ('mob.dolphin.idle', 'mob.dolphin.hurt', 'mob.dolphin.death', 0.8, 0.95),
+    'ver_geant': ('mob.slime.small', 'mob.slime.small', 'mob.slime.death', 0.4, 0.5),
+    'scarabee_dore': ('mob.armadillo.ambient', 'mob.armadillo.hurt', 'mob.armadillo.death', 0.9, 1.1),
+})
 
 EGGS = ['cornebrume', 'colossaure', 'griffe_vive', 'pteronce', 'laineux', 'pique_dos', 'moussard']
 

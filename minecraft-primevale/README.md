@@ -1,6 +1,6 @@
 # Primévale — Le Monde d'avant
 
-*Add-on Minecraft Bedrock · Super Essence Studio · version 1.15.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
+*Add-on Minecraft Bedrock · Super Essence Studio · version 1.16.0 · Bedrock 1.26.50 ou plus récent (testé pour 1.26.6x)*
 
 ![Emblème](docs/embleme.png)
 
@@ -15,7 +15,7 @@
 > **Mise à jour depuis une ancienne version** : Minecraft ne remplace un pack que si son numéro de version change.
 > Les versions envoyées avant la 1.5.0 portaient toutes le numéro 1.0.0. Avant d'installer celle-ci, supprime l'ancienne
 > (Paramètres → Stockage → Packs de ressources et Packs de comportement → « Primévale » → Supprimer).
-> À la connexion, le chat doit afficher **« ✦ Primévale 1.15.0 actif — blocs 52/52, objets 135/135 »** (en vert si tout est chargé, en rouge sinon).
+> À la connexion, le chat doit afficher **« ✦ Primévale 1.16.0 actif — blocs 56/56 »** (en vert si tout est chargé, en rouge sinon).
 
 1. Ouvre `Primevale.mcaddon` sur ton appareil (double-clic sur PC, « Ouvrir avec Minecraft » sur téléphone).
 2. Crée un **nouveau monde** et active le pack de comportement **Primévale**. Le pack de ressources s'ajoute tout seul.
@@ -29,7 +29,7 @@ Les nouveaux biomes et minerais n'apparaissent que dans les zones **jamais explo
 
 | Catégorie | Nombre | Détail |
 |---|---|---|
-| Créatures | 33 | 19 créatures, 3 espèces d'oiseaux qui volent en groupe, 2 boss, toutes avec leurs bruits |
+| Créatures | 40 | 19 créatures, 3 espèces d'oiseaux qui volent en groupe, 2 boss, toutes avec leurs bruits |
 | Rangement | 4 | Réserve personnelle de 9 cases payantes et 3 sacs à dos (9, 18 et 27 cases) |
 | Blocs | 40 | Minerais, blocs de stockage, terrain, bois, plantes, portail, cuve, station, enclume runique, liquides |
 | Objets | 122 | Matériaux, 25 outils, 10 marteaux, 3 armes primitives, 32 pièces d'armure, 10 runes, nourriture, œufs, objets spéciaux |
@@ -115,7 +115,8 @@ C'est un monde parallèle où **tout est immense** et où tu as l'air minuscule.
 
 - **Portail** : un cadre en **briques de lierre**, allumé avec le même briquet d'ambre. Recette : 8 pierres taillées moussues autour d'1 poudre d'os, ce qui donne 8 briques.
 - **Décor** : brins d'herbe de 10 à 22 blocs, fleurs géantes de 25 à 40 blocs avec un cœur de pollen lumineux, trèfles, champignons géants, cailloux énormes, gouttes de rosée, et arbres colossaux de 60 à 85 blocs avec racines, branches et glands. On y trouve trois ambiances : prairie, jardin fleuri et sous-bois à champignons.
-- **Créatures à l'échelle du décor** :
+- **Fourmilières** : grands dômes de terre avec une entrée, de l'or brut et un cœur de pollen.
+- **Créatures à l'échelle du décor** (avec le **ver de terre géant** et le rare **scarabée doré**, qui lâche de l'or) :
 
 | Créature | Comportement |
 |---|---|
@@ -137,6 +138,30 @@ C'est un monde parallèle où **tout est immense** et où tu as l'air minuscule.
 | **Planeur de coccinelle** | 3 élytres de coccinelle, 2 bâtons et 1 ficelle | Tiens-le en main en tombant : tu planes et tu avances. Idéal depuis une fleur ou un arbre géant |
 
 Bedrock ne permet pas de rapetisser le joueur sans modifier le fichier du joueur de Minecraft, ce qui casserait d'autres add-ons. L'effet « tu es petit » vient donc de l'échelle du décor et des créatures.
+
+### Îles volantes (monde normal)
+
+Des îles flottent dans le ciel, entre les hauteurs 165 et 215. Il y a 6 variantes, de 13 à 29 blocs de large :
+- de l'herbe et des fleurs, des chênes ou des lanterniers ;
+- une **cascade** qui tombe dans le vide sur certaines îles ;
+- du fer, du charbon, parfois du diamant, et surtout la **célestine**, un minerai bleu qu'on ne trouve que là-haut (une partie se voit sous l'île) ;
+- un **coffre au trésor**, dont le contenu change selon l'île : célestine, diamants, pommes dorées, runes, ailes célestes, boussole des mondes…
+
+Les **raies célestes** planent autour des joueurs qui montent au-dessus de la hauteur 110. Dressées avec de la célestine, elles deviennent des montures volantes.
+
+![Île volante et ruine du Nether](docs/ile_ruine.png)
+
+| Objet | Recette | Effet |
+|---|---|---|
+| **Ailes célestes** | 5 célestines + 1 planeur de coccinelle | Vol plané rapide. Regarde vers le haut pour reprendre de l'altitude |
+| **Boussole des mondes** | 4 célestines + 1 boussole | Indique la distance et la direction de ton lit et des portails que tu as pris |
+
+### Le Nether renouvelé
+
+- **Ruines de basalte** : colonnes de basalte et de pierre noire dorée, avec un coffre (lingots de brasite, éclats de braise, or, débris de netherite, élixirs…).
+- **Cristaux de braise** lumineux sur le sol, qui donnent des éclats de braise.
+- **Golem de magma** (hostile, lâche des cœurs de magma) et **chauve-souris de cendre**.
+- **Bottes de braise** (2 éclats de braise + 2 lingots de brasite) : tu marches sur la lave, qui se refroidit en basalte sous tes pieds puis redevient de la lave derrière toi. Résistance au feu tant que tu les portes.
 
 ### Réserve personnelle (9 cases en plus)
 
@@ -288,6 +313,13 @@ Primévale est une **dimension à part entière** (`pv:primevale`), comme le Net
 
 ![Coupe du terrain : montagnes enneigées, rivière, grottes et lave au fond](docs/coupe.png)
 
+### Primévale : nouveautés
+
+Dans la jungle et les plaines de Primévale, on trouve maintenant :
+- des **arbres d'ambre** aux feuilles lumineuses, qui laissent tomber de l'ambre ;
+- un rare **temple d'ambre**, avec un coffre (ambre, ossidrite, œuf, fragment d'éclipsium, rune, cor de givre, diamants) ;
+- l'**Ankylo**, un herbivore cuirassé à queue en massue, et l'**Ichtyo**, un reptile marin des récifs.
+
 ### Le portail
 
 1. **Pierre d'écho** : 8 pierres autour d'1 cristal, à l'établi. La recette en donne **8**. Le cristal peut être un éclat d'orvane, un éclat d'améthyste ou du lapis-lazuli. Les pierres peuvent être de la pierre taillée (*cobblestone*) ou de la pierre des abysses taillée.
@@ -371,6 +403,7 @@ Les formats suivent les fichiers officiels de Mojang (`bedrock-samples`, version
 | Portail | Testé hors jeu | Allumage 6/6, extinction quand on casse le cadre, refus d'un cadre ouvert |
 | Porte des Âges | Testée hors jeu | Ouverture : 15 blocs de voile placés, état « ouverte ». Fermeture : voile retiré. Animation rendue dans `docs/porte.gif` |
 | Ciel de nuit | Testé hors jeu | Étoiles filantes, météores et étincelles déclenchés la nuit, **aucun bloc modifié**. Particules conformes au schéma officiel |
+| Nouveautés 1.16 sur le serveur officiel | **Testées** | Îles volantes trouvées dans 4 zones sur 6, avec célestine et coffre rempli (5 piles). Ruines du Nether (3 dans 6 zones, coffres remplis), cristaux de braise, biome Forge de brasite. Coffre au trésor dans Primévale. 56/56 blocs, aucune erreur |
 | Génération sur le serveur officiel | **Testée** | Commande `/pv:diagnostic` : sanguinite, orvane, astrite, fossiles et fleurs d'ambre dans le monde normal, brasite et cendrium dans le Nether, néantite dans l'End, terrain et minerais de Primévale, décor du monde des Géants. Biomes Prairie moussue et Cendrelande trouvés |
 | Monde des Géants | Testé hors jeu | Zone de 5 × 5 tronçons générée : 6 743 blocs de tiges, fleurs, arbre colossal (156 blocs de haut), champignons, rosée. Portail en briques de lierre allumé. Rendu dans `docs/geant.png` |
 | Autel, défenses, End | Testés hors jeu | Enchantements spéciaux réservés au bon outil, inscription dans la description de l'objet. Blocs et objets conformes aux schémas officiels 1.26 |

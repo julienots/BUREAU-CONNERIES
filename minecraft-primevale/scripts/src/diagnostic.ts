@@ -11,7 +11,7 @@ const DIMS: Record<string, string> = {
   monde: "minecraft:overworld", overworld: "minecraft:overworld", nether: "minecraft:nether", end: "minecraft:the_end",
   primevale: DIM_ID, geant: GEANT_ID,
 };
-const EXTRA = ["minecraft:raw_iron_block", "minecraft:raw_copper_block", "minecraft:raw_gold_block", "minecraft:red_mushroom_block", "minecraft:mushroom_stem"];
+const EXTRA = ["minecraft:chest", "minecraft:raw_iron_block", "minecraft:raw_copper_block", "minecraft:raw_gold_block", "minecraft:red_mushroom_block", "minecraft:mushroom_stem"];
 
 async function run(name: string, x: number, z: number): Promise<void> {
   const id = DIMS[name] ?? name;
@@ -37,6 +37,17 @@ async function run(name: string, x: number, z: number): Promise<void> {
       if (t) counts[t] = (counts[t] ?? 0) + 1;
     }
   }
+  // contenu des coffres trouvés (structures avec trésor)
+  let chestItems = 0;
+  if (vol) {
+    for (const loc of vol.getBlockLocationIterator()) {
+      const b = safe(() => dim.getBlock(loc));
+      if (b?.typeId !== "minecraft:chest") continue;
+      const c = safe(() => b.getComponent("minecraft:inventory")?.container);
+      if (c) for (let i = 0; i < c.size; i++) if (c.getItem(i)) chestItems++;
+    }
+  }
+  if (counts["minecraft:chest"]) console.warn(`[diagnostic] ${id} : ${counts["minecraft:chest"]} coffre(s), ${chestItems} pile(s) d'objets dedans`);
   const biomes: Record<string, number> = {};
   for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
     const top = safe(() => dim.getTopmostBlock({ x: x + i * 10, z: z + j * 10 }));

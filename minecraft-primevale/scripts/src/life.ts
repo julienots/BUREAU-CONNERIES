@@ -10,7 +10,7 @@ import { startBucketPickup } from "./items.js";
 import { GEANT_ID, GEANT_SPAWNS, G_WATER, geantHeight } from "./geant.js";
 
 const MAX_NEARBY = 14;
-const SWIM = new Set(["pv:ammonite", "pv:mosaure"]);
+const SWIM = new Set(["pv:ammonite", "pv:mosaure", "pv:ichtyo"]);
 const FLY = new Set(["pv:pteronce", "pv:libellule"]);
 
 function spawnUnderground(p: Player): boolean {
@@ -290,7 +290,21 @@ function spawnGeant(p: Player): void {
   for (let i = 0; i < n; i++) safe(() => dim.spawnEntity(pick[0], { x: x + 0.5 + i * 3, y, z: z + 0.5 }));
 }
 
+// raies célestes : apparaissent autour des joueurs en altitude (îles volantes)
+function spawnSky(p: Player): void {
+  if (p.dimension.id !== "minecraft:overworld" || p.location.y < 110) return;
+  const dim = p.dimension;
+  if (dim.getEntities({ type: "pv:raie_celeste", location: p.location, maxDistance: 80 }).length >= 4) return;
+  const a = Math.random() * Math.PI * 2, d = 20 + Math.random() * 15;
+  const loc = { x: p.location.x + Math.cos(a) * d, y: p.location.y + (Math.random() - 0.3) * 12, z: p.location.z + Math.sin(a) * d };
+  if (!safe(() => dim.isChunkLoaded(loc)) || !safe(() => dim.getBlock(loc))?.isAir) return;
+  for (let i = 0; i < 1 + Math.floor(Math.random() * 2); i++) safe(() => dim.spawnEntity("pv:raie_celeste", { x: loc.x + i * 3, y: loc.y, z: loc.z }));
+}
+
 export function startLife(): void {
+  system.runInterval(() => {
+    for (const p of world.getAllPlayers()) if (Math.random() < 0.3) spawnSky(p);
+  }, 100);
   system.runInterval(() => {
     const dim = safe(primevale);
     if (dim) for (const p of dim.getPlayers()) spawnAround(p);

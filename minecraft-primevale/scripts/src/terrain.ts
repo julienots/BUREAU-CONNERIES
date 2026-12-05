@@ -233,11 +233,14 @@ export function decorations(cx: number, cz: number): Deco[] {
     if (r(900) < 0.12) push("pool", "pv:seve", i++);
     if (r(901) < 0.05) push("structure", "pv:autel", i++);
     if (r(902) < 0.06) push("structure", "pv:nid", i++);
+    if (r(907) < 0.3) push("structure", "pv:arbre_ambre_" + (1 + Math.floor(r(908) * 2)), i++);
+    if (r(909) < 0.025) push("structure", "pv:temple_ambre", i++);
   } else if (b === "plaines") {
     if (r(0) < 0.35) push("structure", "pv:arbre_fougere_1", i++);
     for (let k = 0; k < 14; k++) push("block", r(i + 3) < 0.1 ? "pv:fleur_ambre" : r(i + 4) < 0.5 ? "minecraft:tall_grass" : "minecraft:short_grass", i++);
     if (r(903) < 0.1) push("structure", "pv:nid", i++);
     if (r(904) < 0.04) push("structure", "pv:squelette", i++);
+    if (r(910) < 0.02) push("structure", "pv:temple_ambre", i++);
   } else if (b === "marais") {
     for (let k = 0; k < 6; k++) push("block", "pv:fougere_geante", i++);
     if (r(905) < 0.3) push("structure", "pv:arbre_fougere_2", i++);
@@ -290,12 +293,12 @@ export function ores(cx: number, cz: number, top: number): { id: string; x: numb
 /** Mobs à faire apparaître selon le biome (poids). */
 export const SPAWNS: Record<Biome, [string, number, number][]> = {
   // id, poids, taille du groupe max
-  jungle: [["pv:colossaure", 2, 2], ["pv:pique_dos", 3, 2], ["pv:griffe_vive", 3, 3], ["pv:libellule", 4, 3], ["pv:trilobite", 2, 2]],
-  plaines: [["pv:cornebrume", 4, 3], ["pv:colossaure", 2, 2], ["pv:griffe_vive", 3, 4], ["pv:pteronce", 2, 2], ["pv:libellule", 2, 2]],
+  jungle: [["pv:ankylo", 2, 2], ["pv:colossaure", 2, 2], ["pv:pique_dos", 3, 2], ["pv:griffe_vive", 3, 3], ["pv:libellule", 4, 3], ["pv:trilobite", 2, 2]],
+  plaines: [["pv:ankylo", 2, 2], ["pv:cornebrume", 4, 3], ["pv:colossaure", 2, 2], ["pv:griffe_vive", 3, 4], ["pv:pteronce", 2, 2], ["pv:libellule", 2, 2]],
   marais: [["pv:croc_marais", 4, 2], ["pv:libellule", 4, 3], ["pv:trilobite", 3, 3], ["pv:pique_dos", 1, 1]],
   volcan: [["pv:griffe_vive", 2, 3], ["pv:pteronce", 3, 2], ["pv:trilobite", 1, 2]],
   toundra: [["pv:laineux", 5, 3], ["pv:griffe_vive", 1, 2], ["pv:pteronce", 1, 1]],
-  recif: [["pv:ammonite", 5, 4], ["pv:mosaure", 2, 1], ["pv:pteronce", 2, 2]],
+  recif: [["pv:ichtyo", 3, 3], ["pv:ammonite", 5, 4], ["pv:mosaure", 2, 1], ["pv:pteronce", 2, 2]],
 };
 
 export function pickSpawn(b: Biome, r: number): [string, number] {

@@ -5,7 +5,7 @@ import { NB_BLOCS, NB_OBJETS, VERSION } from "./version.js";
 
 declare const console: { warn(...a: unknown[]): void };
 import { registerBlocks } from "./blocks.js";
-import { registerItems, startGlider } from "./items.js";
+import { registerItems, startEmberBoots, startGlider } from "./items.js";
 import { DIM_ID, startGeneration } from "./dimension.js";
 import { startPortals } from "./portal.js";
 import { startLife } from "./life.js";
@@ -58,6 +58,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   startEnchants();
   startSacs();
   startGlider();
+  startEmberBoots();
   startDoor();
   startCiel();
   startRetrofit();

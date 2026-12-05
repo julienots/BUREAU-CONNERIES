@@ -99,6 +99,17 @@ export function giantObjects(sx: number, sz: number): Box[] {
     sphere(x, g + 1, z, rad, ore, undefined, 0.8);
     if (R() < 0.25) out.push([x, g + 1, z, x, g + 1, z, "minecraft:diamond_ore"]);
   }
+  // fourmilière : grand dôme de terre percé d'une entrée, éclairé par du pollen
+  if (R() < 0.06) {
+    const x = bx + 8, z = bz + 8, g = ground(x, z);
+    if (g >= G_WATER) {
+      sphere(x, g, z, 7, "minecraft:coarse_dirt", undefined, 0.8);
+      sphere(x, g + 1, z, 4, "minecraft:air", undefined, 0.8);
+      out.push([x - 1, g + 1, z + 4, x + 1, g + 3, z + 8, "minecraft:air"]);
+      out.push([x, g - 2, z, x, g - 2, z, "pv:pollen"]);
+      out.push([x + 2, g + 1, z, x + 2, g + 1, z, "minecraft:raw_gold_block"]);
+    }
+  }
   // goutte de rosée
   if (R() < 0.18) {
     const x = bx + 3 + Math.floor(R() * 10), z = bz + 3 + Math.floor(R() * 10), g = ground(x, z), rad = 2 + Math.floor(R() * 2);
@@ -173,5 +184,5 @@ registerGenerator(GEANT_ID, generateGeant);
 
 /** Créatures du monde des Géants (poids, groupe max). */
 export const GEANT_SPAWNS: [string, number, number][] = [
-  ["pv:fourmi_geante", 4, 3], ["pv:coccinelle", 3, 2], ["pv:escargot_geant", 2, 1], ["pv:araignee_colossale", 2, 1], ["pv:abeille_titan", 3, 2],
+  ["pv:ver_geant", 2, 1], ["pv:scarabee_dore", 1, 1], ["pv:fourmi_geante", 4, 3], ["pv:coccinelle", 3, 2], ["pv:escargot_geant", 2, 1], ["pv:araignee_colossale", 2, 1], ["pv:abeille_titan", 3, 2],
 ];
