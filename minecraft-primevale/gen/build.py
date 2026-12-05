@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'Primevale_BP')
 RP = os.path.join(OUT, 'Primevale_RP')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = [1, 17, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
+VERSION = [1, 18, 0]  # à augmenter à CHAQUE nouvelle version, sinon Minecraft garde l'ancienne
 MIN_ENGINE = [1, 26, 50]
 NS = 'pv'
 
@@ -284,6 +284,19 @@ def build_blocks():
     t = tex_block('rosee', ro)
     block('rosee', 'Rosée géante', 'Giant Dew', t, hardness=0.3, tool=None, sound='glass', render='blend', transparent=True,
           map_color='#9cc2ff', loot=loot_block('rosee', [('goutte_rosee', 1, 2, None)]))
+    # --- lanterne à graisse
+    lg = P.new(); lp2 = lg.load(); fe = P.pal('fer'); fl = P.pal('braise')
+    for y in range(16):
+        for x in range(16):
+            if 4 <= x <= 11 and 4 <= y <= 13:
+                lp2[x, y] = fe[0] if x in (4, 11) or y in (4, 13) else (fl[3] if (x + y) % 3 == 0 else fl[2])
+            if 7 <= x <= 8 and y < 4:
+                lp2[x, y] = fe[1]
+    t = tex_block('lanterne_graisse', lg)
+    block('lanterne_graisse', 'Lanterne à graisse', 'Fat Lantern', t, hardness=1.0, render='alpha_test', light=15, transparent=True,
+          geometry='geometry.pv.lanterne', category='items', loot=self_loot('lanterne_graisse'), map_color='#ff8a2a', sound='lantern',
+          extra={'minecraft:collision_box': {'origin': [-4, 0, -4], 'size': [8, 13, 8]},
+                 'minecraft:selection_box': {'origin': [-4, 0, -4], 'size': [8, 13, 8]}})
     # --- cristal de braise (Nether) et feuilles d'ambre (Primévale)
     cb = P.new(); cp = cb.load(); br = P.pal('braise')
     for y in range(16):
@@ -645,6 +658,22 @@ def build_items():
           'minecraft:durability': {'max_durability': 900}}, category='equipment', stack=1)
     item('boussole_mondes', 'Boussole des mondes', 'World Compass', tex_item('boussole_mondes', P.item('gem', 'celeste')),
          {'pv:boussole': {}, 'minecraft:rarity': 'rare', 'minecraft:use_modifiers': {'use_duration': 0.1}}, category='equipment', stack=1)
+    # combustibles
+    item('briquette', 'Briquette de graisse', 'Fat Briquette', tex_item('briquette', P.item('raw', 'cuit')),
+         {'minecraft:fuel': {'duration': 200}}, stack=64)
+    item('charbon_ambre', "Charbon d'ambre", 'Amber Coal', tex_item('charbon_ambre', P.item('gem', 'ambre', 'bois', 'goudron')),
+         {'minecraft:fuel': {'duration': 640}, 'minecraft:rarity': 'uncommon'}, stack=64)
+    # objets de survie
+    item('bandage', 'Bandage', 'Bandage', tex_item('bandage', P.item('fur', 'os')), {
+        'minecraft:food': {'nutrition': 0, 'saturation_modifier': 0, 'can_always_eat': True},
+        'minecraft:use_animation': 'eat', 'minecraft:use_modifiers': {'use_duration': 1.0, 'movement_modifier': 0.5}, 'pv:soin': {}}, stack=16)
+    item('gourde', "Gourde d'eau fraîche", 'Water Flask', tex_item('gourde', P.item('bottle', 'cuir', 'bois', 'eau')), {
+        'minecraft:food': {'nutrition': 2, 'saturation_modifier': 1.0, 'can_always_eat': True, 'using_converts_to': 'pv:gourde_vide'},
+        'minecraft:use_animation': 'drink', 'minecraft:use_modifiers': {'use_duration': 1.2, 'movement_modifier': 0.4}, 'pv:boire': {}}, stack=1)
+    item('gourde_vide', 'Gourde vide', 'Empty Flask', tex_item('gourde_vide', P.item('bottle', 'cuir', 'bois', 'cuir')),
+         {'pv:remplir': {}, 'minecraft:use_modifiers': {'use_duration': 0.1}}, stack=1)
+    item('bombe_mineur', 'Bombe de mineur', "Miner's Bomb", tex_item('bombe_mineur', P.item('egg', 'goudron', 'bois', 'brasite')),
+         {'pv:bombe': {}, 'minecraft:use_modifiers': {'use_duration': 0.1}}, stack=16)
     # nourriture
     for iid, fr, en, mask, mat, nut, sat in K.FOODS:
         item(iid, fr, en, tex_item(iid, P.item(mask, mat)), {
@@ -1068,8 +1097,42 @@ def build_door():
          {'minecraft:rarity': 'rare', 'minecraft:glint': True}, category='equipment', stack=1)
 
 
+def build_fours():
+    """Fours à 2, 3 et 4 cases : cuisent plusieurs objets différents en même temps (script)."""
+    trims = {2: ('#b87333', 'Four double', 'Double Furnace'), 3: ('#c8c8c8', 'Four triple', 'Triple Furnace'),
+             4: ('#f2c040', 'Four quadruple', 'Quadruple Furnace')}
+    for n, (trim, fr, en) in trims.items():
+        eid = f'four_{n}'
+        r = M.Rig(eid)
+        r.bone('body', [0, 0, 0], cubes=[
+            M.C([-8, 0, -8], [16, 15, 16], 'base'),
+            M.C([-8.2, 14.5, -8.2], [16.4, 1.5, 16.4], 'accent'),
+            M.C([-6, 3, -8.6], [12, 6, 1], 'glow'),
+            M.C([-7, 10, -8.5], [14, 2, 0.8], 'accent'),
+            M.C([-2, 16, -2], [4, 4, 4], 'base')])
+        for k in range(n):
+            x = -7 + k * (14 / n) + 0.5
+            r.bone(f'case{k}', [0, 0, 0], parent='body', cubes=[M.C([x, 12.5, -8.6], [14 / n - 1, 1, 0.6], 'horn')])
+        simple_entity_rp(eid, r, {'base': '#5f6064', 'belly': '#4a4b4f', 'accent': trim, 'glow': '#ff8a2a', 'horn': '#2a2a2a', 'head': '#5f6064'},
+                         f'{fr} ({n} cases)', f'{en} ({n} slots)')
+        wjson(f'{BP}/entities/{eid}.json', {'format_version': '1.21.60', 'minecraft:entity': {
+            'description': {'identifier': f'pv:{eid}', 'is_spawnable': False, 'is_summonable': True},
+            'components': {
+                'minecraft:type_family': {'family': [eid, 'pv_four', 'inanimate']},
+                'minecraft:collision_box': {'width': 0.95, 'height': 1.0},
+                'minecraft:health': {'value': 10, 'max': 10},
+                'minecraft:physics': {'has_gravity': False, 'has_collision': True},
+                'minecraft:inventory': {'inventory_size': 2 * n + 1, 'container_type': 'inventory', 'private': False},
+                'minecraft:damage_sensor': {'triggers': [{'cause': 'all', 'deals_damage': 'no'}]},
+                'minecraft:knockback_resistance': {'value': 1.0}, 'minecraft:fire_immune': {}, 'minecraft:persistent': {},
+                'minecraft:nameable': {}}, 'events': {}}})
+        item(eid, f'{fr} ({n} cases)', f'{en} ({n} slots)', tex_item(eid, P.storage_block('fer' if n < 4 else 'or', eid, 'metal')),
+             {'pv:four': {'cases': n}, 'minecraft:rarity': ['common', 'uncommon', 'rare'][n - 2]}, category='items', stack=1)
+
+
 def build_entities():
     build_door()
+    build_fours()
     for eid, m in K.MOBS.items():
         entity_bp(eid, m)
         entity_rp(eid, m)
@@ -1213,6 +1276,19 @@ def build_recipes():
     shaped('bottes_braise', ['E E', 'B B'], {'E': 'eclat_braise', 'B': 'lingot_brasite'}, 'bottes_braise')
     shaped('ailes_celestes', ['C C', 'CPC'], {'C': 'celestine', 'P': 'planeur'}, 'ailes_celestes')
     shaped('boussole_mondes', [' C ', 'CBC', ' C '], {'C': 'celestine', 'B': 'minecraft:compass'}, 'boussole_mondes')
+    shapeless('briquette', ['graisse_animale', 'minecraft:coal'], 'briquette', 2)
+    shapeless('briquette_bois', ['graisse_animale', 'minecraft:charcoal'], 'briquette', 2)
+    shapeless('charbon_ambre', ['ambre', 'minecraft:coal', 'minecraft:coal'], 'charbon_ambre', 2)
+    shapeless('bandage', ['tissu', 'tissu', 'soie'], 'bandage', 2)
+    shapeless('bandage_laine', ['minecraft:white_wool', 'soie'], 'bandage', 2)
+    shaped('gourde', [' S ', 'L L', ' L '], {'S': 'soie', 'L': 'minecraft:leather'}, 'gourde_vide')
+    shapeless('bombe_mineur', ['glande_explosive', 'soie', 'minecraft:gunpowder'], 'bombe_mineur', 2)
+    shaped('lanterne_graisse', [' N ', 'NGN', ' N '], {'N': 'minecraft:iron_nugget', 'G': 'graisse_animale'}, 'lanterne_graisse')
+    shaped('four_2', ['FIF'], {'F': 'minecraft:furnace', 'I': 'minecraft:iron_ingot'}, 'four_2')
+    shaped('four_3', ['FIF', ' B '], {'F': 'pv:four_2', 'I': 'minecraft:furnace', 'B': 'minecraft:iron_block'}, 'four_3')
+    shaped('four_4', ['GFG', ' B '], {'F': 'pv:four_3', 'G': 'minecraft:gold_ingot', 'B': 'minecraft:blast_furnace'}, 'four_4')
+    shaped('soie_corde', ['SS', 'SS'], {'S': 'soie'}, 'minecraft:string', 6)
+    shapeless('os_poli_poudre', ['os_poli'], 'minecraft:bone_meal', 6)
     shapeless('elixir_braise', ['minecraft:glass_bottle', 'ecaille_salamandre', 'minecraft:magma_cream'], 'elixir_braise')
     shaped('briquet_ambre', ['A ', ' I'], {'A': 'astrite', 'I': 'minecraft:iron_ingot'}, 'briquet_ambre')
     shaped('codex', ['O', 'B'], {'O': 'eclat_orvane', 'B': 'minecraft:book'}, 'codex')
@@ -1986,6 +2062,15 @@ def compile_scripts():
     with open(os.path.join(src, 'src', 'version.ts'), 'w') as f:
         f.write('// Généré par gen/build.py\nexport const VERSION = "%s";\nexport const NB_BLOCS = %d;\nexport const NB_OBJETS = %d;\nexport const NB_ENTITES = %d;\n'
                 % ('.'.join(map(str, VERSION)), nb, ni, ne))
+    # table de cuisson de l'add-on pour les fours à plusieurs cases
+    cuisson = {}
+    for fn in sorted(os.listdir(f'{BP}/recipes')):
+        r = json.load(open(f'{BP}/recipes/{fn}')).get('minecraft:recipe_furnace')
+        if r and 'furnace' in r['tags']:
+            cuisson[r['input']] = r['output']
+    with open(os.path.join(src, 'src', 'cuisson.ts'), 'w') as f:
+        f.write('// Généré par gen/build.py : recettes de four de l\'add-on\nexport const CUISSON_PV: Record<string, string> = %s;\n'
+                % json.dumps(cuisson, ensure_ascii=False, indent=1))
     tsc = os.path.join(src, 'node_modules', '.bin', 'tsc')
     if not os.path.exists(tsc):
         subprocess.check_call(['npm', 'install', '--silent'], cwd=src)

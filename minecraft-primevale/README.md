@@ -377,6 +377,26 @@ Les deux se ramassent au seau vide et s'écoulent sur 3 blocs.
 1. **La Matriarche de glace** : souffle dans le **Cor de givre** dans la toundra de Primévale. Elle donne le **Cœur de givre**.
 2. **Gorvath, Tyran de cendre** : le Cœur de givre sert à fabriquer le **Cor de cendre**. Souffle dedans dans les champs volcaniques. Gorvath donne des **crocs** pour l'armure du Tyran.
 
+### Fours multiples, combustibles et survie (1.18)
+
+**Fours à 2, 3 et 4 cases** : chaque case cuit un objet différent, toutes en même temps, avec une seule case de combustible.
+Cases 1 à n : à cuire · case n+1 : combustible · cases suivantes : résultats. Pose-le comme un bloc. Pour le reprendre avec son contenu : accroupi + toucher.
+
+| Four | Craft | Cuisson |
+|---|---|---|
+| Double | four · lingot de fer · four | 8 s |
+| Triple | four double · four · four double + bloc de fer dessous | 8 s |
+| Quadruple | or · four triple · or + haut fourneau dessous | 6 s |
+
+Ils cuisent tout ce que cuit un four normal (minerais, sable, viandes, bûches…) et les recettes de l'add-on.
+
+**Combustibles** : briquette de graisse (graisse + charbon → 2) = 20 cuissons ; charbon d'ambre (ambre + 2 charbons → 2) = 64 cuissons. Le charbon normal en fait 8.
+
+**Nouvelles ressources sur les mobs normaux** (en plus de leurs butins habituels, quand c'est toi qui les tues) :
+graisse animale (cochon, vache, mouton, hoglin), tissu déchiré (zombies), os poli (squelettes), soie (araignées), glande explosive (creeper, 35 %), néantite (enderman, 15 %), rune vierge (sorcière, 15 %), éclat de braise (blaze, cube de magma).
+
+**Survie** : bandage (2 tissus + soie, ou laine + soie) soigne et retire poison et wither · gourde (cuir + soie) : vise l'eau pour la remplir, boire soigne et retire fatigue et faim · bombe de mineur (glande + soie + poudre) : se lance, creuse sans mettre le feu · lanterne à graisse (pépites de fer + graisse), lumière 15 · soie ×4 → 6 ficelles · os poli → 6 poudres d'os.
+
 ## Pour les développeurs
 
 Tout l'add-on est **généré par code** : textures en pixel art, modèles 3D, animations, JSON, structures `.mcstructure`. Il n'y a donc aucun fichier binaire à maintenir à la main.

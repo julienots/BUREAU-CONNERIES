@@ -20,6 +20,8 @@ import { startCiel } from "./ciel.js";
 import { startRetrofit } from "./retrofit.js";
 import { registerSacs, startSacs } from "./sacs.js";
 import { startBirds } from "./birds.js";
+import { registerFours, startFours } from "./fours.js";
+import { registerSurvie, startSurvie } from "./survie.js";
 
 system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
   for (const id of [DIM_ID, GEANT_ID]) {
@@ -32,6 +34,8 @@ system.beforeEvents.startup.subscribe((ev: StartupEvent) => {
   registerBlocks(ev);
   registerItems(ev);
   registerSacs(ev);
+  registerFours(ev);
+  registerSurvie(ev);
   registerSystems(ev);
   registerAltar(ev);
   registerDoor(ev);
@@ -57,6 +61,8 @@ world.afterEvents.worldLoad.subscribe(() => {
   startIntro();
   startEnchants();
   startSacs();
+  startFours();
+  startSurvie();
   startGlider();
   startEmberBoots();
   startDoor();

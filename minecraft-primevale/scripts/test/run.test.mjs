@@ -20,7 +20,7 @@ for (const cb of mc.calls.startup) cb({
 });
 ok(reg.dims.includes("pv:primevale") && reg.dims.includes("pv:geant"), "dimensions déclarées : " + reg.dims.join(", "));
 ok(["pv:minerai", "pv:cuve", "pv:liquide", "pv:station", "pv:enclume", "pv:garde", "pv:tourelle", "pv:collecteur", "pv:piege", "pv:autel"].every((n) => reg.blocks.includes(n)), "composants de blocs : " + reg.blocks.join(", "));
-ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir", "pv:rosee", "pv:miel", "pv:engrais", "pv:planeur", "pv:porte"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
+ok(["pv:briquet", "pv:codex", "pv:seau", "pv:fiole", "pv:cor", "pv:oeuf", "pv:brulant", "pv:marteau", "pv:sac", "pv:bourse", "pv:rappel", "pv:elixir", "pv:rosee", "pv:miel", "pv:engrais", "pv:planeur", "pv:porte", "pv:four", "pv:soin", "pv:boire", "pv:remplir", "pv:bombe"].every((n) => reg.items.includes(n)), "composants d'objets : " + reg.items.join(", "));
 ok(reg.cmds.includes("pv:codex"), "commande /pv:codex");
 // 2) chargement du monde : toutes les boucles démarrent sans erreur
 for (const cb of mc.calls.subs["world.worldLoad"] || []) cb({});
@@ -179,6 +179,25 @@ const first = oresIn();
 retro.retrofitChunkForTest(OW, RC, RC);
 const second = oresIn();
 ok(Object.keys(first).length >= 3 && JSON.stringify(first) === JSON.stringify(second), "filons ajoutés une seule fois : " + Object.entries(first).map(([k, v]) => k.replace("pv:", "") + "=" + v).join(" "));
+// fours à plusieurs cases : 4 objets différents cuits en même temps
+{
+  const F = await import(T + "scripts/fours.js");
+  const slots = new Array(9).fill(undefined);
+  const c = { size: 9, getItem: (i) => slots[i], setItem: (i, v) => { slots[i] = v; } };
+  const props = {};
+  const e = { typeId: "pv:four_4", getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; } };
+  slots[0] = new mc.ItemStack("minecraft:raw_iron", 3); slots[1] = new mc.ItemStack("minecraft:sand", 2);
+  slots[2] = new mc.ItemStack("minecraft:beef", 1); slots[3] = new mc.ItemStack("pv:viande_crue", 1);
+  slots[4] = new mc.ItemStack("pv:briquette", 1);
+  for (const s of slots) if (s) s.maxAmount = 64;
+  for (let t = 0; t < 12; t++) F.cuire(e, c, 4, 10);
+  ok(slots[5]?.typeId === "minecraft:iron_ingot" && slots[6]?.typeId === "minecraft:glass" && slots[7]?.typeId === "minecraft:cooked_beef" && slots[8]?.typeId === "pv:viande_cuite",
+    `four quadruple : 4 cuissons en même temps -> ${slots.slice(5).map((s) => s?.typeId).join(", ")}`);
+  ok(!slots[4] && props["pv:feu"] === 16, `briquette = 20 cuissons (reste ${props["pv:feu"]})`);
+  ok(F.combustible("pv:charbon_ambre") === 64 && F.combustible("minecraft:coal") === 8, "charbon d'ambre = 8 x le charbon");
+  const S = await import(T + "scripts/survie.js");
+  ok(S.BUTINS["minecraft:pig"] && S.BUTINS["minecraft:spider"] && S.BUTINS["minecraft:creeper"], "butins en plus sur les mobs normaux");
+}
 console.log(fails ? `${fails} échec(s)` : "TOUT EST OK");
 rmSync(T, { recursive: true, force: true });
 process.exit(fails ? 1 : 0);

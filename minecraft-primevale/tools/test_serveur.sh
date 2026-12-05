@@ -25,8 +25,15 @@ PY
 cd "$SRV"
 ( sleep 30; echo "tickingarea add 0 0 0 31 0 31 test"; sleep 6
   for c in "setblock 0 120 0 pv:pierre_echo" "setblock 1 120 0 pv:cuve" "setblock 2 120 0 pv:autel_arcanes" \
-           "summon pv:gorvath 6 122 4" "summon pv:porte_ages 10 121 4"; do echo "$c"; sleep 1; done
-  sleep 5; echo stop ) | LD_LIBRARY_PATH=. timeout 150 ./bedrock_server > test.log 2>&1 || true
-grep -E "Primévale|ERROR|Block placed|summoned" test.log | sed 's/^\[[^]]*\] *//'
+           "summon pv:gorvath 6 122 4" "summon pv:porte_ages 10 121 4" "setblock 3 120 0 pv:lanterne_graisse" \
+           "setblock 14 119 4 stone" "summon pv:four_4 14 120 4" \
+           "replaceitem entity @e[type=pv:four_4] slot.inventory 0 raw_iron 3" "replaceitem entity @e[type=pv:four_4] slot.inventory 1 sand 3" \
+           "replaceitem entity @e[type=pv:four_4] slot.inventory 2 beef 3" "replaceitem entity @e[type=pv:four_4] slot.inventory 3 pv:viande_crue 3" \
+           "replaceitem entity @e[type=pv:four_4] slot.inventory 4 pv:briquette 1"; do echo "$c"; sleep 1; done
+  sleep 10
+  for k in "5 iron_ingot" "6 glass" "7 cooked_beef" "8 pv:viande_cuite"; do set -- $k
+    echo "execute if entity @e[type=pv:four_4,hasitem={item=$2,location=slot.inventory,slot=$1}]"; sleep 1; done
+  sleep 3; echo stop ) | LD_LIBRARY_PATH=. timeout 150 ./bedrock_server > test.log 2>&1 || true
+grep -E "Primévale|ERROR|Block placed|summoned|Test passed|Test failed|No targets|Replaced" test.log | sed 's/^\[[^]]*\] *//'
 if grep -q "ERROR\] \[" test.log; then echo "=> ÉCHEC : erreurs de contenu ci-dessus"; exit 1; fi
 echo "=> OK : aucune erreur de contenu"
